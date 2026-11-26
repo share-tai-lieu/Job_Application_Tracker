@@ -1,17 +1,19 @@
+import { lazy, Suspense } from 'react';
+
+const NetworkingContactsModal = lazy(() => import('../components/NetworkingContactsModal').then(m => ({ default: m.NetworkingContactsModal })));
+const EmailIngestModal = lazy(() => import('../components/EmailIngestModal').then(m => ({ default: m.EmailIngestModal })));
+const DecisionMatrixModal = lazy(() => import('../components/DecisionMatrixModal').then(m => ({ default: m.DecisionMatrixModal })));
+const CompanyIntelligenceModal = lazy(() => import('../components/CompanyIntelligenceModal').then(m => ({ default: m.CompanyIntelligenceModal })));
+const ResumeManagerModal = lazy(() => import('../components/ResumeManagerModal').then(m => ({ default: m.ResumeManagerModal })));
+const ResumeOptimizerModal = lazy(() => import('../components/ResumeOptimizerModal').then(m => ({ default: m.ResumeOptimizerModal })));
+const InterviewSimulationModal = lazy(() => import('../components/InterviewSimulationModal').then(m => ({ default: m.InterviewSimulationModal })));
+const DossierConfigModal = lazy(() => import('../components/DossierConfigModal').then(m => ({ default: m.DossierConfigModal })));
+const TrashModal = lazy(() => import('../components/TrashModal'));
+const ProUpgradeModal = lazy(() => import('../components/ProUpgradeModal'));
 import type { Application } from '../domain';
 import type { FeatureKey } from '../features';
 import { featureGroups } from '../features';
 import type { ProStatusDTO } from '@jobtrack/contract';
-import { NetworkingContactsModal } from '../components/NetworkingContactsModal';
-import { EmailIngestModal } from '../components/EmailIngestModal';
-import { DecisionMatrixModal } from '../components/DecisionMatrixModal';
-import { CompanyIntelligenceModal } from '../components/CompanyIntelligenceModal';
-import { ResumeManagerModal } from '../components/ResumeManagerModal';
-import { ResumeOptimizerModal } from '../components/ResumeOptimizerModal';
-import { InterviewSimulationModal } from '../components/InterviewSimulationModal';
-import { DossierConfigModal } from '../components/DossierConfigModal';
-import TrashModal from '../components/TrashModal';
-import ProUpgradeModal from '../components/ProUpgradeModal';
 
 export const featureTitles: Record<FeatureKey, string> = {
   contacts: 'Mạng lưới kết nối',
@@ -52,6 +54,7 @@ export default function FeaturePage({
   const companyName = apps[0]?.company || '';
 
   return (
+    <Suspense fallback={<div className="feature-page" data-feature={featureKey} aria-busy="true" />}>
     <div className="feature-page" data-feature={featureKey}>
       <h1 className="sr-only">{featureTitles[featureKey]}</h1>
       {featureKey === 'contacts' && <NetworkingContactsModal isOpen onClose={onBack} applications={apps} notify={notify} />}
@@ -71,6 +74,7 @@ export default function FeaturePage({
       {featureKey === 'simulation' && <InterviewSimulationModal isOpen onClose={onBack} />}
       {featureKey === 'dossier' && <DossierConfigModal isOpen onClose={onBack} />}
     </div>
+    </Suspense>
   );
 }
 
@@ -85,18 +89,22 @@ export function ExtraPage({
 }) {
   if (page === 'trash') {
     return (
-      <div className="feature-page" data-feature="trash">
-        <h1 className="sr-only">Thùng rác</h1>
-        <TrashModal onClose={onBack} onRestored={onRefresh} notify={notify} />
-      </div>
+      <Suspense fallback={<div className="feature-page" data-feature="trash" aria-busy="true" />}>
+        <div className="feature-page" data-feature="trash">
+          <h1 className="sr-only">Thùng rác</h1>
+          <TrashModal onClose={onBack} onRestored={onRefresh} notify={notify} />
+        </div>
+      </Suspense>
     );
   }
   if (page === 'pro') {
     return (
-      <div className="feature-page" data-feature="pro">
-        <h1 className="sr-only">Gói Hội Viên JobTrack Pro</h1>
-        <ProUpgradeModal onClose={onBack} onSuccess={() => { onRefresh(); }} notify={notify} />
-      </div>
+      <Suspense fallback={<div className="feature-page" data-feature="pro" aria-busy="true" />}>
+        <div className="feature-page" data-feature="pro">
+          <h1 className="sr-only">Gói Hội Viên JobTrack Pro</h1>
+          <ProUpgradeModal onClose={onBack} onSuccess={() => { onRefresh(); }} notify={notify} />
+        </div>
+      </Suspense>
     );
   }
   return null;

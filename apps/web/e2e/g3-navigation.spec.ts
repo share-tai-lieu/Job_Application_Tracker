@@ -71,14 +71,12 @@ test.describe('G3 mobile and routes', () => {
     await enterDemo(page);
 
     for (const [label, expectText] of [
-      ['Hồ sơ bảo chứng', /hồ sơ|dossier|chia sẻ/i],
+      ['Hồ sơ công khai', /hồ sơ|dossier|chia sẻ/i],
       ['Cài đặt', /cài đặt|giao diện|bảo mật/i],
       ['Thùng rác', /thùng rác|khôi phục|đã xoá/i],
     ] as const) {
       await page.locator('.sidebar-account-menu a', { hasText: label }).click();
-      await page.waitForTimeout(900);
-      const main = await page.locator('main').innerText().catch(() => '');
-      expect(main, label + ' opened an empty page').toMatch(expectText);
+      await expect(page.locator('main'), label + ' opened an empty page').toContainText(expectText);
     }
   });
 });

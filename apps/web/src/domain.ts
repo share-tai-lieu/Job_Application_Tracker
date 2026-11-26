@@ -341,7 +341,7 @@ export const emptyDraft: Draft = {company:'',position:'',url:'',source:'',jobCod
 export function metrics(apps:Application[], now=Date.now()) {
  const responses=apps.filter(a=>['Screening','Interview','Offer','Rejected'].includes(a.status)).length;
  const submitted=apps.filter(a=>['Applied','Screening','Interview','Offer','Rejected'].includes(a.status)).length;
- return {total:apps.length,upcoming:apps.flatMap(a=>a.interviews).filter(i=>i.status==='Scheduled'&&Date.parse(i.at)>=now).length,offers:apps.filter(a=>a.status==='Offer').length,response:submitted?responses/submitted*100:0};
+ return {total:apps.length,upcoming:apps.flatMap(a=>a.interviews).filter(i=>i.status==='Scheduled'&&Date.parse(i.at)>=now).length,offers:apps.filter(a=>a.status==='Offer').length,response:submitted?responses/submitted*100:null as number|null};
 }
 export function validateDraft(d:Draft) {
  const errors:Record<string,string>={};

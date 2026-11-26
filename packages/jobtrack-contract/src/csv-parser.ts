@@ -494,9 +494,7 @@ export function parseApplicationsFromCsv(
 
     const rawStatus = item.status || '';
     const status = normalizeStatus(rawStatus);
-    if (!isRecognizedStatus(rawStatus)) {
-      rowErrors.push(`Trạng thái không nhận diện được: "${rawStatus.trim()}". Đã đặt về "Đã lưu".`);
-    }
+    const unknownStatus = !isRecognizedStatus(rawStatus);
     const workMode = normalizeWorkMode(item.workMode || '');
 
     let appliedAt: string | null = null;
@@ -589,6 +587,11 @@ export function parseApplicationsFromCsv(
     else if (isDuplicate) duplicateCount++;
     else validCount++;
 
+    const warnings: string[] = [];
+    if (unknownStatus) {
+      warnings.push(`Trạng thái không nhận diện được: "${(item.status || '').trim()}". Đã đặt về "Đã lưu".`);
+    }
+
     parsedRows.push({
       rowNumber: r,
       company,
@@ -607,7 +610,8 @@ export function parseApplicationsFromCsv(
       isValid,
       isDuplicate,
       duplicateReason,
-      errors: rowErrors
+      errors: rowErrors,
+      warnings
     });
   }
 

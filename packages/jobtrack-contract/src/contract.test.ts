@@ -96,6 +96,7 @@ import {
   extractSkillsFromText,
   extractSkillsFromApplications,
   generateCareerRoadmap,
+  type SkillGapAnalysisDTO,
   calculateRoadmapProgress,
   validateMilestoneUpdateInput,
   validateRoadmapGenerateInput,
@@ -1920,16 +1921,20 @@ test('contract: a Vietnamese status value with extra words maps to the right sta
   }
 });
 
-test('contract: an unrecognised status is reported instead of silently becoming Saved', () => {
+test('contract: an unrecognised status warns but the row is still imported', () => {
   const parsed = parseApplicationsFromCsv(`Công ty,Vị trí,Trạng thái\nVNG,Backend,Đang chờ kết quả\n`);
   const row = parsed.rows[0];
 
   assert.ok(row, 'the row must still parse');
   assert.equal(row.status, 'Saved', 'the fallback value is unchanged');
+  assert.equal(row.isValid, true, 'an unreadable status must not drop the record');
+  assert.equal(parsed.validRowsCount, 1, 'the record still counts as importable');
+  assert.equal(parsed.errorRowsCount, 0, 'it is not an error row');
   assert.ok(
-    row.errors.some(message => message.toLowerCase().includes('trạng thái')),
-    `an unknown status must produce a visible warning, got: ${JSON.stringify(row.errors)}`
+    (row.warnings ?? []).some(message => message.toLowerCase().includes('trạng thái')),
+    `an unknown status must surface a warning, got: ${JSON.stringify(row.warnings)}`
   );
+  assert.deepEqual(row.errors, [], 'a warning is not an error');
 });
 
 test('contract: the csv exporter round-trips every status it can write', () => {
@@ -1961,4 +1966,34 @@ test('contract: the csv exporter round-trips every status it can write', () => {
     const parsed = parseApplicationsFromCsv(csv);
     assert.equal(parsed.rows[0]?.status, status, `exporting ${status} then importing it must give ${status} back`);
   }
+});
+
+test('contract: a roadmap with nothing to analyse returns no milestones', () => {
+  const emptyGap: SkillGapAnalysisDTO = {
+    coverageScore: 0,
+    matchedSkills: [],
+    missingSkills: [],
+    topInDemandSkills: [],
+    totalApplicationsAnalyzed: 0,
+    recommendedFocusSkills: [],
+    generatedAt: new Date().toISOString()
+  };
+
+  const roadmap = generateCareerRoadmap(emptyGap);
+
+  assert.equal(roadmap.milestones.length, 0, 'no milestone may be invented');
+  assert.equal(roadmap.durationWeeks, 0);
+  assert.equal(roadmap.overallProgressPercent, 0);
+  assert.equal(roadmap.targetRole, '', 'a default role is a claim about the candidate');
+  assert.equal(roadmap.title, '', 'a default title is a claim about the candidate');
+  assert.deepEqual(roadmap.milestones, []);
+
+  const withGap: SkillGapAnalysisDTO = {
+    ...emptyGap,
+    totalApplicationsAnalyzed: 2,
+    recommendedFocusSkills: ['Kubernetes']
+  };
+  const filled = generateCareerRoadmap(withGap);
+  assert.ok(filled.milestones.length > 0, 'a real gap still produces a plan');
+  assert.equal(filled.milestones.at(0)?.skill, 'Kubernetes');
 });

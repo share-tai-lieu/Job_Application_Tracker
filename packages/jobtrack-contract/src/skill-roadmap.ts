@@ -325,11 +325,22 @@ export function generateCareerRoadmap(
   gapAnalysis: SkillGapAnalysisDTO,
   targetRole = 'Senior Software Specialist'
 ): CareerRoadmapDTO {
-  const focusSkills = gapAnalysis.recommendedFocusSkills.length > 0
-    ? gapAnalysis.recommendedFocusSkills
-    : ['System Design', 'PostgreSQL', 'Docker', 'CI/CD'];
-
+  const focusSkills = gapAnalysis.recommendedFocusSkills;
   const milestones: LearningMilestoneDTO[] = [];
+
+  if (focusSkills.length === 0) {
+    return {
+      id: '',
+      title: '',
+      targetRole: '',
+      durationWeeks: 0,
+      milestones,
+      overallProgressPercent: 0,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+  }
+
   const hoursPerWeek = [8, 10, 10, 8];
 
   for (let i = 0; i < 4; i++) {

@@ -509,6 +509,7 @@ export interface CsvImportRowDTO {
   isDuplicate?: boolean;
   duplicateReason?: string;
   errors: string[];
+  warnings?: string[];
 }
 
 export interface CsvImportPreviewDTO {

@@ -138,6 +138,21 @@ export class RoadmapService {
 
     const gap = await this.getSkillGapAnalysis(userId);
     const generated = generateCareerRoadmap(gap);
+
+    if (generated.milestones.length === 0) {
+      return {
+        id: '',
+        userId,
+        title: '',
+        targetRole: '',
+        durationWeeks: 0,
+        milestones: [],
+        overallProgressPercent: 0,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+    }
+
     const newId = randomUUID();
 
     const insertRes = await this.pool.query<{

@@ -1,10 +1,12 @@
 import {
+  computeAtsScore,
   diagnoseAtsKeywordGaps,
   extractBulletsFromResume,
   type AtsDiagnosticResultDTO,
   type AtsKeywordCategory,
   type BulletOptimizationProposalDTO,
   type BulletVariantType,
+  type KeywordCoverageDTO,
   type KeywordGapItemDTO,
   type KeywordImportance
 } from '@jobtrack/contract';
@@ -305,7 +307,9 @@ function buildVerdict(rawVerdict: string, missing: KeywordGapItemDTO[]): string 
 }
 
 export function analyzeWithRules(input: AnalyzeInput): ResumeAnalysisResult {
-  const diagnostic = diagnoseAtsKeywordGaps(input.resumeText, input.jobDescription);
+  const diagnostic = diagnoseAtsKeywordGaps(input.resumeText, input.jobDescription, {
+    jobTitle: input.jobTitle
+  });
   const missing = diagnostic.keywordGaps.filter(item => !item.matched).slice(0, 6);
   const bullets = extractBulletsFromResume(input.resumeText).slice(0, 4);
 
@@ -373,15 +377,41 @@ export async function analyzeResumeAgainstJob(input: AnalyzeInput): Promise<Resu
       return rank[right.importance] - rank[left.importance];
     });
 
-    const scoreBreakdown = buildDiagnosticScoreBreakdown(keywordGaps);
-    const llmScore = clampScore(payload.atsScore);
-    const atsScore = llmScore ?? rules.diagnostic.atsScore;
+    const keywordCoverage: KeywordCoverageDTO[] = keywordGaps.map(gap => ({
+      keyword: gap.keyword,
+      importance: gap.importance === 'critical' ? 'high' : gap.importance === 'recommended' ? 'medium' : 'bonus',
+      matched: gap.matched,
+      foundIn: gap.matched ? [gap.suggestedPlacement === 'experience' ? 'experience' : gap.suggestedPlacement] : []
+    }));
+
+    const hardSkillKeywords = keywordGaps.filter(g => g.category === 'hard_skill').map(g => g.keyword);
+    const atsBreakdown = computeAtsScore(
+      { resumeText: input.resumeText },
+      keywordGaps.map(g => g.keyword),
+      {
+        jobTitle: input.jobTitle,
+        jobDescription: input.jobDescription,
+        requiredSkills: hardSkillKeywords.length > 0 ? hardSkillKeywords : keywordGaps.map(g => g.keyword),
+        keywordCoverage
+      }
+    );
+
+    const llmScoreBreakdown = buildDiagnosticScoreBreakdown(keywordGaps);
+    const scoreBreakdown = {
+      ...rules.diagnostic.scoreBreakdown,
+      keywordRelevance: llmScoreBreakdown.keywordRelevance
+    };
+    const stuffingPenalty = rules.diagnostic.scoreBreakdown.keywordStuffingPenalty || 0;
+    const atsScore = atsBreakdown.score !== null
+      ? Math.max(0, atsBreakdown.score - stuffingPenalty)
+      : rules.diagnostic.atsScore;
 
     const recommendations = asStringArray(payload.recommendations, MAX_RECOMMENDATIONS, 300);
     const verdict = buildVerdict(asString(payload.verdict, 600), missingFromLlm);
 
     const diagnostic: AtsDiagnosticResultDTO = {
       atsScore,
+      atsBreakdown,
       matchedKeywordsCount: matchedGaps.length || rules.diagnostic.matchedKeywordsCount,
       missingKeywordsCount: missingFromLlm.length,
       keywordGaps,

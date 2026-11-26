@@ -164,6 +164,8 @@ We are looking for a Senior Fullstack Engineer proficient in:
   assert.ok(dataA.id);
   assert.equal(dataA.company, 'Shopee Vietnam');
   assert.ok(dataA.diagnosticResult.atsScore > 0);
+  assert.ok(dataA.diagnosticResult.atsBreakdown);
+  assert.equal(dataA.diagnosticResult.atsBreakdown.subScores.length, 5);
   assert.ok(dataA.proposals.length > 0);
 
   const listResA = await fetch(`${base}/api/resume/optimizations`, {

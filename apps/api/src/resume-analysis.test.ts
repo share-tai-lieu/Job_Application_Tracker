@@ -87,3 +87,28 @@ test('resume-analysis: never reports a keyword the JD does not contain', () => {
     );
   }
 });
+
+test('resume-analysis: forwards jobTitle into atsBreakdown and marks title_match unscored when omitted', () => {
+  const withTitle = analyzeWithRules({
+    resumeText: resume,
+    jobDescription,
+    jobTitle: 'Marketing Executive'
+  });
+  assert.ok(withTitle.diagnostic.atsBreakdown);
+  assert.equal(
+    withTitle.diagnostic.atsBreakdown.subScores.find(s => s.key === 'title_match')?.score,
+    100
+  );
+  assert.equal(withTitle.diagnostic.atsBreakdown.unscored.length, 0);
+
+  const withoutTitle = analyzeWithRules({
+    resumeText: resume,
+    jobDescription
+  });
+  assert.ok(withoutTitle.diagnostic.atsBreakdown);
+  assert.equal(
+    withoutTitle.diagnostic.atsBreakdown.subScores.find(s => s.key === 'title_match')?.score,
+    null
+  );
+  assert.ok(withoutTitle.diagnostic.atsBreakdown.unscored.some(u => u.key === 'title_match'));
+});

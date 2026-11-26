@@ -8,7 +8,10 @@
     "build": "tsc -b && vite build",
     "build:themes": "node scripts/build-themes.mjs",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "verify:pixel": "node scripts/pixel-diff.mjs"
   },
   "dependencies": {
     "@fontsource/dm-sans": "latest",
@@ -23,9 +26,12 @@
     "react-dom": "19.3.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "latest",
     "@types/react-dom": "latest",
+    "pixelmatch": "8.0.0",
+    "pngjs": "7.0.0",
     "tailwindcss": "^4.3.5",
     "typescript": "latest",
     "vite": "8.3.4",

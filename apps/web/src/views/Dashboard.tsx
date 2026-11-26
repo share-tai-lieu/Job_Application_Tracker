@@ -141,7 +141,7 @@ export default function Dashboard({ apps, onOpen, onAction, onAdd, onList, onImp
       </section>
     </div>
     <section className="metric-strip" aria-label="Tổng quan ứng tuyển">
-      {[[m.total, 'Tổng hồ sơ'], [m.upcoming, 'Phỏng vấn sắp tới'], [m.offers, 'Đang nhận offer'], [`${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(m.response)}%`, 'Tỷ lệ phản hồi']].map(([value, label]) => <div key={label}><strong>{value}</strong><span>{label}</span></div>)}
+      {[[m.total, 'Tổng hồ sơ'], [m.upcoming, 'Phỏng vấn sắp tới'], [m.offers, 'Đang nhận offer'], [m.response === null ? '\u2014' : `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(m.response)}%`, 'Tỷ lệ phản hồi']].map(([value, label]) => <div key={label}><strong>{value}</strong><span>{label}</span></div>)}
     </section>
     <div className="dashboard-secondary">
       <section className="recent-panel"><div className="panel-heading"><h2>Hồ sơ gần đây</h2><TextLink onClick={onList}>Xem tất cả</TextLink></div>{recent.length ? recent.map(app => <ApplicationRow key={app.id} app={app} onOpen={onOpen} now={now} />) : <p className="section-placeholder">Chưa có hồ sơ. Thêm cơ hội đầu tiên để bắt đầu.</p>}</section>

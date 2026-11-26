@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const OUT_ROOT = 'snapshots/after';
+const OUT_ROOT = 'snapshots/g2';
 
 const SCREENS = [
   { key: 'dashboard', hash: '/#dashboard' },

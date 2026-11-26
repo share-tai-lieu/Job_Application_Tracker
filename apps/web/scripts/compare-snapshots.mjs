@@ -4,37 +4,33 @@ import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
 
 const BEFORE = resolve('snapshots/before');
-const AFTER = resolve('snapshots/after');
+const AFTER = resolve(process.argv[2] || 'snapshots/g2');
 const DIFF = resolve('snapshots/diff');
 const THRESHOLD = 0.001;
 
+if (!existsSync(AFTER)) { console.error('missing after dir: ' + AFTER); process.exit(2); }
 if (!existsSync(DIFF)) mkdirSync(DIFF, { recursive: true });
 
-let totalPairs = 0;
+let pairs = 0;
 let failed = 0;
 const rows = [];
 
 for (const vp of readdirSync(BEFORE)) {
   const beforeDir = resolve(BEFORE, vp);
   const afterDir = resolve(AFTER, vp);
-  if (!existsSync(afterDir)) continue;
+  if (!existsSync(afterDir)) { rows.push('MISSING DIR  ' + vp); failed++; continue; }
 
   for (const file of readdirSync(beforeDir)) {
     if (!file.endsWith('.png')) continue;
-    const beforePath = resolve(beforeDir, file);
     const afterPath = resolve(afterDir, file);
-    if (!existsSync(afterPath)) {
-      rows.push(`MISSING  ${vp}/${file}  (after snapshot absent)`);
-      failed++;
-      continue;
-    }
+    if (!existsSync(afterPath)) { rows.push('MISSING  ' + vp + '/' + file); failed++; continue; }
 
-    const a = PNG.sync.read(readFileSync(beforePath));
+    const a = PNG.sync.read(readFileSync(resolve(beforeDir, file)));
     const b = PNG.sync.read(readFileSync(afterPath));
-    totalPairs++;
+    pairs++;
 
     if (a.width !== b.width || a.height !== b.height) {
-      rows.push(`SIZE     ${vp}/${file}  ${a.width}x${a.height} -> ${b.width}x${b.height}`);
+      rows.push('SIZE     ' + vp + '/' + file + '  ' + a.width + 'x' + a.height + ' -> ' + b.width + 'x' + b.height);
       failed++;
       continue;
     }
@@ -47,22 +43,21 @@ for (const vp of readdirSync(BEFORE)) {
       const outPath = resolve(DIFF, vp, file);
       mkdirSync(dirname(outPath), { recursive: true });
       writeFileSync(outPath, PNG.sync.write(diff));
-      rows.push(`DIFF     ${vp}/${file}  ${(ratio * 100).toFixed(3)}%  (${n} px)  -> snapshots/diff/${vp}/${file}`);
+      rows.push('DIFF     ' + vp + '/' + file + '  ' + (ratio * 100).toFixed(3) + '%  (' + n + ' px)');
       failed++;
     } else {
-      rows.push(`SAME     ${vp}/${file}  ${(ratio * 100).toFixed(4)}%`);
+      rows.push('SAME     ' + vp + '/' + file + '  ' + (ratio * 100).toFixed(4) + '%');
     }
   }
 }
 
-console.log('G1 PIXEL COMPARISON — before vs after token layer');
+if (pairs === 0) { console.error('ABORT: zero pairs compared'); process.exit(2); }
+
+console.log('PIXEL COMPARISON  before vs ' + AFTER);
 console.log('='.repeat(72));
 for (const r of rows) console.log(r);
 console.log('='.repeat(72));
-console.log(`pairs: ${totalPairs}   changed: ${failed}   threshold: ${(THRESHOLD * 100).toFixed(1)}%`);
+console.log('pairs: ' + pairs + '  changed: ' + failed + '  threshold: ' + (THRESHOLD * 100).toFixed(1) + '%');
 
-if (failed > 0) {
-  console.log('\nRESULT: FAIL — G1 must not change pixels. Revert.');
-  process.exit(1);
-}
-console.log('\nRESULT: PASS — token layer changed nothing visible.');
+if (failed > 0) { console.log('\nRESULT: FAIL'); process.exit(1); }
+console.log('\nRESULT: PASS');

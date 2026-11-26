@@ -80,26 +80,40 @@ async function createApplication(userCookie: string, company: string, position: 
   return data.id;
 }
 
-async function promoteTo(appId: string, cookie: string, status: string): Promise<string> {
-  const current = await fetch(`${base}/api/applications/${appId}`, {
-    headers: { Cookie: cookie, Origin: origin }
-  });
-  assert.equal(current.status, 200);
-  const etag = current.headers.get('etag');
-  if (!etag) throw new Error('application response carried no ETag');
+const PATH_TO: Record<string, string[]> = {
+  Applied: ['Applied'],
+  Screening: ['Applied', 'Screening'],
+  Interview: ['Applied', 'Screening', 'Interview'],
+  Offer: ['Applied', 'Screening', 'Interview', 'Offer'],
+  Rejected: ['Applied', 'Rejected'],
+  Withdrawn: ['Applied', 'Withdrawn']
+};
 
-  const patched = await fetch(`${base}/api/applications/${appId}`, {
-    method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      Cookie: cookie,
-      Origin: origin,
-      'If-Match': etag,
-      'Idempotency-Key': randomUUID()
-    },
-    body: JSON.stringify({ status })
-  });
-  assert.equal(patched.status, 200, `expected to set ${status}, got ${patched.status}`);
+async function promoteTo(appId: string, cookie: string, status: string): Promise<string> {
+  const steps = PATH_TO[status];
+  if (!steps) throw new Error(`no legal path defined for ${status}`);
+
+  for (const step of steps) {
+    const current = await fetch(`${base}/api/applications/${appId}`, {
+      headers: { Cookie: cookie, Origin: origin }
+    });
+    assert.equal(current.status, 200);
+    const etag = current.headers.get('etag');
+    if (!etag) throw new Error('application response carried no ETag');
+
+    const patched = await fetch(`${base}/api/applications/${appId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Cookie: cookie,
+        Origin: origin,
+        'If-Match': etag,
+        'Idempotency-Key': randomUUID()
+      },
+      body: JSON.stringify({ status: step })
+    });
+    assert.equal(patched.status, 200, `expected to set ${step}, got ${patched.status}`);
+  }
 
   const after = await fetch(`${base}/api/applications/${appId}`, {
     headers: { Cookie: cookie, Origin: origin }

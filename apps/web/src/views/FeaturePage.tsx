@@ -11,34 +11,13 @@ const DossierConfigModal = lazy(() => import('../components/DossierConfigModal')
 const TrashModal = lazy(() => import('../components/TrashModal'));
 const ProUpgradeModal = lazy(() => import('../components/ProUpgradeModal'));
 import type { Application } from '../domain';
-import type { FeatureKey } from '../features';
-import { featureGroups } from '../features';
+import { featureTitles, type FeatureKey } from '../features';
 import type { ProStatusDTO } from '@jobtrack/contract';
-
-export const featureTitles: Record<FeatureKey, string> = {
-  contacts: 'Mạng lưới kết nối',
-  email: 'Hộp thư thông minh',
-  decision: 'So sánh cơ hội',
-  company: 'Hồ sơ công ty',
-  resume: 'Thư viện CV',
-  resumeOptimizer: 'Tối ưu hóa ATS',
-  simulation: 'Giả lập phỏng vấn',
-  dossier: 'Hồ sơ bảo chứng'
-};
 
 export const extraPages: Record<string, string> = {
   trash: 'Thùng rác',
   pro: 'Gói Hội Viên JobTrack Pro'
 };
-
-export function featureFromHash(id: string): FeatureKey | null {
-  for (const group of featureGroups) {
-    for (const item of group.items) {
-      if (item.key === id) return item.key;
-    }
-  }
-  return null;
-}
 
 export default function FeaturePage({
   featureKey, apps, initialApplicationId, proStatus, notify, onBack, onRefresh

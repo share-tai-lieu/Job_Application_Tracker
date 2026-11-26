@@ -1,28 +1,27 @@
-import { ChevronLeft, ChevronRight, Crown, Trash2 } from 'lucide-react';
-import type { ReactNode } from 'react';
-import { featureGroups, type FeatureKey } from '../features';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { primaryNavigation, accountNavigation } from '../navigation';
 import { Logo } from './ui';
 
 type Props = {
   collapsed: boolean;
   onToggle: () => void;
-  navigation: ReactNode;
+  routePage: string;
+  routeId: string;
   accountEmail: string;
   isPro: boolean;
-  activeFeature: string;
+  badges: { applications: number; interviews: number };
+  onNavigate: (href: string) => void;
   onAccount: () => void;
-  onUpgrade: () => void;
-  onTrash: () => void;
-  onFeature: (key: FeatureKey) => void;
 };
 
 export default function Sidebar({
-  collapsed, onToggle, navigation, accountEmail, isPro, activeFeature, onAccount, onUpgrade, onTrash, onFeature
+  collapsed, onToggle, routePage, routeId, accountEmail, isPro, badges, onNavigate, onAccount
 }: Props) {
   const hint = (label: string) => (collapsed ? label : undefined);
+  const isActive = (href: string) => `#${routePage === 'f' ? `f/${routeId}` : routePage}` === href;
 
   return (
-    <aside className="sidebar" aria-label="Thanh điều hướng tính năng" data-rail={collapsed ? 'true' : 'false'}>
+    <aside className="sidebar" aria-label="Thanh điều hướng" data-rail={collapsed ? 'true' : 'false'}>
       <div className="sidebar-head">
         <Logo />
         <button
@@ -35,46 +34,50 @@ export default function Sidebar({
           {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
         </button>
       </div>
+
       <nav aria-label="Điều hướng chính">
-        {navigation}
-        {featureGroups.map(group => {
-          return (
-            <div className="sidebar-group" key={group.id}>
-              <span className="sidebar-group-label">{group.label}</span>
-              {group.items.map(item => (
-                <button
-                  key={item.key}
-                  className={`sidebar-trash-btn ${item.className ?? ''} ${activeFeature === item.key ? 'active' : ''}`.trim()}
-                  title={hint(item.label)}
-                  data-label={item.label}
-                  data-feature={item.key}
-                  onClick={() => onFeature(item.key)}
-                >
-                  <item.icon size={16} />
-                  <span>{item.label}</span>
-                </button>
-              ))}
-            </div>
-          );
-        })}
-        <div className="sidebar-group">
-          <span className="sidebar-group-label">Hệ thống</span>
-          <button className="sidebar-trash-btn" title={hint('Thùng rác')} data-label="Thùng rác" onClick={onTrash}>
-            <Trash2 size={16} />
-            <span>Thùng rác</span>
-          </button>
-          <button className="sidebar-trash-btn pro-btn" title={hint('Gói Pro')} data-label="Gói Pro" onClick={onUpgrade}>
-            <Crown size={16} className="text-amber-500" />
-            <span>Gói Pro</span>
-            {isPro && <span className="pro-pill-badge" style={{ marginLeft: 'auto' }}>PRO</span>}
-          </button>
+        <div className="sidebar-main">
+          {primaryNavigation.map(item => {
+            const active = isActive(item.href);
+            return (
+              <a
+                key={item.key}
+                href={item.href}
+                className={`sidebar-link${active ? ' active' : ''}`}
+                title={hint(item.label)}
+                data-label={item.label}
+                aria-current={active ? 'page' : undefined}
+              >
+                <item.icon size={17} />
+                <span>{item.label}</span>
+                {item.badgeKey && badges[item.badgeKey] > 0 && <small>{badges[item.badgeKey]}</small>}
+              </a>
+            );
+          })}
         </div>
       </nav>
-      <div className="sidebar-message">
-        <span className="sidebar-rule" />
-        <strong>Từng bước một.</strong>
-        <p>Một nơi cho những cơ hội<br />và bước tiếp theo của bạn.</p>
+
+      <div className="sidebar-account-menu">
+        <span className="sidebar-group-label">Tài khoản</span>
+        {accountNavigation.map(item => {
+          const active = isActive(item.href);
+          return (
+            <a
+              key={item.key}
+              href={item.href}
+              className={`sidebar-link${active ? ' active' : ''}`}
+              title={hint(item.label)}
+              data-label={item.label}
+              aria-current={active ? 'page' : undefined}
+            >
+              <item.icon size={15} />
+              <span>{item.label}</span>
+              {item.key === 'pro' && isPro && <span className="pro-pill-badge">PRO</span>}
+            </a>
+          );
+        })}
       </div>
+
       <button className="sidebar-account" onClick={onAccount} title={hint('Tài khoản')} data-label="Tài khoản">
         <span className="avatar">{accountEmail ? accountEmail.slice(0, 2).toUpperCase() : 'TK'}</span>
         <span>

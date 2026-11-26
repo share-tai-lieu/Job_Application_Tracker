@@ -1,11 +1,10 @@
-import { Settings, TrendingUp, Compass, X } from 'lucide-react';
+import { Settings, TrendingUp, Compass, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { featureGroups, type FeatureKey } from '../features';
+import { allFeatures, type FeatureKey } from '../features';
 
-const pages = [
+const pages: Array<{ href: string; label: string; icon: LucideIcon }> = [
   { href: '#analytics', label: 'Phân tích', icon: TrendingUp },
-  { href: '#roadmap', label: 'Lộ trình AI', icon: Compass },
-  { href: '#settings', label: 'Cài đặt', icon: Settings }
+  { href: '#roadmap', label: 'Kế hoạch kỹ năng', icon: Compass },
 ];
 
 export default function MobileDrawer({
@@ -50,22 +49,22 @@ export default function MobileDrawer({
               ))}
             </div>
           </section>
-          {featureGroups.map(group => {
-            return (
-              <section key={group.id}>
-                <h3>{group.label}</h3>
-                <div className="mobile-drawer-grid">
-                  {group.items.map(item => (
-                    <button key={item.key} onClick={() => { onFeature(item.key); onClose(); }}>
-                      <item.icon size={20} />
-                      <span>{item.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-          <button className="mobile-drawer-settings" onClick={() => { onSettings(); onClose(); }}>Tài khoản & cài đặt</button>
+
+          <section>
+            <h3>Chuẩn bị</h3>
+            <div className="mobile-drawer-grid">
+              {allFeatures.map(item => (
+                <button key={item.key} onClick={() => { onFeature(item.key); onClose(); }}>
+                  <item.icon size={20} />
+                  <span>{item.label}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <button className="mobile-drawer-settings" onClick={() => { onSettings(); onClose(); }}>
+            <Settings size={16} /> Tài khoản &amp; cài đặt
+          </button>
         </div>
       </div>
     </dialog>

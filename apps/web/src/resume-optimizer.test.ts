@@ -142,6 +142,15 @@ describe('Multi-Variant Resume ATS Optimizer & X-Y-Z Impact Bullet Rewriter', ()
       expect(created.id).toBeDefined();
       expect(created.company).toBe('VNG Corporation');
       expect(created.proposals.length).toBeGreaterThan(0);
+      expect(created.diagnosticResult.atsBreakdown?.subScores).toHaveLength(5);
+
+      const withoutTitle = await resumeOptimizerRepository.diagnose({
+        resumeText: resume,
+        jobDescription: jd
+      });
+      expect(withoutTitle.jobTitle).toBe('Vị trí chưa đặt tên');
+      expect(withoutTitle.diagnosticResult.atsBreakdown?.unscored.some(u => u.key === 'title_match')).toBe(true);
+      await resumeOptimizerRepository.delete(withoutTitle.id);
 
       const list = await resumeOptimizerRepository.list();
       expect(list).toHaveLength(1);

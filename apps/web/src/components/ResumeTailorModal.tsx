@@ -223,16 +223,24 @@ export function ResumeTailorModal({
             <div className="tailor-results-container">
               <div className="ats-score-banner">
                 <div className="score-stat-card">
-                  <span className="stat-label">Điểm ATS Gốc</span>
-                  <span className="stat-value original-score">{tailorResult.originalScore}%</span>
+                  <span className="stat-label">Độ khớp gốc (CV — JD)</span>
+                  <span className="stat-value original-score">
+                    {tailorResult.originalAts
+                      ? (tailorResult.originalAts.score === null ? '—' : `${tailorResult.originalAts.score}%`)
+                      : `${tailorResult.originalScore}%`}
+                  </span>
                 </div>
                 <div className="score-arrow">➔</div>
                 <div className="score-stat-card highlight">
-                  <span className="stat-label">Điểm ATS Sau May Đo</span>
-                  <span className="stat-value tailored-score">{tailorResult.tailoredScore}%</span>
+                  <span className="stat-label">Độ khớp sau may đo</span>
+                  <span className="stat-value tailored-score">
+                    {tailorResult.tailoredAts
+                      ? (tailorResult.tailoredAts.score === null ? '—' : `${tailorResult.tailoredAts.score}%`)
+                      : `${tailorResult.tailoredScore}%`}
+                  </span>
                 </div>
                 <div className="score-delta-badge">
-                  +{tailorResult.scoreDelta}% Cải thiện
+                  {tailorResult.scoreDelta >= 0 ? `+${tailorResult.scoreDelta}%` : `${tailorResult.scoreDelta}%`} Chênh lệch
                 </div>
               </div>
 

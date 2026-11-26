@@ -532,7 +532,9 @@ export const resumeOptimizerRepository = {
 
   async diagnose(input: OptimizeResumeInputDTO): Promise<OptimizedResumeVariantDTO> {
     if (demoMode) {
-      const diagnostic = diagnoseAtsKeywordGaps(input.resumeText, input.jobDescription);
+      const diagnostic = diagnoseAtsKeywordGaps(input.resumeText, input.jobDescription, {
+        jobTitle: input.jobTitle
+      });
       const bullets = extractBulletsFromResume(input.resumeText);
       const missingCritical = diagnostic.keywordGaps
         .filter(k => !k.matched)
@@ -557,8 +559,8 @@ export const resumeOptimizerRepository = {
       const variant: OptimizedResumeVariantDTO = {
         id: `opt-${Date.now()}`,
         applicationId: input.applicationId,
-        jobTitle: input.jobTitle || 'Software Engineer',
-        company: input.company || 'Tech Company',
+        jobTitle: input.jobTitle?.trim() || 'Vị trí chưa đặt tên',
+        company: input.company?.trim() || 'Công ty chưa đặt tên',
         originalResume: input.resumeText,
         targetJobText: input.jobDescription,
         diagnosticResult: diagnostic,
@@ -593,7 +595,9 @@ export const resumeOptimizerRepository = {
         input.injectedKeywords || []
       );
 
-      const updatedDiagnostic = diagnoseAtsKeywordGaps(synthesizedResume, existing.targetJobText);
+      const updatedDiagnostic = diagnoseAtsKeywordGaps(synthesizedResume, existing.targetJobText, {
+        jobTitle: existing.jobTitle && existing.jobTitle !== 'Vị trí chưa đặt tên' ? existing.jobTitle : undefined
+      });
 
       const updatedProposals = existing.proposals.map(p => {
         const chosen = input.acceptedBullets[p.originalBullet];

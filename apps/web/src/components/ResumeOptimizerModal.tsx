@@ -26,6 +26,8 @@ import type { Application } from '../domain.ts';
 import {
   type AtsKeywordCategory,
   type KeywordImportance,
+  type AtsComponentKey,
+  type AtsScoreResultDTO,
   type BulletVariantType,
   type OptimizedResumeVariantDTO,
   type BulletOptimizationProposalDTO,
@@ -35,6 +37,41 @@ import {
   synthesizeOptimizedResume
 } from '../domain.ts';
 import { resumeOptimizerRepository } from '../data.ts';
+
+const ATS_COMPONENT_META: Record<AtsComponentKey, { title: string; desc: string }> = {
+  keyword_match: {
+    title: '1. Từ khoá JD',
+    desc: 'Tỷ lệ từ khoá trong mô tả công việc có mặt trong CV'
+  },
+  skills_coverage: {
+    title: '2. Kỹ năng kỹ thuật',
+    desc: 'Mức độ phủ kỹ năng kỹ thuật yêu cầu trên hồ sơ'
+  },
+  title_match: {
+    title: '3. Khớp chức danh',
+    desc: 'Độ khớp giữa chức danh JD và tiêu đề / kinh nghiệm CV'
+  },
+  section_completeness: {
+    title: '4. Cấu trúc 3 mục',
+    desc: 'Kiểm tra đủ Tóm tắt, Kinh nghiệm và Kỹ năng'
+  },
+  bullet_quality: {
+    title: '5. Chất lượng bullet',
+    desc: 'Động từ hành động, số liệu cụ thể và độ dài đủ ý'
+  }
+};
+
+function describeMatchSummary(breakdown: AtsScoreResultDTO | null, fallbackScore: number | null): string {
+  const score = breakdown ? breakdown.score : fallbackScore;
+  if (score === null) {
+    return 'Chưa đủ dữ liệu từ CV hoặc JD để chấm điểm.';
+  }
+  const scoredCount = breakdown ? breakdown.subScores.filter(s => s.score !== null).length : 0;
+  const countNote = breakdown ? ` (${scoredCount}/${breakdown.subScores.length} thành phần đã chấm)` : '';
+  if (score >= 80) return `Mức khớp cao trên các thành phần đo được${countNote}.`;
+  if (score >= 60) return `Mức khớp trung bình${countNote} — bổ sung từ khoá và số liệu còn thiếu bên dưới.`;
+  return `Mức khớp thấp${countNote} — cần bổ sung từ khoá trọng yếu và chi tiết kinh nghiệm.`;
+}
 
 interface ResumeOptimizerModalProps {
   isOpen: boolean;
@@ -209,13 +246,25 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
 
   const liveAtsDiagnostic = useMemo(() => {
     if (!optimization) return null;
-    return diagnoseAtsKeywordGaps(synthesizedPreview, optimization.targetJobText);
+    const effectiveJobTitle =
+      optimization.jobTitle && optimization.jobTitle !== 'Vị trí chưa đặt tên'
+        ? optimization.jobTitle
+        : undefined;
+    return diagnoseAtsKeywordGaps(synthesizedPreview, optimization.targetJobText, {
+      jobTitle: effectiveJobTitle
+    });
   }, [optimization, synthesizedPreview]);
 
-  const liveAtsScore = useMemo(() => {
-    if (!optimization) return 0;
-    return liveAtsDiagnostic ? liveAtsDiagnostic.atsScore : optimization.diagnosticResult.atsScore;
+  const activeAtsBreakdown = useMemo(() => {
+    if (!optimization) return null;
+    return liveAtsDiagnostic?.atsBreakdown ?? optimization.diagnosticResult.atsBreakdown ?? null;
   }, [optimization, liveAtsDiagnostic]);
+
+  const liveAtsScore = useMemo(() => {
+    if (!optimization) return null;
+    if (activeAtsBreakdown) return activeAtsBreakdown.score;
+    return liveAtsDiagnostic ? liveAtsDiagnostic.atsScore : optimization.diagnosticResult.atsScore;
+  }, [optimization, activeAtsBreakdown, liveAtsDiagnostic]);
 
   const handleCopySynthesized = () => {
     navigator.clipboard.writeText(synthesizedPreview);
@@ -627,17 +676,17 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
               <div className="optimizer-score-banner">
                 <div className="optimizer-score-top-row">
                   <div className="optimizer-score-dial">
-                    <div className="optimizer-score-num">{liveAtsScore}%</div>
-                    <div className="optimizer-score-label">Điểm ATS Chuẩn</div>
+                    <div className="optimizer-score-num">{liveAtsScore === null ? '—' : `${liveAtsScore}%`}</div>
+                    <div className="optimizer-score-label">Độ khớp CV — JD</div>
                   </div>
 
                   <div className="optimizer-score-summary">
                     <div className="verdict-title">
                       <ShieldCheck className="w-5 h-5 text-emerald-400" />
-                      <span>{liveAtsDiagnostic?.verdict || optimization.diagnosticResult.verdict || 'Hồ sơ đã qua phân tích'}</span>
+                      <span>{describeMatchSummary(activeAtsBreakdown, liveAtsScore)}</span>
                     </div>
                     <p className="verdict-advice">
-                      💡 <strong>Nguyên lý ATS thực tế:</strong> Các hệ thống tuyển dụng (Workday, Greenhouse, Taleo) chỉ cần CV đạt ngưỡng <strong>75% - 85%</strong> để xuất hiện trong top tìm kiếm của Recruiter. Tuyệt đối không nhồi nhét để cố ép lên 100% nhằm tránh bị hệ thống trừ điểm phạt và nghi ngờ gian lận khi phỏng vấn.
+                      Tính theo 5 thành phần có trọng số (Từ khoá JD 40%, Kỹ năng 20%, Chức danh 15%, Cấu trúc 3 mục 15%, Chất lượng bullet 10%). Thành phần nào thiếu dữ liệu sẽ để trống và chia lại tỷ trọng sang các phần đo được.
                     </p>
                   </div>
                 </div>
@@ -646,77 +695,51 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                   <div className="optimizer-stuffing-warning">
                     <AlertCircle className="w-5 h-5 flex-shrink-0" />
                     <div>
-                      <strong>Cảnh báo nhồi từ khóa (Stuffing Penalty - trừ {liveAtsDiagnostic?.scoreBreakdown?.keywordStuffingPenalty}đ):</strong>
-                      <span> Phát hiện một số từ khóa xuất hiện bất thường (&gt;4% mật độ). Hãy phân bổ tự nhiên trong các dự án thực tế.</span>
+                      <strong>Cảnh báo lặp từ khóa bất thường (mật độ &gt;4%):</strong>
+                      <span> Hãy phân bổ từ khóa tự nhiên trong mô tả dự án thay vì lặp lại nhiều lần.</span>
                     </div>
                   </div>
                 )}
 
-                <div className="optimizer-4pillar-grid">
-                  <div className="optimizer-pillar-card">
-                    <div className="pillar-header">
-                      <span className="pillar-title">1. Độ phủ Kỹ năng</span>
-                      <span className="pillar-score">
-                        {liveAtsDiagnostic?.scoreBreakdown?.skillsCoverage ?? 25} / 40đ
-                      </span>
-                    </div>
-                    <div className="pillar-bar-bg">
-                      <div
-                        className="pillar-bar-fill"
-                        style={{ width: `${Math.min(100, (((liveAtsDiagnostic?.scoreBreakdown?.skillsCoverage ?? 25) / 40) * 100))}%` }}
-                      />
-                    </div>
-                    <span className="pillar-desc">Khớp từ khóa JD & từ đồng nghĩa (Taxonomy: NextJS = Next.js, Postgres = PostgreSQL)</span>
+                {activeAtsBreakdown && (
+                  <div className="optimizer-4pillar-grid">
+                    {activeAtsBreakdown.subScores.map(sub => {
+                      const meta = ATS_COMPONENT_META[sub.key];
+                      const isUnscored = sub.score === null;
+                      return (
+                        <div key={sub.key} className={`optimizer-pillar-card${isUnscored ? ' is-unscored' : ''}`}>
+                          <div className="pillar-header">
+                            <span className="pillar-title">{meta.title}</span>
+                            <span className="pillar-score">{isUnscored ? 'Chưa chấm' : `${sub.score}/100`}</span>
+                          </div>
+                          <div className="pillar-bar-bg">
+                            <div
+                              className="pillar-bar-fill"
+                              style={{ width: `${isUnscored ? 0 : Math.min(100, sub.score ?? 0)}%` }}
+                            />
+                          </div>
+                          <div className="pillar-header">
+                            <span className="pillar-desc">{meta.desc}</span>
+                            <span className="pillar-weight">{Math.round(sub.weight * 100)}%</span>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
+                )}
 
-                  <div className="optimizer-pillar-card">
-                    <div className="pillar-header">
-                      <span className="pillar-title">2. Khả năng Máy đọc</span>
-                      <span className="pillar-score">
-                        {liveAtsDiagnostic?.scoreBreakdown?.parseabilityHealth ?? 20} / 25đ
-                      </span>
-                    </div>
-                    <div className="pillar-bar-bg">
-                      <div
-                        className="pillar-bar-fill"
-                        style={{ width: `${Math.min(100, (((liveAtsDiagnostic?.scoreBreakdown?.parseabilityHealth ?? 20) / 25) * 100))}%` }}
-                      />
-                    </div>
-                    <span className="pillar-desc">Bố cục 1 cột sạch, đầy đủ Email, SĐT và các phân vùng tiêu chuẩn (Experience, Skills, Education)</span>
+                {activeAtsBreakdown && activeAtsBreakdown.unscored.length > 0 && (
+                  <div className="optimizer-unscored-box">
+                    <span className="optimizer-unscored-title">Thành phần chưa thể chấm (đã chia lại tỷ trọng):</span>
+                    <ul className="optimizer-unscored-list">
+                      {activeAtsBreakdown.unscored.map(item => (
+                        <li key={item.key}>
+                          <strong>{ATS_COMPONENT_META[item.key].title}</strong> ({Math.round(item.weightIfAvailable * 100)}%): {item.reason}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-
-                  <div className="optimizer-pillar-card">
-                    <div className="pillar-header">
-                      <span className="pillar-title">3. Động từ & Định lượng</span>
-                      <span className="pillar-score">
-                        {liveAtsDiagnostic?.scoreBreakdown?.actionMetrics ?? 15} / 20đ
-                      </span>
-                    </div>
-                    <div className="pillar-bar-bg">
-                      <div
-                        className="pillar-bar-fill"
-                        style={{ width: `${Math.min(100, (((liveAtsDiagnostic?.scoreBreakdown?.actionMetrics ?? 15) / 20) * 100))}%` }}
-                      />
-                    </div>
-                    <span className="pillar-desc">Động từ hành động mạnh đầu câu & Số liệu đo lường cụ thể (%, $, ms, users, tuần)</span>
-                  </div>
-
-                  <div className="optimizer-pillar-card">
-                    <div className="pillar-header">
-                      <span className="pillar-title">4. Súc tích & Chống nhồi</span>
-                      <span className="pillar-score">
-                        {liveAtsDiagnostic?.scoreBreakdown?.brevityAntiStuffing ?? 12} / 15đ
-                      </span>
-                    </div>
-                    <div className="pillar-bar-bg">
-                      <div
-                        className="pillar-bar-fill"
-                        style={{ width: `${Math.min(100, (((liveAtsDiagnostic?.scoreBreakdown?.brevityAntiStuffing ?? 12) / 15) * 100))}%` }}
-                      />
-                    </div>
-                    <span className="pillar-desc">Độ dài 1-2 trang (~250-800 từ) & Trừ điểm nếu lặp từ khóa bất thường (&gt;4%)</span>
-                  </div>
-                </div>
+                )}
               </div>
 
               {((liveAtsDiagnostic?.recommendations || optimization.diagnosticResult.recommendations).length > 0) && (
@@ -875,7 +898,10 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
               <div className="optimizer-preview-header">
                 <div className="preview-status-pill">
                   <ShieldCheck className="w-4 h-4 mr-1 text-emerald-400" />
-                  <span>Điểm ATS: <strong>{liveAtsScore}%</strong> ({liveAtsScore >= 75 && liveAtsScore <= 88 ? '🟢 Ngưỡng vàng chuẩn' : liveAtsScore > 88 ? '🟢 Rất cao' : '🟡 Cần bổ sung'})</span>
+                  <span>
+                    Độ khớp CV — JD: <strong>{liveAtsScore === null ? 'Chưa đủ dữ liệu' : `${liveAtsScore}%`}</strong>
+                    {activeAtsBreakdown ? ` (${activeAtsBreakdown.subScores.filter(s => s.score !== null).length}/${activeAtsBreakdown.subScores.length} thành phần)` : ''}
+                  </span>
                 </div>
                 <div className="preview-action-btns" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                   <button

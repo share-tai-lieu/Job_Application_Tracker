@@ -1,4 +1,9 @@
 import type { ValidationResult } from './validators.ts';
+import {
+  computeAtsScore,
+  type AtsScoreResultDTO,
+  type KeywordCoverageDTO
+} from './resume.ts';
 
 export type AtsKeywordCategory = 'hard_skill' | 'soft_skill' | 'domain_concept';
 
@@ -29,6 +34,7 @@ export type AnalysisProvenance = 'llm' | 'rules';
 
 export interface AtsDiagnosticResultDTO {
   atsScore: number;
+  atsBreakdown?: AtsScoreResultDTO;
   matchedKeywordsCount: number;
   missingKeywordsCount: number;
   keywordGaps: KeywordGapItemDTO[];
@@ -279,9 +285,24 @@ export function extractBulletsFromResume(resumeText: string): string[] {
   return bullets.slice(0, 15);
 }
 
+export interface DiagnoseAtsOptions {
+  jobTitle?: string;
+  requiredSkills?: string[];
+}
+
+export function mapKeywordGapsToCoverage(gaps: KeywordGapItemDTO[]): KeywordCoverageDTO[] {
+  return gaps.map(gap => ({
+    keyword: gap.keyword,
+    importance: gap.importance === 'critical' ? 'high' : gap.importance === 'recommended' ? 'medium' : 'bonus',
+    matched: gap.matched,
+    foundIn: gap.matched ? [gap.suggestedPlacement === 'experience' ? 'experience' : gap.suggestedPlacement] : []
+  }));
+}
+
 export function diagnoseAtsKeywordGaps(
   resumeText: string,
-  jobDescription: string
+  jobDescription: string,
+  options?: DiagnoseAtsOptions
 ): AtsDiagnosticResultDTO {
   const jobKeywords = extractKeywordsFromText(jobDescription);
   const resumeTextLower = ' ' + resumeText.toLowerCase() + ' ';
@@ -342,15 +363,15 @@ export function diagnoseAtsKeywordGaps(
     return importanceRank[b.importance] - importanceRank[a.importance];
   });
 
-  const skillsCoverage = totalWeight > 0 ? Math.round((matchedWeight / totalWeight) * 40) : 25;
+  const skillsCoverage = totalWeight > 0 ? Math.round((matchedWeight / totalWeight) * 40) : 0;
 
   const hasEmail = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/.test(resumeText);
   const hasPhone = /(?:\+?84|0)(?:[\s.-]*\d){9,10}\b|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b/.test(resumeText);
   const contactScore = (hasEmail ? 4 : 0) + (hasPhone ? 4 : 0);
 
-  const hasExperience = /(?:experience|kinh nghiệm|lịch sử làm việc|work history|employment)/i.test(resumeText);
-  const hasSkills = /(?:skills|kỹ năng|core competencies|chuyên môn|technologies|công nghệ)/i.test(resumeText);
-  const hasEducation = /(?:education|học vấn|bằng cấp|đào tạo|qualifications)/i.test(resumeText);
+  const hasExperience = /(?:experience|kinh nghiệm|kinh nghiem|lịch sử làm việc|work history|employment)/i.test(resumeText);
+  const hasSkills = /(?:skills|kỹ năng|ky nang|core competencies|chuyên môn|technologies|công nghệ)/i.test(resumeText);
+  const hasEducation = /(?:education|học vấn|hoc van|bằng cấp|đào tạo|qualifications)/i.test(resumeText);
   const sectionScore = (hasExperience ? 5 : 0) + (hasSkills ? 4 : 0) + (hasEducation ? 3 : 0);
 
   const hasPipesTable = (resumeText.match(/\|.*\|.*\|/g) || []).length >= 4;
@@ -360,7 +381,7 @@ export function diagnoseAtsKeywordGaps(
   const parseabilityHealth = Math.min(25, contactScore + sectionScore + cleanScore);
 
   const bullets = extractBulletsFromResume(resumeText);
-  const strongActionVerbsRegex = /^(?:xây dựng|phát triển|thiết kế|tối ưu|tối ưu hóa|triển khai|dẫn dắt|kiến trúc|nâng cấp|vận hành|tích hợp|chuyển đổi|tự động hóa|đo lường|lập trình|chỉ đạo|điều phối|phân tích|giải quyết|thực hiện|đóng góp|hướng dẫn|đào tạo|cải thiện|giảm thiểu|gia tăng|đạt được|hoàn thành|tham gia|chịu trách nhiệm|viết|built|developed|designed|optimized|architected|led|engineered|spearheaded|implemented|automated|launched|reduced|increased|improved|scaled|managed|created|delivered|orchestrated|established|executed|conducted|formulated|streamlined|accelerated|collaborated|mentored|directed|refactored)\b/i;
+  const strongActionVerbsRegex = /^(?:xây dựng|phát triển|thiết kế|tối ưu|tối ưu hóa|triển khai|dẫn dắt|kiến trúc|nâng cấp|vận hành|tích hợp|chuyển đổi|tự động hóa|đo lường|lập trình|chỉ đạo|điều phối|phân tích|giải quyết|thực hiện|đóng góp|hướng dẫn|đào tạo|cải thiện|giảm thiểu|gia tăng|đạt được|hoàn thành|tham gia|chịu trách nhiệm|quản lý|chạy|viết|built|developed|designed|optimized|architected|led|engineered|spearheaded|implemented|automated|launched|reduced|increased|improved|scaled|managed|created|delivered|orchestrated|established|executed|conducted|formulated|streamlined|accelerated|collaborated|mentored|directed|refactored)\b/i;
 
   let actionBulletsCount = 0;
   let quantifiedBulletsCount = 0;
@@ -378,8 +399,8 @@ export function diagnoseAtsKeywordGaps(
     }
   }
 
-  const actionVerbRatio = bullets.length > 0 ? actionBulletsCount / bullets.length : 0.5;
-  const quantRatio = bullets.length > 0 ? quantifiedBulletsCount / bullets.length : 0.4;
+  const actionVerbRatio = bullets.length > 0 ? actionBulletsCount / bullets.length : 0;
+  const quantRatio = bullets.length > 0 ? quantifiedBulletsCount / bullets.length : 0;
   const actionMetrics = Math.min(20, Math.round(actionVerbRatio * 10) + Math.round(quantRatio * 10));
 
   const words = resumeText.trim().split(/\s+/).filter(Boolean);
@@ -411,17 +432,34 @@ export function diagnoseAtsKeywordGaps(
 
   const brevityAntiStuffing = Math.max(0, baseBrevityScore - keywordStuffingPenalty);
 
-  const atsScore = Math.min(
-    100,
-    Math.max(0, skillsCoverage + parseabilityHealth + actionMetrics + brevityAntiStuffing)
+  const hardSkillNames = jobKeywords.filter(k => k.category === 'hard_skill').map(k => k.keyword);
+  const requiredSkills = options?.requiredSkills && options.requiredSkills.length > 0
+    ? options.requiredSkills
+    : (hardSkillNames.length > 0 ? hardSkillNames : jobKeywords.map(k => k.keyword));
+
+  const atsBreakdown = computeAtsScore(
+    { resumeText },
+    jobKeywords.map(k => k.keyword),
+    {
+      jobTitle: options?.jobTitle,
+      jobDescription,
+      requiredSkills,
+      keywordCoverage: mapKeywordGapsToCoverage(keywordGaps)
+    }
   );
 
-  const keywordRelevance = Math.round((skillsCoverage / 40) * 100);
+  const atsScore = atsBreakdown.score !== null
+    ? Math.min(100, Math.max(0, atsBreakdown.score - keywordStuffingPenalty))
+    : 0;
+
+  const keywordRelevance = totalWeight > 0 ? Math.round((skillsCoverage / 40) * 100) : 0;
   const formattingHealth = Math.round((parseabilityHealth / 25) * 100);
   const impactQuantification = Math.round((actionMetrics / 20) * 100);
 
   let verdict = '';
-  if (atsScore >= 75 && atsScore <= 88) {
+  if (atsBreakdown.score === null) {
+    verdict = 'Chưa đủ dữ liệu từ CV hoặc JD để chấm điểm ATS đầy đủ.';
+  } else if (atsScore >= 75 && atsScore <= 88) {
     verdict = '🟢 Ngưỡng vàng tối ưu (75% - 85%): Hồ sơ đạt độ tương thích chuẩn ATS thực tế mà không bị nghi ngờ nhồi từ khóa. Sẵn sàng nộp đơn!';
   } else if (atsScore > 88) {
     verdict = '🟢 Tương thích rất cao (>88%): Hồ sơ khớp hầu hết yêu cầu. Hãy đảm bảo từ khóa xuất hiện tự nhiên trong các dự án thực tế.';
@@ -437,7 +475,7 @@ export function diagnoseAtsKeywordGaps(
       `⚠️ Cảnh báo nhồi từ khóa (Stuffing Penalty - trừ ${keywordStuffingPenalty}đ): Từ khóa ${stuffedKeywords.map(k => `"${k}"`).join(', ')} xuất hiện với mật độ bất thường (>4%). Hãy phân bổ tự nhiên trong bối cảnh công việc thực tế.`
     );
   }
-  if (skillsCoverage < 28) {
+  if (skillsCoverage < 28 && totalWeight > 0) {
     const missingCritical = keywordGaps
       .filter(k => !k.matched && (k.importance === 'critical' || k.importance === 'recommended'))
       .slice(0, 3)
@@ -475,6 +513,7 @@ export function diagnoseAtsKeywordGaps(
 
   return {
     atsScore,
+    atsBreakdown,
     matchedKeywordsCount: matchedCount,
     missingKeywordsCount: missingCount,
     keywordGaps,
@@ -627,8 +666,8 @@ export function validateOptimizeResumeInput(input: unknown): ValidationResult<Op
     ok: true,
     data: {
       applicationId: typeof obj.applicationId === 'string' ? obj.applicationId : undefined,
-      jobTitle: typeof obj.jobTitle === 'string' ? obj.jobTitle.trim() : 'Software Engineer',
-      company: typeof obj.company === 'string' ? obj.company.trim() : 'Tech Company',
+      jobTitle: typeof obj.jobTitle === 'string' && obj.jobTitle.trim() ? obj.jobTitle.trim() : undefined,
+      company: typeof obj.company === 'string' && obj.company.trim() ? obj.company.trim() : undefined,
       resumeText,
       jobDescription
     }

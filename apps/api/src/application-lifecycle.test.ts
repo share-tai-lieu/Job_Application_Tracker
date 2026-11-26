@@ -359,3 +359,123 @@ test('T05: ownership isolation prevents duplicate collisions across different us
   assert.equal(app2.status, 201);
   assert.notEqual(app1.value.id, app2.value.id);
 });
+
+
+test('lifecycle: transition map refuses an illegal move and names the legal ones', async () => {
+  const user = await registerUser('transition-guard');
+
+  const created = await call('/applications', 'POST', {
+    company: 'Guard Co',
+    position: 'Engineer'
+  }, user.cookie, { 'Idempotency-Key': crypto.randomUUID() });
+  const appId = created.value.id as string;
+  let version = created.value.version as number;
+
+  const advance = async (next: string) => {
+    const res = await call(`/applications/${appId}`, 'PATCH', { status: next }, user.cookie, {
+      'If-Match': `"app:${appId}:v${version}"`,
+      'Idempotency-Key': crypto.randomUUID()
+    });
+    assert.equal(res.status, 200, `could not move to ${next}: ${res.status}`);
+    version = res.value.version as number;
+  };
+
+  await advance('Applied');
+  await advance('Screening');
+  await advance('Interview');
+  await advance('Offer');
+
+  const demote = await call(`/applications/${appId}`, 'PATCH', { status: 'Saved' }, user.cookie, {
+    'If-Match': `"app:${appId}:v${version}"`,
+    'Idempotency-Key': crypto.randomUUID()
+  });
+
+  assert.equal(demote.status, 409, 'an offer must not drop back to saved');
+  assert.equal(demote.value.code, 'invalid_transition');
+  assert.match(demote.value.message, /Offer/);
+  assert.ok(demote.value.fields?.status, 'the refusal must say what is allowed');
+
+  const unchanged = await call(`/applications/${appId}`, 'GET', undefined, user.cookie);
+  assert.equal(unchanged.value.status, 'Offer', 'a refused move must write nothing');
+});
+
+test('lifecycle: bulk status moves the legal rows and reports the rest', async () => {
+  const user = await registerUser('bulk-guard');
+
+  const makeApp = async (company: string) => {
+    const res = await call('/applications', 'POST', {
+      company,
+      position: 'Engineer'
+    }, user.cookie, { 'Idempotency-Key': crypto.randomUUID() });
+    return { id: res.value.id as string, version: res.value.version as number };
+  };
+
+  const openApp = await makeApp('Bulk Open Co');
+  const offerApp = await makeApp('Bulk Offer Co');
+
+  let v = openApp.version;
+  for (const status of ['Applied', 'Screening', 'Interview', 'Offer']) {
+    const step = await call(`/applications/${offerApp.id}`, 'PATCH', { status }, user.cookie, {
+      'If-Match': `"app:${offerApp.id}:v${v}"`,
+      'Idempotency-Key': crypto.randomUUID()
+    });
+    assert.equal(step.status, 200, `offer setup ${status}: ${step.status}`);
+    v = step.value.version as number;
+  }
+
+  const bulk = await call('/applications/bulk-status', 'POST', {
+    ids: [openApp.id, offerApp.id],
+    status: 'Applied'
+  }, user.cookie);
+
+  assert.equal(bulk.status, 200, 'a partial refusal is not a failure');
+  assert.equal(bulk.value.affectedCount, 1, 'only the open row moves');
+  assert.deepEqual(bulk.value.ids, [openApp.id]);
+  assert.ok(Array.isArray(bulk.value.rejected), 'the refused row must be reported');
+  assert.equal(bulk.value.rejected.length, 1);
+  assert.equal(bulk.value.rejected[0].id, offerApp.id);
+  assert.equal(bulk.value.rejected[0].from, 'Offer');
+  assert.equal(bulk.value.rejected[0].to, 'Applied');
+  assert.equal(bulk.value.rejected[0].company, 'Bulk Offer Co');
+  assert.ok(bulk.value.rejected[0].reason.length > 0);
+
+  const offerAfter = await call(`/applications/${offerApp.id}`, 'GET', undefined, user.cookie);
+  assert.equal(offerAfter.value.status, 'Offer', 'the refused row must be untouched');
+});
+
+test('lifecycle: reopening a closed application needs confirmation', async () => {
+  const user = await registerUser('reapply-guard');
+
+  const created = await call('/applications', 'POST', {
+    company: 'Reopen Co',
+    position: 'Engineer'
+  }, user.cookie, { 'Idempotency-Key': crypto.randomUUID() });
+  const appId = created.value.id as string;
+  let version = created.value.version as number;
+
+  for (const status of ['Applied', 'Rejected']) {
+    const step = await call(`/applications/${appId}`, 'PATCH', { status }, user.cookie, {
+      'If-Match': `"app:${appId}:v${version}"`,
+      'Idempotency-Key': crypto.randomUUID()
+    });
+    assert.equal(step.status, 200, `setup ${status}: ${step.status}`);
+    version = step.value.version as number;
+  }
+
+  const bare = await call(`/applications/${appId}`, 'PATCH', { status: 'Applied' }, user.cookie, {
+    'If-Match': `"app:${appId}:v${version}"`,
+    'Idempotency-Key': crypto.randomUUID()
+  });
+  assert.equal(bare.status, 409);
+  assert.equal(bare.value.code, 'reapply_confirmation_required');
+
+  const confirmed = await call(`/applications/${appId}`, 'PATCH', {
+    status: 'Applied',
+    confirmReapply: true
+  }, user.cookie, {
+    'If-Match': `"app:${appId}:v${version}"`,
+    'Idempotency-Key': crypto.randomUUID()
+  });
+  assert.equal(confirmed.status, 200, 'confirmation unlocks the reopen');
+  assert.equal(confirmed.value.status, 'Applied');
+});

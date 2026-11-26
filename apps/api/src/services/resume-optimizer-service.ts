@@ -103,7 +103,9 @@ export class ResumeOptimizerService {
   ): Promise<OptimizedResumeVariantDTO> {
     await initResumeOptimizationTable(this.pool);
 
-    const diagnostic = diagnoseAtsKeywordGaps(input.resumeText, input.jobDescription);
+    const diagnostic = diagnoseAtsKeywordGaps(input.resumeText, input.jobDescription, {
+      jobTitle: input.jobTitle
+    });
     const bullets = extractBulletsFromResume(input.resumeText);
     const missingCritical = diagnostic.keywordGaps
       .filter(k => !k.matched)
@@ -139,8 +141,8 @@ export class ResumeOptimizerService {
         id,
         userId,
         input.applicationId || null,
-        input.jobTitle || 'Software Engineer',
-        input.company || 'Tech Company',
+        input.jobTitle || 'Vị trí chưa đặt tên',
+        input.company || 'Công ty chưa đặt tên',
         input.resumeText,
         input.jobDescription,
         JSON.stringify(diagnostic),
@@ -171,7 +173,11 @@ export class ResumeOptimizerService {
       input.injectedKeywords || []
     );
 
-    const updatedDiagnostic = diagnoseAtsKeywordGaps(synthesizedResume, existing.targetJobText);
+    const resolvedJobTitle =
+      existing.jobTitle && existing.jobTitle !== 'Vị trí chưa đặt tên' ? existing.jobTitle : undefined;
+    const updatedDiagnostic = diagnoseAtsKeywordGaps(synthesizedResume, existing.targetJobText, {
+      jobTitle: resolvedJobTitle
+    });
 
     const updatedProposals = existing.proposals.map(p => {
       const chosen = input.acceptedBullets[p.originalBullet];

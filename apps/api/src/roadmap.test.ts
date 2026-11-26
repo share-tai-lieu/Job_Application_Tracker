@@ -116,6 +116,39 @@ test('roadmap: PATCH /api/career/roadmap/milestones/:id requires authentication'
   assert.equal(res.status, 401);
 });
 
+test('roadmap: an account with no applications gets no stored roadmap', async () => {
+  const before = await pool.query(
+    `SELECT COUNT(*)::int AS n FROM career_roadmaps WHERE user_id = $1`,
+    [userA.userId]
+  );
+
+  const res = await fetch(`${base}/api/career/roadmap`, {
+    headers: { Cookie: userA.cookie, Origin: origin }
+  });
+  assert.equal(res.status, 200);
+  const data = await res.json() as {
+    milestones: unknown[];
+    targetRole: string;
+    title: string;
+    durationWeeks: number;
+  };
+
+  assert.deepEqual(data.milestones, [], 'no milestone may be invented');
+  assert.equal(data.targetRole, '', 'no default role may be claimed');
+  assert.equal(data.title, '', 'no default title may be claimed');
+  assert.equal(data.durationWeeks, 0);
+
+  const after = await pool.query(
+    `SELECT COUNT(*)::int AS n FROM career_roadmaps WHERE user_id = $1`,
+    [userA.userId]
+  );
+  assert.equal(
+    after.rows[0].n,
+    before.rows[0].n,
+    'a GET with nothing to analyse must not write a roadmap row'
+  );
+});
+
 test('roadmap: GET /api/career/skill-gap returns baseline gap analysis for user without applications', async () => {
   const res = await fetch(`${base}/api/career/skill-gap`, {
     headers: {
@@ -278,13 +311,21 @@ test('roadmap: multi-tenant isolation ensures user B does not see user A roadmap
 });
 
 test('roadmap: DELETE /api/career/roadmap/:id removes roadmap', async () => {
-  const getRes = await fetch(`${base}/api/career/roadmap`, {
+  await createApplication(userB.cookie, 'Roadmap Delete Co', 'TypeScript Engineer');
+
+  const generateRes = await fetch(`${base}/api/career/roadmap/generate`, {
+    method: 'POST',
     headers: {
+      'Content-Type': 'application/json',
       Cookie: userB.cookie,
       Origin: origin
-    }
+    },
+    body: JSON.stringify({})
   });
-  const roadmapB = await getRes.json() as CareerRoadmapDTO;
+  assert.equal(generateRes.status, 201);
+  const roadmapB = await generateRes.json() as CareerRoadmapDTO;
+  assert.ok(roadmapB.id, 'generating with data must produce a stored roadmap');
+  assert.ok(roadmapB.milestones.length > 0);
 
   const deleteRes = await fetch(`${base}/api/career/roadmap/${roadmapB.id}`, {
     method: 'DELETE',

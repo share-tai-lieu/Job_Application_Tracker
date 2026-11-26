@@ -5,6 +5,9 @@ import {
   deriveActivityTimeline,
   normalizeUrl,
   normalizeIdentityKey,
+  canTransition,
+  describeInvalidTransition,
+  requiresReapplyConfirmation,
   type ApplicationWireDTO,
   type InterviewWireDTO,
   type DashboardWireDTO,
@@ -454,6 +457,18 @@ export class JobTrackService {
         });
       }
 
+      if (merged.status !== current.status && !canTransition(current.status, merged.status)) {
+        fail(
+          409,
+          describeInvalidTransition(current.status, merged.status),
+          'invalid_transition',
+          { status: describeInvalidTransition(current.status, merged.status) }
+        );
+      }
+
+      const wantsReapply =
+        merged.status !== current.status && requiresReapplyConfirmation(current.status, merged.status);
+
       const urlChanged = (merged.normalizedUrl ?? null) !== (current.normalizedUrl ?? null);
       const sourceCodeChanged =
         (merged.sourceNormalized ?? null) !== (current.sourceNormalized ?? null) ||
@@ -476,6 +491,12 @@ export class JobTrackService {
             });
           }
         }
+      }
+
+      if (wantsReapply && !merged.confirmReapply) {
+        fail(409, 'Xác nhận ứng tuyển lại trước khi mở hồ sơ đã đóng.', 'reapply_confirmation_required', {
+          status: 'Hồ sơ đã đóng. Gửi lại với confirmReapply=true để mở lại.'
+        });
       }
 
       await client.query(`UPDATE applications SET ${updateFields} WHERE id=$1 AND user_id=$2`, [
@@ -568,16 +589,62 @@ export class JobTrackService {
     status: ApplicationStatus,
     options: MutationOptions = {}
   ): Promise<BulkOperationResultDTO> {
-    const affected = await this.transaction(async client => {
+    const outcome = await this.transaction(async client => {
       await this.lockActor(client, userId, options.sessionId);
-      const res = await client.query(
-        'UPDATE applications SET status = $1, version = version + 1, updated_at = CURRENT_TIMESTAMP, status_updated_at = CASE WHEN status IS DISTINCT FROM $1 THEN CURRENT_TIMESTAMP ELSE status_updated_at END WHERE user_id = $2 AND id = ANY($3::uuid[]) AND deleted_at IS NULL RETURNING id',
-        [status, userId, ids]
+
+      const currentRes = await client.query<{
+        id: string;
+        status: ApplicationStatus;
+        company: string;
+        position: string;
+      }>(
+        `SELECT id, status, company, position
+         FROM applications
+         WHERE user_id = $1 AND id = ANY($2::uuid[]) AND deleted_at IS NULL
+         FOR UPDATE`,
+        [userId, ids]
       );
-      return res.rows.map(r => r.id as string);
+
+      const requested = new Set(ids);
+      const found = new Map(currentRes.rows.map(row => [row.id, row]));
+
+      const rejected: NonNullable<BulkOperationResultDTO['rejected']> = [];
+      const allowedIds: string[] = [];
+
+      for (const id of requested) {
+        const row = found.get(id);
+        if (!row) continue;
+
+        if (row.status === status) continue;
+
+        if (!canTransition(row.status, status)) {
+          rejected.push({
+            id: row.id,
+            company: row.company,
+            position: row.position,
+            from: row.status,
+            to: status,
+            reason: describeInvalidTransition(row.status, status)
+          });
+          continue;
+        }
+
+        allowedIds.push(id);
+      }
+
+      if (allowedIds.length === 0) {
+        return { affected: [] as string[], rejected };
+      }
+
+      const res = await client.query(
+        'UPDATE applications SET status = $1, version = version + 1, updated_at = CURRENT_TIMESTAMP, status_updated_at = CURRENT_TIMESTAMP WHERE user_id = $2 AND id = ANY($3::uuid[]) AND deleted_at IS NULL RETURNING id',
+        [status, userId, allowedIds]
+      );
+
+      return { affected: res.rows.map(r => r.id as string), rejected };
     });
 
-    for (const id of affected) {
+    for (const id of outcome.affected) {
       this.emitEvent(userId, {
         type: 'MUTATION',
         entity: 'application',
@@ -588,8 +655,9 @@ export class JobTrackService {
     }
 
     return {
-      affectedCount: affected.length,
-      ids: affected
+      affectedCount: outcome.affected.length,
+      ids: outcome.affected,
+      ...(outcome.rejected.length > 0 ? { rejected: outcome.rejected } : {})
     };
   }
 

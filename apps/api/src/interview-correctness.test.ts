@@ -388,3 +388,104 @@ test('interviews: a PATCH without If-Match is refused, so the agenda value is no
   const noMatch = await call(`/interviews/${mine[0].id}`, 'PATCH', { status: 'Completed' }, user.cookie);
   assert.equal(noMatch.status, 428, 'a missing If-Match must be refused');
 });
+
+test('interviews: creating a round advances an open application to Interview', async () => {
+  const user = await registerUser('promote-open');
+
+  const appRes = await call('/applications', 'POST', {
+    company: 'Promote Co',
+    position: 'Backend Engineer'
+  }, user.cookie, { 'Idempotency-Key': crypto.randomUUID() });
+  assert.equal(appRes.status, 201);
+  const appId = appRes.value.id as string;
+  assert.equal(appRes.value.status, 'Saved');
+
+  const roundRes = await call(`/applications/${appId}/interviews`, 'POST', {
+    title: 'Vòng 1',
+    at: '2026-12-15T09:00:00+07:00',
+    timezone: 'Asia/Ho_Chi_Minh',
+    format: 'Online'
+  }, user.cookie, {
+    'If-Match': `"app:${appId}:v${appRes.value.version}"`,
+    'Idempotency-Key': crypto.randomUUID()
+  });
+  assert.ok(roundRes.status === 201 || roundRes.status === 200, `round create: ${roundRes.status}`);
+
+  const after = await call(`/applications/${appId}`, 'GET', undefined, user.cookie);
+  assert.equal(after.value.status, 'Interview', 'scheduling a round is a real signal and must advance the status');
+});
+
+test('interviews: creating a round never rewrites a closed application', async () => {
+  for (const closed of ['Rejected', 'Withdrawn'] as const) {
+    const user = await registerUser(`promote-${closed.toLowerCase()}`);
+
+    const appRes = await call('/applications', 'POST', {
+      company: `${closed} Co`,
+      position: 'Engineer'
+    }, user.cookie, { 'Idempotency-Key': crypto.randomUUID() });
+    const appId = appRes.value.id as string;
+
+    let version = appRes.value.version as number;
+
+    const advance = async (next: string) => {
+      const res = await call(`/applications/${appId}`, 'PATCH', { status: next }, user.cookie, {
+        'If-Match': `"app:${appId}:v${version}"`,
+        'Idempotency-Key': crypto.randomUUID()
+      });
+      assert.equal(res.status, 200, `could not move to ${next}: ${res.status} ${JSON.stringify(res.value)}`);
+      version = res.value.version as number;
+    };
+
+    await advance('Applied');
+    await advance(closed);
+
+    const setClosed = await call(`/applications/${appId}`, 'GET', undefined, user.cookie);
+    assert.equal(setClosed.value.status, closed, `setup failed: expected ${closed}, got ${setClosed.value.status}`);
+
+    await call(`/applications/${appId}/interviews`, 'POST', {
+      title: 'Vòng sau khi đóng',
+      at: '2026-12-16T09:00:00+07:00',
+      timezone: 'Asia/Ho_Chi_Minh',
+      format: 'Online'
+    }, user.cookie, {
+      'If-Match': `"app:${appId}:v${version}"`,
+      'Idempotency-Key': crypto.randomUUID()
+    });
+
+    const after = await call(`/applications/${appId}`, 'GET', undefined, user.cookie);
+    assert.equal(after.value.status, closed, `a ${closed} application must stay ${closed}`);
+  }
+});
+
+test('interviews: creating a round never pulls an Offer back to Interview', async () => {
+  const user = await registerUser('promote-offer');
+
+  const appRes = await call('/applications', 'POST', {
+    company: 'Offer Stays Co',
+    position: 'Engineer'
+  }, user.cookie, { 'Idempotency-Key': crypto.randomUUID() });
+  const appId = appRes.value.id as string;
+
+  let version = appRes.value.version as number;
+  for (const status of ['Applied', 'Screening', 'Interview', 'Offer']) {
+    const step = await call(`/applications/${appId}`, 'PATCH', { status }, user.cookie, {
+      'If-Match': `"app:${appId}:v${version}"`,
+      'Idempotency-Key': crypto.randomUUID()
+    });
+    assert.equal(step.status, 200, `could not move to ${status}: ${step.status}`);
+    version = step.value.version as number;
+  }
+
+  await call(`/applications/${appId}/interviews`, 'POST', {
+    title: 'Thương lượng',
+    at: '2026-12-17T09:00:00+07:00',
+    timezone: 'Asia/Ho_Chi_Minh',
+    format: 'Online'
+  }, user.cookie, {
+    'If-Match': `"app:${appId}:v${version}"`,
+    'Idempotency-Key': crypto.randomUUID()
+  });
+
+  const after = await call(`/applications/${appId}`, 'GET', undefined, user.cookie);
+  assert.equal(after.value.status, 'Offer', 'an offer must not be demoted by scheduling a call');
+});

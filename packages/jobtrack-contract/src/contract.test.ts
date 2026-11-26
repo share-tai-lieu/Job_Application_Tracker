@@ -67,6 +67,8 @@ import {
   validateResumeInput,
   validateResumeTailorInput,
   calculateResumeAtsScore,
+  computeAtsScore,
+  redistributeWeights,
   generateResumeDiff,
   tailorResumeForJob,
   calculateCompanyAggregates,
@@ -96,6 +98,7 @@ import {
   extractSkillsFromText,
   extractSkillsFromApplications,
   generateCareerRoadmap,
+  type SkillGapAnalysisDTO,
   calculateRoadmapProgress,
   validateMilestoneUpdateInput,
   validateRoadmapGenerateInput,
@@ -1920,16 +1923,20 @@ test('contract: a Vietnamese status value with extra words maps to the right sta
   }
 });
 
-test('contract: an unrecognised status is reported instead of silently becoming Saved', () => {
+test('contract: an unrecognised status warns but the row is still imported', () => {
   const parsed = parseApplicationsFromCsv(`Công ty,Vị trí,Trạng thái\nVNG,Backend,Đang chờ kết quả\n`);
   const row = parsed.rows[0];
 
   assert.ok(row, 'the row must still parse');
   assert.equal(row.status, 'Saved', 'the fallback value is unchanged');
+  assert.equal(row.isValid, true, 'an unreadable status must not drop the record');
+  assert.equal(parsed.validRowsCount, 1, 'the record still counts as importable');
+  assert.equal(parsed.errorRowsCount, 0, 'it is not an error row');
   assert.ok(
-    row.errors.some(message => message.toLowerCase().includes('trạng thái')),
-    `an unknown status must produce a visible warning, got: ${JSON.stringify(row.errors)}`
+    (row.warnings ?? []).some(message => message.toLowerCase().includes('trạng thái')),
+    `an unknown status must surface a warning, got: ${JSON.stringify(row.warnings)}`
   );
+  assert.deepEqual(row.errors, [], 'a warning is not an error');
 });
 
 test('contract: the csv exporter round-trips every status it can write', () => {
@@ -1960,5 +1967,148 @@ test('contract: the csv exporter round-trips every status it can write', () => {
 
     const parsed = parseApplicationsFromCsv(csv);
     assert.equal(parsed.rows[0]?.status, status, `exporting ${status} then importing it must give ${status} back`);
+  }
+});
+
+test('contract: a roadmap with nothing to analyse returns no milestones', () => {
+  const emptyGap: SkillGapAnalysisDTO = {
+    coverageScore: 0,
+    matchedSkills: [],
+    missingSkills: [],
+    topInDemandSkills: [],
+    totalApplicationsAnalyzed: 0,
+    recommendedFocusSkills: [],
+    generatedAt: new Date().toISOString()
+  };
+
+  const roadmap = generateCareerRoadmap(emptyGap);
+
+  assert.equal(roadmap.milestones.length, 0, 'no milestone may be invented');
+  assert.equal(roadmap.durationWeeks, 0);
+  assert.equal(roadmap.overallProgressPercent, 0);
+  assert.equal(roadmap.targetRole, '', 'a default role is a claim about the candidate');
+  assert.equal(roadmap.title, '', 'a default title is a claim about the candidate');
+  assert.deepEqual(roadmap.milestones, []);
+
+  const withGap: SkillGapAnalysisDTO = {
+    ...emptyGap,
+    totalApplicationsAnalyzed: 2,
+    recommendedFocusSkills: ['Kubernetes']
+  };
+  const filled = generateCareerRoadmap(withGap);
+  assert.ok(filled.milestones.length > 0, 'a real gap still produces a plan');
+  assert.equal(filled.milestones.at(0)?.skill, 'Kubernetes');
+});
+
+test('contract: computeAtsScore returns null when resume and JD are both empty', () => {
+  const result = computeAtsScore({}, []);
+  assert.equal(result.score, null);
+  assert.equal(result.subScores.length, 5);
+  assert.ok(result.subScores.every(s => s.score === null && s.weight === 0));
+  assert.equal(result.unscored.length, 5);
+  assert.deepEqual(result.keywordCoverage, []);
+});
+
+test('contract: computeAtsScore evaluates 5 components and redistributes missing title_match weight', () => {
+  const sample = {
+    targetRole: 'Senior Fullstack Engineer',
+    summary: 'Fullstack engineer specializing in React and TypeScript.',
+    experiences: [
+      {
+        role: 'Senior Fullstack Engineer',
+        bulletPoints: [
+          'Built high-throughput Node.js and Docker services reducing API latency by 35%.',
+          'Led PostgreSQL schema migrations serving 50,000 daily active users.'
+        ],
+        technologies: ['Node.js', 'Docker', 'PostgreSQL']
+      }
+    ],
+    skillGroups: [
+      { skills: ['React', 'TypeScript', 'PostgreSQL', 'Docker'] }
+    ]
+  };
+
+  const withTitle = computeAtsScore(sample, ['React', 'TypeScript', 'Docker', 'PostgreSQL'], {
+    jobTitle: 'Senior Fullstack Engineer'
+  });
+  assert.ok(withTitle.score !== null && withTitle.score >= 85);
+  assert.equal(withTitle.unscored.length, 0);
+  const titleSub = withTitle.subScores.find(s => s.key === 'title_match');
+  assert.equal(titleSub?.score, 100);
+  assert.equal(titleSub?.weight, 0.15);
+
+  const withoutTitle = computeAtsScore(sample, ['React', 'TypeScript', 'Docker', 'PostgreSQL']);
+  assert.ok(withoutTitle.score !== null);
+  assert.equal(withoutTitle.unscored.length, 1);
+  assert.equal(withoutTitle.unscored[0]?.key, 'title_match');
+  assert.equal(withoutTitle.unscored[0]?.weightIfAvailable, 0.15);
+
+  const activeWeightSum = withoutTitle.subScores
+    .filter(s => s.score !== null)
+    .reduce((acc, s) => acc + s.weight, 0);
+  assert.ok(Math.abs(activeWeightSum - 1) < 0.002);
+  const kwSub = withoutTitle.subScores.find(s => s.key === 'keyword_match');
+  assert.ok(kwSub && Math.abs(kwSub.weight - 0.4 / 0.85) < 0.001);
+});
+
+test('contract: computeAtsScore scores section_completeness out of 3 sections and leaves empty bullets unscored', () => {
+  const noBullets = computeAtsScore(
+    {
+      summary: 'Experienced backend developer.',
+      experiences: [{ role: 'Backend Engineer', bulletPoints: [] }],
+      skillGroups: []
+    },
+    ['Go']
+  );
+
+  const sectionSub = noBullets.subScores.find(s => s.key === 'section_completeness');
+  assert.equal(sectionSub?.score, 67);
+
+  const bulletSub = noBullets.subScores.find(s => s.key === 'bullet_quality');
+  assert.equal(bulletSub?.score, null);
+  assert.ok(noBullets.unscored.some(u => u.key === 'bullet_quality'));
+});
+
+test('contract: redistributeWeights returns null when all evaluations are null', () => {
+  const res = redistributeWeights([
+    { key: 'keyword_match', score: null, reason: 'missing' },
+    { key: 'skills_coverage', score: null, reason: 'missing' },
+    { key: 'title_match', score: null, reason: 'missing' },
+    { key: 'section_completeness', score: null, reason: 'missing' },
+    { key: 'bullet_quality', score: null, reason: 'missing' }
+  ]);
+  assert.equal(res.score, null);
+  assert.equal(res.unscored.length, 5);
+});
+
+test('contract: diagnoseAtsKeywordGaps populates atsBreakdown with jobTitle awareness', () => {
+  const resume = `# Nguyen Van A - Backend Engineer
+Email: nguyen.a@example.com | Phone: 0901234567
+
+## Tóm tắt
+Kỹ sư Backend Engineer với 4 năm kinh nghiệm Node.js và PostgreSQL.
+
+## Kinh nghiệm làm việc
+- Thiết kế hệ thống microservices bằng Node.js, giảm độ trễ 40% cho 20,000 người dùng.
+
+## Kỹ năng
+- Node.js, TypeScript, PostgreSQL, Docker
+`;
+  const jd = 'Tuyển Backend Engineer thành thạo Node.js, TypeScript, PostgreSQL và Docker.';
+
+  const withTitle = diagnoseAtsKeywordGaps(resume, jd, { jobTitle: 'Backend Engineer' });
+  assert.ok(withTitle.atsBreakdown);
+  assert.equal(withTitle.atsBreakdown.unscored.length, 0);
+  assert.equal(withTitle.atsBreakdown.subScores.find(s => s.key === 'title_match')?.score, 100);
+
+  const withoutTitle = diagnoseAtsKeywordGaps(resume, jd);
+  assert.ok(withoutTitle.atsBreakdown);
+  assert.ok(withoutTitle.atsBreakdown.unscored.some(u => u.key === 'title_match'));
+
+  const validated = validateOptimizeResumeInput({ resumeText: resume, jobDescription: jd });
+  assert.equal(validated.ok, true);
+  if (validated.ok) {
+    assert.equal(validated.data.jobTitle, undefined);
+    assert.equal(validated.data.company, undefined);
   }
 });

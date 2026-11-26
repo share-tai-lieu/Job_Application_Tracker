@@ -10,6 +10,34 @@ export const APPLICATION_STATUSES = [
 
 export type ApplicationStatus = typeof APPLICATION_STATUSES[number];
 
+export const APPLICATION_TRANSITIONS: Record<ApplicationStatus, ApplicationStatus[]> = {
+  Saved: ['Applied', 'Withdrawn'],
+  Applied: ['Screening', 'Interview', 'Rejected', 'Withdrawn'],
+  Screening: ['Interview', 'Rejected', 'Withdrawn'],
+  Interview: ['Offer', 'Rejected', 'Withdrawn'],
+  Offer: ['Rejected', 'Withdrawn'],
+  Rejected: ['Applied', 'Withdrawn'],
+  Withdrawn: ['Applied', 'Rejected']
+};
+
+export const REAPPLY_TRANSITIONS = new Set<string>(['Rejected->Applied', 'Withdrawn->Applied']);
+
+export function canTransition(from: ApplicationStatus, to: ApplicationStatus): boolean {
+  if (from === to) return false;
+  const allowed = APPLICATION_TRANSITIONS[from];
+  return Array.isArray(allowed) && allowed.includes(to);
+}
+
+export function requiresReapplyConfirmation(from: ApplicationStatus, to: ApplicationStatus): boolean {
+  return REAPPLY_TRANSITIONS.has(`${from}->${to}`);
+}
+
+export function describeInvalidTransition(from: ApplicationStatus, to: ApplicationStatus): string {
+  const allowed = APPLICATION_TRANSITIONS[from] ?? [];
+  if (allowed.length === 0) return `Trạng thái "${from}" không thể chuyển sang "${to}".`;
+  return `Không thể chuyển từ "${from}" sang "${to}". Chỉ có thể chuyển sang: ${allowed.join(', ')}.`;
+}
+
 export const TERMINAL_STATUSES = new Set<ApplicationStatus>(['Rejected', 'Withdrawn']);
 export const ACTIVE_STATUSES = new Set<ApplicationStatus>([
   'Saved',
@@ -380,9 +408,19 @@ export interface BulkTrashDTO {
   ids: string[];
 }
 
+export interface BulkRejectionDTO {
+  id: string;
+  company: string;
+  position: string;
+  from: ApplicationStatus;
+  to: ApplicationStatus;
+  reason: string;
+}
+
 export interface BulkOperationResultDTO {
   affectedCount: number;
   ids: string[];
+  rejected?: BulkRejectionDTO[];
 }
 
 export type ActivityTimelineType =
@@ -509,6 +547,7 @@ export interface CsvImportRowDTO {
   isDuplicate?: boolean;
   duplicateReason?: string;
   errors: string[];
+  warnings?: string[];
 }
 
 export interface CsvImportPreviewDTO {

@@ -209,11 +209,11 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen, 
             </div>
             <div>
               <div className="dossier-title-row">
-                <h2 className="dossier-modal-title">Hồ Sơ Năng Lực Bảo Chứng (Verified Dossier)</h2>
-                <span className="dossier-verified-badge">Bảo Chứng Số</span>
+                <h2 className="dossier-modal-title">Hồ Sơ Công Khai</h2>
+                <span className="dossier-verified-badge">Hồ sơ công khai</span>
               </div>
               <p className="dossier-modal-sub">
-                Hồ sơ số xác thực năng lực, kiểm soát quyền riêng tư và chia sẻ an toàn với nhà tuyển dụng & mentor
+                Hồ sơ công khai về năng lực, bạn tự chọn nội dung nào nhà tuyển dụng và mentor được xem
               </p>
             </div>
           </div>
@@ -400,8 +400,8 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen, 
                   },
                   {
                     key: 'showTopSkills',
-                    title: 'Hiển thị danh sách kỹ năng đã bảo chứng',
-                    desc: 'Các nhóm kỹ năng cốt lõi được hệ thống xác thực từ hồ sơ thực tế.',
+                    title: 'Hiển thị danh sách kỹ năng trong hồ sơ',
+                    desc: 'Các nhóm kỹ năng lấy từ hồ sơ bạn đã nhập.',
                     checked: displaySettings.showTopSkills
                   }
                 ].map(item => (
@@ -528,7 +528,7 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen, 
               <div className="preview-card-header">
                 <div className="preview-stamp">
                   <ShieldCheck size={18} />
-                  <span>{previewDossier.isVerified ? 'XÁC THỰC BẢO CHỨNG · JOBTRACK SYSTEM' : 'BẢN XEM TRƯỚC · CHƯA CÓ DỮ LIỆU XÁC THỰC'}</span>
+                  <span>{previewDossier.isVerified ? `HỒ SƠ CÔNG KHAI · CẬP NHẬT ${new Date(previewDossier.verifiedAt).toLocaleDateString('vi-VN')}` : 'BẢN XEM TRƯỚC · CHƯA CÓ NỘI DUNG'}</span>
                 </div>
                 <button type="button" className="preview-close-btn" onClick={() => setShowPreviewModal(false)}>
                   <X size={18} />
@@ -628,17 +628,17 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen, 
 
                 {previewDossier.isVerified ? (
                   <div className="preview-fingerprint-box">
-                    <div className="fp-label">Mã vân tay bảo chứng (SHA-256 Fingerprint):</div>
+                    <div className="fp-label">Mã kiểm tra nội dung (SHA-256):</div>
                     <div className="fp-code">{previewDossier.verificationFingerprint}</div>
                     <div className="fp-timestamp">
-                      Thời điểm xác thực: {new Date(previewDossier.verifiedAt).toLocaleString('vi-VN')}
+                      Cập nhật lần cuối: {new Date(previewDossier.verifiedAt).toLocaleString('vi-VN')}
                     </div>
                   </div>
                 ) : (
                   <div className="preview-fingerprint-box">
-                    <div className="fp-label">Chưa có gì để bảo chứng</div>
+                    <div className="fp-label">Chưa có nội dung</div>
                     <div className="fp-timestamp">
-                      Hồ sơ này chưa có kỹ năng, lộ trình hay buổi phỏng vấn thử nào. Thêm dữ liệu thật rồi mở lại để nhận mã bảo chứng.
+                      Hồ sơ này chưa có kỹ năng, lộ trình hay buổi phỏng vấn nào. Thêm dữ liệu rồi mở lại để có mã kiểm tra.
                     </div>
                   </div>
                 )}

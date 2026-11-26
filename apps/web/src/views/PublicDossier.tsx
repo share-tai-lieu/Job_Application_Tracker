@@ -68,8 +68,8 @@ export default function PublicDossier({ token }: Props) {
             {dossier.isVerified ? <ShieldCheck size={18} /> : <ShieldQuestion size={18} />}
             <span>
               {dossier.isVerified
-                ? 'XÁC THỰC BẢO CHỨNG · JOBTRACK SYSTEM'
-                : 'HỒ SƠ CHƯA CÓ DỮ LIỆU XÁC THỰC'}
+                ? `HỒ SƠ CÔNG KHAI · CẬP NHẬT ${new Date(dossier.verifiedAt).toLocaleDateString('vi-VN')}`
+                : 'HỒ SƠ CHƯA CÓ NỘI DUNG'}
             </span>
           </div>
           <h1>{dossier.candidateName}</h1>
@@ -144,12 +144,12 @@ export default function PublicDossier({ token }: Props) {
             <>
               <p className="public-dossier-fingerprint">{dossier.verificationFingerprint}</p>
               <p className="public-dossier-timestamp">
-                Xác thực lúc {new Date(dossier.verifiedAt).toLocaleString('vi-VN')}
+                Cập nhật lần cuối {new Date(dossier.verifiedAt).toLocaleString('vi-VN')}
               </p>
             </>
           ) : (
             <p className="public-dossier-timestamp">
-              Ứng viên chưa có kỹ năng, lộ trình hay buổi phỏng vấn thử nào để bảo chứng.
+              Ứng viên chưa có kỹ năng, lộ trình hay buổi phỏng vấn nào.
             </p>
           )}
         </footer>

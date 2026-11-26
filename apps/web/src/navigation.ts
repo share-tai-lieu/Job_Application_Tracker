@@ -29,7 +29,7 @@ export type AccountItem = {
 };
 
 export const accountNavigation: AccountItem[] = [
-  { key: 'dossier', label: 'Hồ sơ bảo chứng', href: '#f/dossier', icon: ShieldCheck },
+  { key: 'dossier', label: 'Hồ sơ công khai', href: '#f/dossier', icon: ShieldCheck },
   { key: 'settings', label: 'Cài đặt', href: '#settings', icon: Settings },
   { key: 'trash', label: 'Thùng rác', href: '#f/trash', icon: Trash2 },
   { key: 'pro', label: 'Gói Pro', href: '#f/pro', icon: Crown },

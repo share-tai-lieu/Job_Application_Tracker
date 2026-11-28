@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Mail,
   Sparkles,
@@ -81,35 +81,46 @@ Trân trọng cảm ơn sự quan tâm của bạn đối với Viettel.`
 ];
 
 export function EmailIngestModal({ isOpen = true, page = false, onClose, onSuccess, notify, initialTab = 'email' }: Props) {
-  const [subject, setSubject] = useState(EMAIL_PRESETS[0].subject);
-  const [sender, setSender] = useState(EMAIL_PRESETS[0].sender);
-  const [emailContent, setEmailContent] = useState(EMAIL_PRESETS[0].content);
+  const [subject, setSubject] = useState('');
+  const [sender, setSender] = useState('');
+  const [emailContent, setEmailContent] = useState('');
   const [parsing, setParsing] = useState(false);
+  const parseRequest = useRef(0);
   const [proposal, setProposal] = useState<EmailIngestProposalDTO | null>(null);
   const [applying, setApplying] = useState(false);
   const [activeTab, setActiveTab] = useState<'email' | 'radar'>(initialTab);
 
   if (!isOpen) return null;
 
+  function invalidateProposal() {
+    parseRequest.current += 1;
+    setProposal(null);
+    setParsing(false);
+  }
+
   async function handleParse() {
     if (!emailContent.trim()) {
       notify('Vui lòng nhập nội dung email tuyển dụng.', true);
       return;
     }
+    const requestId = ++parseRequest.current;
+    setProposal(null);
     setParsing(true);
     try {
       const prop = await emailIngestRepository.parseEmail(emailContent, subject, sender);
+      if (requestId !== parseRequest.current) return;
       setProposal(prop);
       notify('Đã bóc tách thành công thông tin từ email.');
     } catch (err) {
+      if (requestId !== parseRequest.current) return;
       notify((err as Error).message || 'Không thể phân tích email.', true);
     } finally {
-      setParsing(false);
+      if (requestId === parseRequest.current) setParsing(false);
     }
   }
 
   async function handleApply() {
-    if (!proposal) return;
+    if (!proposal || applying || parsing) return;
     setApplying(true);
     try {
       const res = await emailIngestRepository.applyProposal(proposal);
@@ -127,7 +138,7 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
     setSubject(p.subject);
     setSender(p.sender);
     setEmailContent(p.content);
-    setProposal(null);
+    invalidateProposal();
   }
 
   function getCategoryLabel(cat: EmailCategory): string {
@@ -220,7 +231,7 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
               type="text"
               className="input"
               value={subject}
-              onChange={e => setSubject(e.target.value)}
+              onChange={e => { setSubject(e.target.value); invalidateProposal(); }}
               placeholder="VD: Thư mời phỏng vấn kỹ thuật - Shopee"
             />
           </div>
@@ -232,7 +243,7 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
               type="text"
               className="input"
               value={sender}
-              onChange={e => setSender(e.target.value)}
+              onChange={e => { setSender(e.target.value); invalidateProposal(); }}
               placeholder="VD: recruitment@shopee.vn"
             />
           </div>
@@ -247,7 +258,7 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
             value={emailContent}
             onChange={e => {
               setEmailContent(e.target.value);
-              setProposal(null);
+              invalidateProposal();
             }}
             placeholder="Dán toàn bộ nội dung email nhận được tại đây..."
           />

@@ -1,3 +1,5 @@
+import { canTransition, describeInvalidTransition } from '@jobtrack/contract';
+import './Applications.css';
 import { useState, useMemo, useEffect } from 'react';
 import {
   Columns3,
@@ -58,7 +60,7 @@ export const initialFilters: Filters = {
 
 const nextStageMap: Partial<Record<Status, Status>> = {
   Saved: 'Applied',
-  Applied: 'Interview',
+  Applied: 'Screening',
   Screening: 'Interview',
   Interview: 'Offer'
 };
@@ -177,14 +179,8 @@ export default function Applications({
     return KANBAN_LANES.find(lane => lane.filter({ status } as Application))?.key ?? KANBAN_LANES[0].key;
   }
 
-  function handleCardKeyDown(event: React.KeyboardEvent<HTMLDivElement>, app: Application) {
+  function handleCardKeyDown(event: React.KeyboardEvent<HTMLElement>, app: Application) {
     if (event.target !== event.currentTarget) return;
-
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      onOpen(app);
-      return;
-    }
 
     if (!event.ctrlKey && !event.metaKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
@@ -217,11 +213,20 @@ export default function Applications({
     if (lane.key === 'closed') {
       targetStatus = 'Rejected';
     }
-    if (targetApp.status === targetStatus) return false;
+    if (lane.key === 'interview' && targetApp.status === 'Applied') targetStatus = 'Screening';
+    if (!canTransition(targetApp.status, targetStatus)) {
+      notify?.(describeInvalidTransition(targetApp.status, targetStatus), true);
+      return false;
+    }
 
     setBusy(true);
     try {
-      await repository.bulkUpdateStatus([appId], targetStatus);
+      const result = await repository.bulkUpdateStatus([appId], targetStatus);
+      if (result.rejected?.length) {
+        notify?.(`Không chuyển được hồ sơ: ${result.rejected[0].reason}`, true);
+        return false;
+      }
+      if (!result.affectedCount) { notify?.('Không có hồ sơ nào được chuyển. Vui lòng tải lại.', true); return false; }
       notify?.(`Đã chuyển "${targetApp.position}" sang "${lane.title}".`);
       await onRefresh?.();
       return true;
@@ -298,9 +303,21 @@ export default function Applications({
     if (selectedIds.size === 0) return;
     setBusy(true);
     try {
-      const res = await repository.bulkUpdateStatus(Array.from(selectedIds), newStatus);
-      notify?.(`Đã cập nhật trạng thái "${labels[newStatus]}" cho ${res.affectedCount} hồ sơ.`);
-      setSelectedIds(new Set());
+      const requestedIds = Array.from(selectedIds);
+      const res = await repository.bulkUpdateStatus(requestedIds, newStatus);
+      const updatedIds = new Set(res.ids);
+      const remainingIds = requestedIds.filter(id => !updatedIds.has(id));
+      setSelectedIds(new Set(remainingIds));
+      if (res.rejected?.length) {
+        const reasons = res.rejected.map(item => `${item.company}: ${item.reason}`).join('; ');
+        notify?.(`Đã cập nhật ${res.affectedCount}/${requestedIds.length} hồ sơ. Hồ sơ bị từ chối vẫn đang được chọn: ${reasons}`, true);
+      } else if (res.affectedCount === requestedIds.length) {
+        notify?.(`Đã cập nhật trạng thái "${labels[newStatus]}" cho ${res.affectedCount} hồ sơ.`);
+      } else if (res.affectedCount > 0) {
+        notify?.(`Đã cập nhật ${res.affectedCount}/${requestedIds.length} hồ sơ. ${remainingIds.length} hồ sơ chưa được chuyển vẫn đang được chọn.`, true);
+      } else {
+        notify?.('Không có hồ sơ nào được chuyển. Các hồ sơ vẫn đang được chọn; hãy tải lại rồi thử lại.', true);
+      }
       await onRefresh?.();
     } catch (err) {
       notify?.((err as Error).message || 'Lỗi khi cập nhật trạng thái hàng loạt.', true);
@@ -351,7 +368,12 @@ export default function Applications({
   async function handleQuickAdvance(app: Application, nextStatus: Status) {
     setBusy(true);
     try {
-      await repository.bulkUpdateStatus([app.id], nextStatus);
+      const result = await repository.bulkUpdateStatus([app.id], nextStatus);
+      if (result.rejected?.length) {
+        notify?.(`Không chuyển được ${app.position}: ${result.rejected[0].reason}`, true);
+        return;
+      }
+      if (!result.affectedCount) { notify?.('Không chuyển được trạng thái. Vui lòng tải lại.', true); return; }
       notify?.(`Đã chuyển ${app.position} tại ${app.company} sang "${labels[nextStatus]}".`);
       await onRefresh?.();
     } catch (err) {
@@ -375,7 +397,7 @@ export default function Applications({
   }
 
   return (
-    <>
+    <section className="applications-workspace">
       <div className="page-heading">
         <div>
           <h1>Hồ sơ ứng tuyển</h1>
@@ -409,41 +431,6 @@ export default function Applications({
               )}
             </div>
           </details>
-          <div className="page-heading-wide-actions">
-            <Button
-              kind="secondary"
-              aria-label="Nhập từ file CSV"
-              onClick={() => setShowCsvModal(true)}
-            >
-              <UploadCloud size={18} />
-              <span>Nhập CSV</span>
-            </Button>
-            <Button
-              kind="secondary"
-              aria-label="Xuất file CSV"
-              onClick={handleExportAll}
-            >
-              <FileSpreadsheet size={18} />
-              <span>Xuất CSV</span>
-            </Button>
-            {onDecisionMatrix && (
-              <Button
-                kind="secondary"
-                className="decision-matrix-btn"
-                aria-label="So sánh cơ hội"
-                onClick={onDecisionMatrix}
-              >
-                <Scale size={18} />
-                <span>So sánh cơ hội</span>
-              </Button>
-            )}
-            {onImport && (
-              <Button kind="secondary" aria-label="Nhập từ link" onClick={onImport}>
-                <Globe size={18} />
-                <span>Nhập từ link</span>
-              </Button>
-            )}
-          </div>
           <Button aria-label="Thêm hồ sơ" onClick={onAdd}>
             <Plus size={18} />
             <span>Thêm hồ sơ</span>
@@ -604,6 +591,7 @@ export default function Applications({
             <span>Ngày nộp</span>
             <span />
           </div>
+          <div role="list" aria-label="Hồ sơ ứng tuyển">
           {visible.map(app => (
             <ApplicationRow
               key={app.id}
@@ -614,6 +602,7 @@ export default function Applications({
               onToggleSelect={() => toggleSelect(app.id)}
             />
           ))}
+          </div>
         </section>
       ) : (
         <div className="pipeline" role="region" aria-label="Pipeline năm trạng thái tự nhiên, có thể kéo thả" tabIndex={0}>
@@ -653,7 +642,7 @@ export default function Applications({
                   <div className="lane-heading">
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span style={{ fontSize: '15px' }}>{lane.icon}</span>
-                      <strong style={{ fontSize: '13px', fontWeight: 600 }}>{lane.title}</strong>
+                      <h2 style={{ fontSize: '13px', fontWeight: 600 }}>{lane.title}</h2>
                       <span className="count">{entries.length}</span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -669,6 +658,7 @@ export default function Applications({
                             padding: '2px 4px'
                           }}
                           onClick={() => setClosedCollapsed(prev => !prev)}
+                          aria-expanded={!closedCollapsed}
                           title={closedCollapsed ? 'Mở rộng cột Đã đóng' : 'Thu gọn cột Đã đóng'}
                         >
                           {closedCollapsed ? 'Mở' : 'Ẩn'}
@@ -677,13 +667,16 @@ export default function Applications({
                       <button
                         type="button"
                         className="lane-quick-add-btn"
-                        title={`Thêm hồ sơ vào cột ${lane.title}`}
+                        title="Thêm hồ sơ mới"
+                        aria-label="Thêm hồ sơ mới"
                         onClick={() => onAdd()}
                         style={{
                           background: 'transparent',
                           border: '1px solid var(--line)',
                           borderRadius: '5px',
-                          padding: '2px 5px',
+                          padding: '10px',
+                          minWidth: '44px',
+                          minHeight: '44px',
                           cursor: 'pointer',
                           display: 'inline-flex',
                           alignItems: 'center',
@@ -722,184 +715,24 @@ export default function Applications({
                       >
                         <div
                           className="pipeline-card"
-                          data-card-id={app.id}
-                          onClick={() => onOpen(app)}
-                          onKeyDown={event => handleCardKeyDown(event, app)}
-                          role="button"
-                          tabIndex={0}
-                          aria-label={`${app.position} tại ${app.company}. Enter để mở chi tiết, Ctrl cùng phím mũi tên để chuyển cột.`}
+
                         >
-                          <div className="card-top-meta" onClick={e => e.stopPropagation()}>
-                            <label
-                              className="pipeline-card-select"
-                              title="Chọn hồ sơ"
-                            >
-                              <input
-                                type="checkbox"
-                                checked={selectedIds.has(app.id)}
-                                onChange={() => toggleSelect(app.id)}
-                                aria-label={`Chọn ${app.position} tại ${app.company}`}
-                              />
-                            </label>
-                            <select
-                              className={`priority-select priority-badge priority-${app.priority || 'target'}`}
-                              value={app.priority || 'target'}
-                              onChange={e => handlePriorityChange(app, e.target.value as ApplicationPriority)}
-                              title="Đổi mức độ ưu tiên"
-                              aria-label={`Mức ưu tiên của ${app.company}`}
-                            >
-                              <option value="urgent">🔥 Khẩn cấp</option>
-                              <option value="target">🎯 Mục tiêu</option>
-                              <option value="safety">🛡️ Dự phòng</option>
-                              <option value="backlog">⏳ Chờ sau</option>
-                            </select>
+                          <div className="kanban-card-heading">
+                            <label><input type="checkbox" checked={selectedIds.has(app.id)} onChange={() => toggleSelect(app.id)} aria-label={`Chọn ${app.position} tại ${app.company}`} /></label>
+                            <StatusBadge status={app.status} />
                           </div>
-
-                          {/* Sub-status badges for natural clarity */}
-                          {app.status === 'Screening' && (
-                            <div style={{ marginTop: '2px' }}>
-                              <span style={{ fontSize: '10px', background: '#eff6ff', color: '#1e40af', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>
-                                📞 Vòng sơ loại HR
-                              </span>
-                            </div>
-                          )}
-                          {app.status === 'Rejected' && (
-                            <div style={{ marginTop: '2px' }}>
-                              <span style={{ fontSize: '10px', background: '#fef2f2', color: '#991b1b', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>
-                                ❌ Bị từ chối
-                              </span>
-                            </div>
-                          )}
-                          {app.status === 'Withdrawn' && (
-                            <div style={{ marginTop: '2px' }}>
-                              <span style={{ fontSize: '10px', background: '#f8fafc', color: '#64748b', padding: '2px 6px', borderRadius: '4px', fontWeight: 600 }}>
-                                ✋ Đã rút hồ sơ
-                              </span>
-                            </div>
-                          )}
-
-                          <div className="card-company-row">
-                            <Monogram company={app.company} />
-                            <div className="card-company-info">
-                              <strong>{app.position}</strong>
-                              <span>{app.company}</span>
-                              <span className="card-meta-line" title={metaTitle}>{metaTitle}</span>
-                            </div>
-                          </div>
-
-                          {attentionByApp.get(app.id) && ['due', 'overdue', 'snoozed', 'ghosted'].includes(attentionByApp.get(app.id)!.state) && (
-                            <div className={`card-attention-pill card-attention-${attentionByApp.get(app.id)!.state}`}>
-                              {attentionByApp.get(app.id)!.state === 'due' && `⏰ ${attentionByApp.get(app.id)!.daysSinceAnchor} ngày chưa phản hồi`}
-                              {attentionByApp.get(app.id)!.state === 'overdue' && `🔴 ${attentionByApp.get(app.id)!.daysSinceAnchor} ngày — quá hạn`}
-                              {attentionByApp.get(app.id)!.state === 'snoozed' && '💤 Đã bỏ qua'}
-                              {attentionByApp.get(app.id)!.state === 'ghosted' && '👻 Không phản hồi'}
-                            </div>
-                          )}
-
-                          {!attentionByApp.get(app.id) && sla.isStagnant && (
-                            <div
-                              className={`card-sla-pill card-sla-${sla.slaSeverity}`}
-                              title={`Đã ${sla.daysInStage} ngày ở bước này. Gợi ý: Hãy gửi email hỏi thăm (Follow-up) HR.`}
-                            >
-                              <Clock size={12} />
-                              <span>{sla.daysInStage} ngày (💡 Nhắc Follow-up)</span>
-                            </div>
-                          )}
-
-                          {Array.isArray(app.tags) && app.tags.length > 0 && (
-                            <div className="card-tags-row" onClick={e => e.stopPropagation()}>
-                              {app.tags.map(t => (
-                                <button
-                                  key={t}
-                                  type="button"
-                                  className={`card-tag-pill ${filters.tag === t ? 'active' : ''}`}
-                                  onClick={() => set('tag', filters.tag === t ? '' : t)}
-                                  title={`Lọc theo thẻ #${t}`}
-                                >
-                                  #{t}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-
-                          {app.nextAction && <p className="card-next-action">{app.nextAction}</p>}
+                          <button type="button" className="kanban-open" data-card-id={app.id} onClick={() => onOpen(app)} onKeyDown={event => handleCardKeyDown(event, app)}>
+                            <strong>{app.position}</strong><span>{app.company}</span>
+                          </button>
+                          <p className="card-next-action">{app.nextAction || 'Chưa đặt bước tiếp theo'}</p>
                           <Deadline value={app.deadline} />
-
-                          <div className="card-footer-actions" onClick={e => e.stopPropagation()}>
-                            <button
-                              type="button"
-                              className="quick-ats-btn"
-                              title="Tối ưu CV cho vị trí này theo chuẩn ATS"
-                              onClick={() => {
-                                location.hash = `f/resumeOptimizer?appId=${app.id}`;
-                              }}
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '3px',
-                                fontSize: '11px',
-                                padding: '3px 6px',
-                                borderRadius: '5px',
-                                border: '1px solid #bfdbfe',
-                                background: '#eff6ff',
-                                color: '#1d4ed8',
-                                fontWeight: 600,
-                                cursor: 'pointer',
-                                whiteSpace: 'nowrap',
-                                flexShrink: 0
-                              }}
-                            >
-                              <Sparkles size={12} />
-                              <span>Tối ưu</span>
-                            </button>
-                            {nextStage && (
-                              <button
-                                type="button"
-                                className="quick-advance-btn"
-                                title={`Chuyển nhanh sang "${labels[nextStage]}"`}
-                                onClick={() => handleQuickAdvance(app, nextStage)}
-                                style={{
-                                  minWidth: 0,
-                                  whiteSpace: 'nowrap',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                  padding: '3px 6px'
-                                }}
-                              >
-                                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{labels[nextStage]}</span>
-                                <ChevronRight size={13} style={{ flexShrink: 0 }} />
-                              </button>
-                            )}
-                            {attentionByApp.get(app.id) && ['due', 'overdue'].includes(attentionByApp.get(app.id)!.state) && (
-                              <>
-                                <button
-                                  type="button"
-                                  className="quick-advance-btn"
-                                  title="Đã gửi follow-up — đặt lại đồng hồ"
-                                  onClick={() => void handleFollowUpEvent(app, 'followed_up')}
-                                  style={{ whiteSpace: 'nowrap', padding: '3px 6px' }}
-                                >
-                                  Đã gửi
-                                </button>
-                                <button
-                                  type="button"
-                                  className="quick-advance-btn"
-                                  title="Bỏ qua nhắc cho hồ sơ này"
-                                  onClick={() => void handleFollowUpEvent(app, 'dismissed')}
-                                  style={{ whiteSpace: 'nowrap', padding: '3px 6px' }}
-                                >
-                                  Bỏ qua
-                                </button>
-                              </>
-                            )}
-                            <span
-                              className="pipeline-open"
-                              onClick={() => onOpen(app)}
-                              title="Xem chi tiết hồ sơ"
-                              style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', color: 'var(--primary)', fontSize: '11px', cursor: 'pointer', whiteSpace: 'nowrap', flexShrink: 0 }}
-                            >
-                              Chi tiết<ArrowUpRight size={13} />
-                            </span>
+                          <div className="kanban-card-tools">
+                            <a href={`#f/resumeOptimizer?appId=${encodeURIComponent(app.id)}`}>CV cho vị trí này<ArrowUpRight size={14} /></a>
+                            <details><summary>Thao tác</summary><div className="kanban-card-menu">
+                              <label>Mức ưu tiên<select value={app.priority || 'target'} disabled={busy} onChange={e => void handlePriorityChange(app, e.target.value as ApplicationPriority)}>{(['urgent', 'target', 'safety', 'backlog'] as ApplicationPriority[]).map(p => <option key={p} value={p}>{priorityLabels[p]}</option>)}</select></label>
+                              {nextStage && <Button kind="secondary" disabled={busy} onClick={() => void handleQuickAdvance(app, nextStage)}>{labels[nextStage]}<ChevronRight size={14} /></Button>}
+                              {['due', 'overdue'].includes(attentionByApp.get(app.id)?.state || '') && <><Button kind="secondary" disabled={busy} onClick={() => void handleFollowUpEvent(app, 'followed_up')}>Đã gửi follow-up</Button><Button kind="ghost" disabled={busy} onClick={() => void handleFollowUpEvent(app, 'dismissed')}>Bỏ qua nhắc</Button></>}
+                            </div></details>
                           </div>
                         </div>
                       </div>
@@ -930,6 +763,6 @@ export default function Applications({
           existingApps={apps.map(a => ({ company: a.company, position: a.position, url: a.url }))}
         />
       )}
-    </>
+    </section>
   );
 }

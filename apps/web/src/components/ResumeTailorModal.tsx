@@ -34,6 +34,8 @@ export function ResumeTailorModal({
   const [loading, setLoading] = useState<boolean>(false);
   const [tailorResult, setTailorResult] = useState<ResumeTailorResultDTO | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadingResumes, setLoadingResumes] = useState(false);
   const [activeTab, setActiveTab] = useState<'diff' | 'tailored' | 'keywords'>('diff');
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -52,19 +54,23 @@ export function ResumeTailorModal({
   }, [isOpen, company, position, jobDescription]);
 
   async function loadResumes() {
+    setLoadingResumes(true);
+    setLoadError(null);
+    setError(null);
     try {
       const list = await resumeRepository.list();
       setResumes(list);
       const master = list.find(r => r.isMaster) || list[0];
-      if (master) {
-        setSelectedResumeId(master.id);
-      }
+      setSelectedResumeId(master?.id || '');
     } catch (err: any) {
-      setError(err?.message || 'Không thể tải danh sách CV.');
+      setLoadError(err?.message || 'Không thể tải danh sách CV.');
+    } finally {
+      setLoadingResumes(false);
     }
   }
 
   async function handleTailor() {
+    if (loadingResumes || loadError || !selectedResumeId) return;
     if (!inputCompany.trim() || !inputPosition.trim()) {
       setError('Vui lòng nhập tên công ty và vị trí ứng tuyển.');
       return;
@@ -153,15 +159,18 @@ export function ResumeTailorModal({
         </div>
 
         <div className="modal-body">
-          {error && <div className="alert alert-error">{error}</div>}
+          {error && <div className="alert alert-error" role="alert">{error}</div>}
           {saveSuccess && <div className="alert alert-success">{saveSuccess}</div>}
           {copyStatus && <div className="alert alert-info">{copyStatus}</div>}
 
+          {loadingResumes && <p role="status">Đang tải thư viện CV…</p>}
+          {loadError && <div role="alert"><p>{loadError}</p><button type="button" onClick={() => void loadResumes()}>Thử tải lại</button></div>}
+          {!loadingResumes && !loadError && resumes.length === 0 && <p>Chưa có CV gốc. Hãy thêm CV vào thư viện trước khi may đo.</p>}
           <div className="tailor-input-grid">
             <div className="field-group">
               <label className="field-label">Phiên bản CV gốc để may đo</label>
               <select
-                className="select-input select-base-resume"
+                aria-label="CV gốc" className="select-input select-base-resume"
                 value={selectedResumeId}
                 onChange={e => setSelectedResumeId(e.target.value)}
               >
@@ -178,7 +187,7 @@ export function ResumeTailorModal({
                 <label className="field-label">Công ty</label>
                 <input
                   type="text"
-                  className="text-input input-tailor-company"
+                  aria-label="Công ty" className="text-input input-tailor-company"
                   value={inputCompany}
                   onChange={e => setInputCompany(e.target.value)}
                   placeholder="VD: VinAI, VNG, Shopee..."
@@ -188,7 +197,7 @@ export function ResumeTailorModal({
                 <label className="field-label">Vị trí ứng tuyển</label>
                 <input
                   type="text"
-                  className="text-input input-tailor-position"
+                  aria-label="Vị trí ứng tuyển" className="text-input input-tailor-position"
                   value={inputPosition}
                   onChange={e => setInputPosition(e.target.value)}
                   placeholder="VD: Senior Frontend Engineer..."
@@ -199,7 +208,7 @@ export function ResumeTailorModal({
             <div className="field-group">
               <label className="field-label">Mô tả công việc (Job Description / Yêu cầu)</label>
               <textarea
-                className="textarea-input input-tailor-jd"
+                aria-label="Mô tả công việc" className="textarea-input input-tailor-jd"
                 rows={4}
                 value={inputDescription}
                 onChange={e => setInputDescription(e.target.value)}
@@ -211,7 +220,7 @@ export function ResumeTailorModal({
               <button
                 type="button"
                 className="btn btn-primary start-tailor-btn"
-                disabled={loading}
+                disabled={loading || loadingResumes || !!loadError || !selectedResumeId}
                 onClick={handleTailor}
               >
                 {loading ? 'Đang phân tích & may đo ATS...' : 'Bắt đầu may đo CV (AI ATS)'}

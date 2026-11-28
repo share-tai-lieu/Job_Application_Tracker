@@ -119,10 +119,10 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
   notify
 }) => {
   const [selectedAppId, setSelectedAppId] = useState<string>(initialApplicationId || '');
-  const [jobTitle, setJobTitle] = useState('Senior Fullstack Engineer');
-  const [company, setCompany] = useState('Shopee Vietnam');
-  const [jobDescription, setJobDescription] = useState(DEFAULT_SAMPLE_JD);
-  const [resumeText, setResumeText] = useState(DEFAULT_SAMPLE_RESUME);
+  const [jobTitle, setJobTitle] = useState('');
+  const [company, setCompany] = useState('');
+  const [jobDescription, setJobDescription] = useState('');
+  const [resumeText, setResumeText] = useState('');
 
   const [activeStep, setActiveStep] = useState<'input' | 'studio' | 'preview'>('input');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -179,7 +179,11 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
       setJobTitle(app.position);
       setCompany(app.company);
       const jdContent = `${app.position} tại ${app.company}.\n${app.notes || ''}\n${app.url ? `Nguồn tuyển dụng: ${app.url}` : ''}`;
-      setJobDescription(jdContent.trim().length > 30 ? jdContent : DEFAULT_SAMPLE_JD);
+      setJobDescription(jdContent.trim());
+    } else {
+      setJobTitle('');
+      setCompany('');
+      setJobDescription('');
     }
   }, [selectedAppId, applications]);
 
@@ -547,7 +551,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                 <div className="optimizer-field-group">
                   <label className="optimizer-label">Liên kết hồ sơ ứng tuyển có sẵn</label>
                   <select
-                    className="optimizer-select optimizer-app-select"
+                    aria-label="Liên kết hồ sơ ứng tuyển có sẵn" className="optimizer-select optimizer-app-select"
                     value={selectedAppId}
                     onChange={e => setSelectedAppId(e.target.value)}
                   >
@@ -564,7 +568,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                     <label className="optimizer-label">Chức danh mục tiêu</label>
                     <input
                       type="text"
-                      className="optimizer-input optimizer-job-title-input"
+                      aria-label="Chức danh mục tiêu" className="optimizer-input optimizer-job-title-input"
                       value={jobTitle}
                       onChange={e => setJobTitle(e.target.value)}
                     />
@@ -573,7 +577,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                     <label className="optimizer-label">Công ty</label>
                     <input
                       type="text"
-                      className="optimizer-input optimizer-company-input"
+                      aria-label="Công ty" className="optimizer-input optimizer-company-input"
                       value={company}
                       onChange={e => setCompany(e.target.value)}
                     />
@@ -589,11 +593,13 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                       className="optimizer-text-btn"
                       onClick={() => setResumeText(DEFAULT_SAMPLE_RESUME)}
                     >
-                      Dùng mẫu chuẩn
+                      Chọn CV mẫu
                     </button>
                   </div>
 
                   <div
+                    role="button" tabIndex={0} aria-label="Tải file CV"
+                    onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInputRef.current?.click(); } }}
                     className={`optimizer-dropzone ${isDragging ? 'dragging' : ''}`}
                     onDragOver={e => { e.preventDefault(); setIsDragging(true); }}
                     onDragLeave={() => setIsDragging(false)}
@@ -633,7 +639,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                   </div>
 
                   <textarea
-                    className="optimizer-textarea optimizer-resume-textarea"
+                    aria-label="Nội dung CV hiện tại" className="optimizer-textarea optimizer-resume-textarea"
                     rows={12}
                     value={resumeText}
                     onChange={e => setResumeText(e.target.value)}
@@ -648,11 +654,11 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                       className="optimizer-text-btn"
                       onClick={() => setJobDescription(DEFAULT_SAMPLE_JD)}
                     >
-                      Dùng JD mẫu
+                      Chọn JD mẫu
                     </button>
                   </div>
                   <textarea
-                    className="optimizer-textarea optimizer-jd-textarea"
+                    aria-label="Mô tả công việc" className="optimizer-textarea optimizer-jd-textarea"
                     rows={12}
                     value={jobDescription}
                     onChange={e => setJobDescription(e.target.value)}
@@ -870,7 +876,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                                 <span>Tinh chỉnh câu văn & Điền số liệu thực tế của bạn:</span>
                               </label>
                               <textarea
-                                className="optimizer-custom-edit-input"
+                                aria-label="Chỉnh sửa bullet" className="optimizer-custom-edit-input"
                                 rows={2}
                                 value={currentAcceptedText}
                                 onChange={e => {
@@ -951,7 +957,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
               </div>
 
               <textarea
-                className="optimizer-preview-textarea"
+                aria-label="Bản CV xem trước" className="optimizer-preview-textarea"
                 rows={18}
                 value={synthesizedPreview}
                 readOnly

@@ -23,6 +23,8 @@ test('ats studio shows 5 sub-scores honestly and drops golden threshold claims',
   await enterDemo(page);
 
   await page.goto('/#f/resumeOptimizer');
+  await page.getByRole('button', { name: 'Chọn CV mẫu' }).click();
+  await page.getByRole('button', { name: 'Chọn JD mẫu' }).click();
   await expect(page.getByRole('button', { name: /Bắt đầu Chẩn đoán/i })).toBeVisible();
 
   await page.getByRole('button', { name: /Bắt đầu Chẩn đoán/i }).click();
@@ -52,6 +54,8 @@ test('ats studio reports unscored components when job title and bullets are miss
   await enterDemo(page);
 
   await page.goto('/#f/resumeOptimizer');
+  await page.getByRole('button', { name: 'Chọn CV mẫu' }).click();
+  await page.getByRole('button', { name: 'Chọn JD mẫu' }).click();
   await expect(page.getByRole('button', { name: /Bắt đầu Chẩn đoán/i })).toBeVisible();
 
   const inputs = page.locator('.optimizer-job-picker-bar input[type="text"]');
@@ -67,4 +71,15 @@ test('ats studio reports unscored components when job title and bullets are miss
   expect(bannerText).toContain('Chưa chấm');
   expect(bannerText).toContain('chưa thể chấm');
   expect(bannerText).toContain('Thiếu chức danh từ JD');
+});
+
+test('ats studio starts with blank user data and applies sample data only on request', async ({ page }) => {
+  await enterDemo(page);
+  await page.goto('/#f/resumeOptimizer');
+  const textareas = page.locator('.optimizer-split-editor textarea');
+  await expect(textareas.nth(0)).toHaveValue('');
+  await expect(textareas.nth(1)).toHaveValue('');
+  await page.getByRole('button', { name: 'Chọn CV mẫu' }).click();
+  await expect(textareas.nth(0)).not.toHaveValue('');
+  await expect(textareas.nth(1)).toHaveValue('');
 });

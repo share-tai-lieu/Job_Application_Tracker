@@ -23,6 +23,7 @@ export function ResumeManagerModal({
   const [resumes, setResumes] = useState<ResumeVariantDTO[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [editingResume, setEditingResume] = useState<ResumeVariantDTO | null>(null);
   const [isCreating, setIsCreating] = useState<boolean>(false);
@@ -36,21 +37,22 @@ export function ResumeManagerModal({
 
   useEffect(() => {
     if (isOpen) {
-      loadResumes();
       setError(null);
       setMessage(null);
       setEditingResume(null);
       setIsCreating(false);
+      void loadResumes();
     }
   }, [isOpen]);
 
   async function loadResumes() {
     setLoading(true);
+    setLoadError(null);
     try {
       const list = await resumeRepository.list();
       setResumes(list);
     } catch (err: any) {
-      setError(err?.message || 'Không thể tải danh sách phiên bản CV.');
+      setLoadError(err?.message || 'Không thể tải danh sách phiên bản CV.');
     } finally {
       setLoading(false);
     }
@@ -92,20 +94,21 @@ export function ResumeManagerModal({
       const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
       const header = lines[0] || '';
       const parts = header.split('|').map(p => p.trim());
-      const company = parts[0] || 'Công ty';
-      const role = parts[1] || 'Kỹ sư';
-      const period = parts[2] || 'Gần đây';
+      const [company, role, period] = parts;
       const bulletPoints = lines
         .slice(1)
         .map(l => l.replace(/^[-*•]\s*/, '').trim())
         .filter(Boolean);
+      if (!company || !role || !period || bulletPoints.length === 0) {
+        throw new Error(`Kinh nghiệm ${idx + 1} cần có công ty, chức danh, thời gian và ít nhất một mô tả do bạn cung cấp.`);
+      }
 
       return {
         id: `exp-${idx + 1}`,
         company,
         role,
         period,
-        bulletPoints: bulletPoints.length > 0 ? bulletPoints : ['Đảm nhiệm các công việc chuyên môn'],
+        bulletPoints,
         technologies: []
       };
     });
@@ -240,6 +243,12 @@ export function ResumeManagerModal({
 
               {loading ? (
                 <div className="loading-state">Đang tải danh sách CV...</div>
+              ) : loadError ? (
+                <div className="empty-state" role="alert">
+                  <p>Không tải được thư viện CV.</p>
+                  <p>{loadError}</p>
+                  <button type="button" className="btn btn-secondary" onClick={() => void loadResumes()}>Thử tải lại</button>
+                </div>
               ) : resumes.length === 0 ? (
                 <div className="empty-state">Chưa có phiên bản CV nào. Hãy tạo bản CV đầu tiên của bạn!</div>
               ) : (
@@ -325,7 +334,7 @@ export function ResumeManagerModal({
                 <label className="field-label">Tên phiên bản CV *</label>
                 <input
                   type="text"
-                  className="text-input input-resume-name"
+                  aria-label="Tên phiên bản CV" className="text-input input-resume-name"
                   value={formName}
                   onChange={e => setFormName(e.target.value)}
                   placeholder="VD: CV Frontend React, CV Fullstack Tech Lead..."
@@ -336,7 +345,7 @@ export function ResumeManagerModal({
                 <label className="field-label">Vị trí mục tiêu</label>
                 <input
                   type="text"
-                  className="text-input input-resume-role"
+                  aria-label="Vị trí mục tiêu" className="text-input input-resume-role"
                   value={formRole}
                   onChange={e => setFormRole(e.target.value)}
                   placeholder="VD: Senior React Developer"
@@ -346,7 +355,7 @@ export function ResumeManagerModal({
               <div className="field-group">
                 <label className="field-label">Tóm tắt chuyên môn (Professional Summary)</label>
                 <textarea
-                  className="textarea-input input-resume-summary"
+                  aria-label="Tóm tắt chuyên môn" className="textarea-input input-resume-summary"
                   rows={3}
                   value={formSummary}
                   onChange={e => setFormSummary(e.target.value)}
@@ -357,7 +366,7 @@ export function ResumeManagerModal({
               <div className="field-group">
                 <label className="field-label">Kinh nghiệm làm việc (Mỗi khối cách nhau bởi dòng trống, định dạng: Công ty | Vị trí | Thời gian)</label>
                 <textarea
-                  className="textarea-input input-resume-experiences"
+                  aria-label="Kinh nghiệm làm việc" className="textarea-input input-resume-experiences"
                   rows={6}
                   value={formExperiencesText}
                   onChange={e => setFormExperiencesText(e.target.value)}
@@ -368,7 +377,7 @@ export function ResumeManagerModal({
               <div className="field-group">
                 <label className="field-label">Nhóm kỹ năng (Mỗi dòng một nhóm, ví dụ: Nhóm: Kỹ năng 1, Kỹ năng 2)</label>
                 <textarea
-                  className="textarea-input input-resume-skills"
+                  aria-label="Nhóm kỹ năng" className="textarea-input input-resume-skills"
                   rows={4}
                   value={formSkillsText}
                   onChange={e => setFormSkillsText(e.target.value)}

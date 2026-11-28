@@ -1,0 +1,560 @@
+{
+  "coverage": [
+    {
+      "viewport": 390,
+      "state": "account",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "analytics-skills",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "analytics",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "applications",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "dashboard",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "detail",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "f-company",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "f-contacts",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "f-decision",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 4.509690813114294
+    },
+    {
+      "viewport": 390,
+      "state": "f-dossier",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "f-email",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "f-pro",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "f-resume",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "f-resumeOptimizer",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "f-simulation",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "f-trash",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "interviews",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 390,
+      "state": "kanban",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.3681657425553855
+    },
+    {
+      "viewport": 390,
+      "state": "settings",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "account",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "analytics-skills",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "analytics",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "applications",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "dashboard",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "detail",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "f-company",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "f-contacts",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "f-decision",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 4.509690813114294
+    },
+    {
+      "viewport": 768,
+      "state": "f-dossier",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "f-email",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "f-pro",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "f-resume",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "f-resumeOptimizer",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "f-simulation",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "f-trash",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "interviews",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "kanban",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 768,
+      "state": "settings",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "account",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "analytics-skills",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "analytics",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "applications",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "company-review",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "company-salary",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "contacts-create",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "contacts-detail",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "contacts-interaction",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "dashboard",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "decision-scorecard",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "decision-weights",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "detail",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "dossier-privacy",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "dossier-sharing",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "f-company",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "f-contacts",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "f-decision",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 4.509690813114294
+    },
+    {
+      "viewport": 1440,
+      "state": "f-dossier",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "f-email",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "f-pro",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "f-resume",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "f-resumeOptimizer",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "f-simulation",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "f-trash",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "interviews",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "kanban",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "pro-plans-fixture",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "resume-create",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "settings",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.421555966059987
+    },
+    {
+      "viewport": 1440,
+      "state": "simulation-setup",
+      "overflow": false,
+      "seriousCritical": 0,
+      "contrastViolations": 0,
+      "supplementalMinimumRatio": 5.168555560022562
+    }
+  ],
+  "supplementalContrastCases": 147,
+  "supplementalMinimumRatio": 4.509690813114294,
+  "method": "axe-core WCAG2A/AA and2.1A/AA; incomplete color-contrast cases supplemented by sRGB contrast over computed solid backgrounds and gradient stops. Does not model arbitrary image layers, ancestor opacity or occluding siblings; screenshots also inspected.",
+  "sourceCommit": "559bdb8"
+}

@@ -1,0 +1,130 @@
+{
+  "baselineCommit": "d9951e9",
+  "method": "Five alternating warm builds on the same machine and installed dependency tree; same npm run build command. Source-only git archive; no dotenv copied. Median full command wall time; Vite time also recorded.",
+  "runs": [
+    {
+      "name": "baseline",
+      "iteration": 0,
+      "wallMs": 1615.3122,
+      "viteMs": 537
+    },
+    {
+      "name": "current",
+      "iteration": 0,
+      "wallMs": 1771.6325000000002,
+      "viteMs": 562
+    },
+    {
+      "name": "baseline",
+      "iteration": 1,
+      "wallMs": 1623.0562,
+      "viteMs": 535
+    },
+    {
+      "name": "current",
+      "iteration": 1,
+      "wallMs": 1668.7687000000005,
+      "viteMs": 543
+    },
+    {
+      "name": "baseline",
+      "iteration": 2,
+      "wallMs": 1597.4136999999992,
+      "viteMs": 531
+    },
+    {
+      "name": "current",
+      "iteration": 2,
+      "wallMs": 1761.6623999999993,
+      "viteMs": 564
+    },
+    {
+      "name": "baseline",
+      "iteration": 3,
+      "wallMs": 1738.7829000000002,
+      "viteMs": 542
+    },
+    {
+      "name": "current",
+      "iteration": 3,
+      "wallMs": 1874.5018,
+      "viteMs": 701
+    },
+    {
+      "name": "baseline",
+      "iteration": 4,
+      "wallMs": 2073.5362999999998,
+      "viteMs": 676
+    },
+    {
+      "name": "current",
+      "iteration": 4,
+      "wallMs": 2164.122000000001,
+      "viteMs": 718
+    }
+  ],
+  "baseline": {
+    "bundle": {
+      "files": [
+        {
+          "file": "/assets/index-Dlnv4EtM.js",
+          "bytes": 1077371
+        },
+        {
+          "file": "/assets/index-Djee0lDW.css",
+          "bytes": 295904
+        }
+      ],
+      "bytes": 1373275
+    },
+    "medianWallMs": 1623.0562,
+    "medianViteMs": 537
+  },
+  "current": {
+    "bundle": {
+      "files": [
+        {
+          "file": "/assets/index-Br5POGz-.js",
+          "bytes": 539291
+        },
+        {
+          "file": "/assets/rolldown-runtime-C0FnF6B9.js",
+          "bytes": 1291
+        },
+        {
+          "file": "/assets/jsx-runtime-Cz7V9Vox.js",
+          "bytes": 87152
+        },
+        {
+          "file": "/assets/x-D1nzmBVE.js",
+          "bytes": 3267
+        },
+        {
+          "file": "/assets/mail-CANZ-0hf.js",
+          "bytes": 667
+        },
+        {
+          "file": "/assets/FeatureSurface-CmGB_2hy.js",
+          "bytes": 220
+        },
+        {
+          "file": "/assets/index-Hk7grQjy.css",
+          "bytes": 267473
+        }
+      ],
+      "bytes": 899361
+    },
+    "medianWallMs": 1771.6325000000002,
+    "medianViteMs": 564
+  },
+  "bundleChangePercent": -34.509766798347016,
+  "buildTimeChangePercent": 9.154106924948135,
+  "sourceCommit": "559bdb8",
+  "historicalComparisons": {
+    "baselineJsonKb": 895,
+    "baselineReportKb": 1218,
+    "currentFirstLoadBytes": 899361,
+    "changeFrom895DecimalKBPercent": 0.4872625698324029,
+    "changeFrom895KiBPercent": -1.8679076466480482
+  }
+}

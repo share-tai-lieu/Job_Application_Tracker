@@ -1,0 +1,13 @@
+{
+  "apps/web/src/JobTrack.tsx": "8022e04836229c7daae3a6b0a610a5cb7d1890df873b93c724b5b824f047e3b3",
+  "apps/web/src/components/CompanyIntelligenceModal.tsx": "3a9a1a8e8ad0402c914c1b601fb38dc61983eba7085c83b829fb25090cfe214d",
+  "apps/web/src/components/DossierConfigModal.tsx": "5c5c13cd490dd8e7393f1e528f3c8b4cb31051b1388bb2fed46da0b6846c916e",
+  "apps/web/src/components/InterviewSimulationModal.tsx": "7d5edcd378bb594789801cd36bb0012e982eec3dd39c80bc91e6f07c26cbce3e",
+  "apps/web/src/components/NetworkingContactsModal.tsx": "c678e642f73a307c2d753bdd6824e378d9669dbed3110a14eebca06ab5f7002c",
+  "apps/web/src/components/ResumeOptimizerModal.tsx": "246a42ff5a9575baf861e4e036a1c5abbbec85731a229e5222493d992510db6d",
+  "apps/web/src/jobtrack.css": "2c15dd15c97a4d9e3da92fb0f118ed501fcc6259d50f42f7783c31d802bf1f8d",
+  "apps/web/src/views/AnalyticsView.tsx": "86bbe1fbf3203c8d2d51f2d3cb8191fa3d7cba095e9aa2f5144568429c4f225f",
+  "apps/web/src/views/Dashboard.css": "3a03ae9eb2795a3086d4be640ee509099a4c0aa032ce783f613fdf39d2bcd482",
+  "apps/web/e2e/g7-quality-gates.spec.ts": "4942edc53a712e23dbabde06d7c412e69867788ef8b10a496cdd4a9a1c4a7760",
+  "apps/web/e2e/g7-transition-matrix.spec.ts": "aeb486c1209d5e7dd6ade1c95e71097976a26052e73507c52072ffb167ae86b6"
+}

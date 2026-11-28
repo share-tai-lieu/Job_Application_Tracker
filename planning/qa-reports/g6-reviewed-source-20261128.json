@@ -1,0 +1,17 @@
+{
+  "apps/web/e2e/g35-ats-honesty.spec.ts": "1a5237eec7c7a6f5be686b4e2dba399c7a0ed39e14e3cf13a4b3ed96153d35ce",
+  "apps/web/src/JobTrack.tsx": "c5e636ea6e3239898d70534b8c5e46bc5fc4df95be22c3f0a63872e177d0f6b3",
+  "apps/web/src/components/CompanyIntelligenceModal.tsx": "db39226548b7ed28f951e6bfa8de4a2968344fe478ed12c9aeb5a7d6d91c3b06",
+  "apps/web/src/components/DecisionMatrixModal.tsx": "2c0f745cf512c3dc4910132ee7b6e82897f57e2dd71c2d99ab9e947599538165",
+  "apps/web/src/components/DossierConfigModal.tsx": "005e5777f96a33e1dd704bc690e48203b740f93113a93361756f2384212034da",
+  "apps/web/src/components/EmailIngestModal.tsx": "ecb3e426bb5f76cf64beb52437d473d1632bc99cf0f9daed1161863fb29c4614",
+  "apps/web/src/components/InterviewSimulationModal.tsx": "dd2f8b427e55182c40d58470ffe1cd932a2eb02aff597aa611f21a4aaf334243",
+  "apps/web/src/components/NetworkingContactsModal.tsx": "8878bdf2bc577f721595263503418414640b38848c0d0398868ea5c7bbeb7d9d",
+  "apps/web/src/components/ProUpgradeModal.tsx": "5bdefefa2315582aea557f14b91c07c6776da14d4136fc1058001c8b54298641",
+  "apps/web/src/components/ResumeManagerModal.tsx": "ec9544a0190fc01189513ddb02668ddc71ec21a80ab17cd6cf6cad4aa688109b",
+  "apps/web/src/components/ResumeOptimizerModal.tsx": "8581c9959731c90fe22cb06b1b39a08e6bab6bedf60e4b7ee7c277f74c2819ed",
+  "apps/web/src/components/ResumeTailorModal.tsx": "fa011472a01d4cb7f4e7e9ae2c3bdbd8f7033facc5d59558a9e31b3a120ff29c",
+  "apps/web/src/components/TrashModal.tsx": "aa333e4bd6214f638f35473f3823f522d3ae58924433fb62b5d7c00211a83481",
+  "apps/web/src/views/FeaturePage.tsx": "d31bc87d8a11446b268e0619c5b418402e3653b1f2f3b47d5fd1f18765dd63ac",
+  "apps/web/e2e/g6-feature-honesty.spec.ts": "2a31ddadb93fe8eed5baeb61c3489331c271b29ee034307f41472b45f9a6b4c7"
+}

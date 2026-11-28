@@ -1,0 +1,27 @@
+{
+  "sourceCommit": "559bdb8f395bd278587743d51fb0a1deeb0d9803",
+  "command": "npm run check:all",
+  "exitCode": 0,
+  "tests": {
+    "contract": 95,
+    "api": 360,
+    "mcp": 5,
+    "extension": 17,
+    "web": 196,
+    "agentLoop": 3,
+    "total": 676,
+    "failures": 0
+  },
+  "build": "passed",
+  "architecture": "passed",
+  "reviewedSourceFileCount": 11,
+  "reviewedSourceHashMismatches": [],
+  "log": {
+    "path": "F:/Temp/jobtrack-g7-frozen-check-all.log",
+    "sha256": "559a507d99cd1f56ff53a54ffe3ff1d145aa0d902a434f3347be31d63dff9a37"
+  },
+  "commentCheck": {
+    "finalStagedFileCount": 0,
+    "limitation": "Source comment evidence comes from the explicit 11-file staged check and the G7 source commit hook, both passed."
+  }
+}

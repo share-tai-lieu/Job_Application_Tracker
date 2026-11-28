@@ -1,3 +1,4 @@
+import './Dashboard.css';
 import { useEffect, useState } from 'react';
 import { ArrowRight, ArrowUpRight, CalendarDays, Clock3, Plus, Globe } from 'lucide-react';
 import { actionable, deviceTimezone, formatDate, formatTime, metrics, type Application } from '../domain';
@@ -74,7 +75,7 @@ export function ApplicationRow({
   selected?: boolean;
   onToggleSelect?: () => void;
 }) {
-  return <div className={`application-row ${selectable ? 'has-checkbox' : ''} ${selected ? 'row-selected' : ''}`}>
+  return <div role={selectable ? 'listitem' : 'group'} aria-label={`${app.position} tại ${app.company}`} className={`application-row ${selectable ? 'has-checkbox' : ''} ${selected ? 'row-selected' : ''}`}>
     {selectable && (
       <label className="row-checkbox-label" onClick={e => e.stopPropagation()}>
         <input
@@ -104,11 +105,11 @@ export default function Dashboard({ apps, onOpen, onAction, onAdd, onList, onImp
   const m = metrics(apps, now);
   const recent = [...apps].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 4);
   const date = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(now));
-  return <>
+  return <section className="dashboard-workspace">
     <div className="page-heading">
       <div>
         <h1>Hôm nay của bạn</h1>
-        <p>{demoMode ? 'Nhật Tân, ' : ''}mỗi cơ hội là một bước tiến.</p>
+        <p>{tasks.length ? `${tasks.length} việc cần theo dõi` : apps.length ? 'Chưa có việc cần xử lý. Xem hồ sơ để đặt bước tiếp theo.' : 'Thêm hồ sơ đầu tiên để bắt đầu theo dõi ứng tuyển.'}</p>
       </div>
       <div className="page-heading-actions">
         {onImport && (
@@ -127,9 +128,9 @@ export default function Dashboard({ apps, onOpen, onAction, onAdd, onList, onImp
     <div className="dashboard-priority">
       <section className="focus-panel" aria-labelledby="focus-title">
         <div className="panel-heading"><h2 id="focus-title">Việc cần xử lý</h2>{focus && <Deadline value={focus.deadline} now={now} />}</div>
-        <h3>{focus?.nextAction || 'Bắt đầu với một cơ hội mới.'}</h3>
+        <h3>{focus?.nextAction || (apps.length ? 'Chưa có bước tiếp theo cần xử lý.' : 'Bắt đầu với một cơ hội mới.')}</h3>
         <p>{focus ? `${focus.company} · ${focus.position}` : 'Lưu vị trí bạn quan tâm và đặt bước tiếp theo cho hành trình ứng tuyển.'}</p>
-        <Button kind="secondary" onClick={() => focus ? onOpen(focus) : onAdd()}>{focus ? 'Mở hồ sơ' : 'Thêm hồ sơ đầu tiên'}<ArrowUpRight size={17} /></Button>{focus && <button className="focus-edit" onClick={() => onAction(focus)}>Cập nhật việc cần làm</button>}
+        <Button kind="secondary" onClick={() => focus ? onOpen(focus) : apps.length ? onList() : onAdd()}>{focus ? 'Mở hồ sơ' : apps.length ? 'Xem hồ sơ' : 'Thêm hồ sơ đầu tiên'}<ArrowUpRight size={17} /></Button>{focus && <button className="focus-edit" onClick={() => onAction(focus)}>Cập nhật việc cần làm</button>}
         <span className="focus-decoration" aria-hidden="true"><ArrowUpRight /></span>
       </section>
       <section className="schedule-panel" aria-labelledby="schedule-title">
@@ -147,5 +148,5 @@ export default function Dashboard({ apps, onOpen, onAction, onAdd, onList, onImp
       <section className="recent-panel"><div className="panel-heading"><h2>Hồ sơ gần đây</h2><TextLink onClick={onList}>Xem tất cả</TextLink></div>{recent.length ? recent.map(app => <ApplicationRow key={app.id} app={app} onOpen={onOpen} now={now} />) : <p className="section-placeholder">Chưa có hồ sơ. Thêm cơ hội đầu tiên để bắt đầu.</p>}</section>
       <section className="next-panel"><div className="panel-heading"><h2>Bước tiếp theo</h2><span className="count">{Math.max(tasks.length - 1, 0)}</span></div>{tasks.length > 1 ? tasks.slice(1, showAll ? undefined : 4).map(app => <button className="task-row" key={app.id} onClick={() => onOpen(app)}><span className="task-indicator" /><span><strong>{app.nextAction}</strong><small>{app.company}</small><Deadline value={app.deadline} now={now} /></span><ArrowRight size={16} /></button>) : <p className="section-placeholder">Các bước tiếp theo sẽ xuất hiện khi bạn thêm hành động vào hồ sơ.</p>}{tasks.length > 4 && <button className="text-link" aria-expanded={showAll} onClick={() => setShowAll(value => !value)}>{showAll ? 'Thu gọn' : `Xem tất cả ${tasks.length - 1} việc còn lại`}</button>}<p className="next-footnote">Từng việc nhỏ, một hành trình rõ ràng hơn.</p></section>
     </div>
-  </>;
+  </section>;
 }

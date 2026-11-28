@@ -23,11 +23,12 @@ export default function AccountPage({
       <header className="account-page-header">
         <span className="avatar">{demoMode ? 'NT' : accountEmail ? accountEmail.slice(0, 2).toUpperCase() : 'TK'}</span>
         <div>
-          <h1>{demoMode ? 'Nhật Tân' : 'Tài khoản'}</h1>
+          <h1>Tài khoản</h1>
           <p>{demoMode ? 'Đang khám phá với dữ liệu mẫu.' : accountEmail || 'Không gian ứng tuyển cá nhân.'}</p>
         </div>
       </header>
 
+      <p className="settings-note">{isPro ? 'Gói hiện tại: Pro' : 'Gói hiện tại: Miễn phí'}</p>
       <div className="account-page-grid">
         <Button kind="secondary" onClick={onSettings}><Settings size={16} />Cài đặt & tuỳ chọn</Button>
         <Button kind="secondary" onClick={onUpgrade}><Crown size={16} className="text-amber-500" />{isPro ? 'Quản lý gói Pro' : 'Nâng cấp JobTrack Pro'}</Button>

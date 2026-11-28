@@ -1,0 +1,1 @@
+.settings-view .settings-tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);padding-bottom:16px}.settings-view .settings-tabs button{min-height:44px}.settings-view .settings-stack{max-width:900px}.settings-view .settings-actions{flex-wrap:wrap}.settings-view .settings-rows dd{overflow-wrap:anywhere}.account-page .account-page-grid{gap:12px}

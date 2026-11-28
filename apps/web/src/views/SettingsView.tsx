@@ -1,3 +1,4 @@
+import './Settings.css';
 import { useEffect, useState } from 'react';
 import {
   BellRing, Check, Crown, Database, Download, FileSpreadsheet, FileText, KeyRound, LoaderCircle,
@@ -73,7 +74,12 @@ export default function SettingsView({
   onUpgrade: () => void;
   onResumes: () => void;
 }) {
-  const [tab, setTab] = useState<TabId>('profile');
+  const [tab, setTab] = useState<TabId>(() => { const id = location.hash.split('/')[1]; return tabs.some(item => item.id === id) ? id as TabId : 'profile'; });
+  useEffect(() => {
+    const change = () => { const id = location.hash.split('/')[1]; setTab(tabs.some(item => item.id === id) ? id as TabId : 'profile'); };
+    window.addEventListener('hashchange', change);
+    return () => window.removeEventListener('hashchange', change);
+  }, []);
   const [preferences, setPreferences] = useState<Preferences>(readPreferences);
   const [notifications, setNotifications] = useState<Notifications>(readNotifications);
   const [exporting, setExporting] = useState(false);
@@ -143,15 +149,15 @@ export default function SettingsView({
 
       <nav className="settings-tabs" aria-label="Nhóm cài đặt">
         {tabs.map(item => (
-          <button
+          <a
             key={item.id}
+            href={`#settings/${item.id}`}
             className={tab === item.id ? 'active' : ''}
             aria-current={tab === item.id ? 'page' : undefined}
-            onClick={() => setTab(item.id)}
           >
             <item.icon size={16} />
             <span>{item.label}</span>
-          </button>
+          </a>
         ))}
       </nav>
 
@@ -160,7 +166,7 @@ export default function SettingsView({
           <section className="settings-card">
             <header>
               <h2>Tài khoản</h2>
-              <p>Email dùng để đăng nhập và nhận nhắc việc.</p>
+              <p>Email dùng để đăng nhập tài khoản.</p>
             </header>
             <dl className="settings-rows">
               <div>
@@ -274,16 +280,18 @@ export default function SettingsView({
               <p>Ảnh hưởng tới khoảng cách dòng trong bảng và danh sách hồ sơ.</p>
             </header>
             <div className="settings-choice" role="radiogroup" aria-label="Mật độ hiển thị">
-              <button role="radio" aria-checked={preferences.density === 'comfortable'} className={preferences.density === 'comfortable' ? 'active' : ''} onClick={() => updatePreference('density', 'comfortable')}>
+              <label className={preferences.density === 'comfortable' ? 'active' : ''}>
+                <input type="radio" name="display-density" value="comfortable" checked={preferences.density === 'comfortable'} onChange={() => updatePreference('density', 'comfortable')} />
                 <Sun size={18} />
                 <strong>Thoáng</strong>
                 <small>Dễ đọc, phù hợp màn hình lớn.</small>
-              </button>
-              <button role="radio" aria-checked={preferences.density === 'compact'} className={preferences.density === 'compact' ? 'active' : ''} onClick={() => updatePreference('density', 'compact')}>
+              </label>
+              <label className={preferences.density === 'compact' ? 'active' : ''}>
+                <input type="radio" name="display-density" value="compact" checked={preferences.density === 'compact'} onChange={() => updatePreference('density', 'compact')} />
                 <Moon size={18} />
                 <strong>Gọn</strong>
                 <small>Hiển thị nhiều hồ sơ hơn trên một màn hình.</small>
-              </button>
+              </label>
             </div>
           </section>
           <section className="settings-card">
@@ -320,7 +328,7 @@ export default function SettingsView({
           <section className="settings-card">
             <header>
               <h2>Xuất dữ liệu</h2>
-              <p>Tải toàn bộ hồ sơ, lịch phỏng vấn, ghi chú, CV và liên hệ.</p>
+              <p>Tải bản dữ liệu do máy chủ cung cấp hoặc xuất danh sách hồ sơ ra CSV.</p>
             </header>
             <div className="settings-actions">
               <Button kind="secondary" disabled={exporting} onClick={() => void exportJson()}>

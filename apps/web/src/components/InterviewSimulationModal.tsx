@@ -64,8 +64,8 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'setup' | 'arena' | 'report'>('setup');
 
-  const [targetRole, setTargetRole] = useState('Senior Backend Engineer');
-  const [targetCompany, setTargetCompany] = useState('Shopee');
+  const [targetRole, setTargetRole] = useState('');
+  const [targetCompany, setTargetCompany] = useState('');
   const [track, setTrack] = useState<SimulationTrack>('system_design');
   const [difficulty, setDifficulty] = useState<SimulationDifficulty>('senior');
   const [pacingMode, setPacingMode] = useState<SimulationPacingMode>('standard_2min');
@@ -80,6 +80,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
   const [loading, setLoading] = useState(false);
   const [evaluating, setEvaluating] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -136,6 +137,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
   async function loadSessions() {
     setLoading(true);
     setError(null);
+    setLoadError(null);
     try {
       const data = await simulationRepository.listSessions();
       setSessions(data);
@@ -143,7 +145,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
         setActiveSessionId(data[0].id);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không thể tải danh sách phiên phỏng vấn.');
+      setLoadError(err instanceof Error ? err.message : 'Không thể tải danh sách phiên phỏng vấn.');
     } finally {
       setLoading(false);
     }
@@ -326,6 +328,13 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
             <span>{error}</span>
           </div>
         )}
+        {loadError && (
+          <div className="simulation-error-banner" role="alert">
+            <AlertCircle size={16} />
+            <span>{loadError}</span>
+            <button type="button" onClick={() => void loadSessions()}>Thử tải lại</button>
+          </div>
+        )}
 
         <div className="simulation-modal-body">
           {viewMode === 'setup' && (
@@ -365,8 +374,9 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
               <form onSubmit={handleStartSession} className="simulation-config-form">
                 <div className="simulation-form-grid">
                   <div className="form-group">
-                    <label className="form-label">Vị trí ứng tuyển (Target Role)</label>
+                    <label className="form-label" htmlFor="simulation-target-role">Vị trí ứng tuyển (Target Role)</label>
                     <input
+                      id="simulation-target-role"
                       type="text"
                       className="form-input"
                       value={targetRole}
@@ -377,8 +387,9 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                   </div>
 
                   <div className="form-group">
-                    <label className="form-label">Công ty mục tiêu (Target Company)</label>
+                    <label className="form-label" htmlFor="simulation-target-company">Công ty mục tiêu (Target Company)</label>
                     <input
+                      id="simulation-target-company"
                       type="text"
                       className="form-input"
                       value={targetCompany}
@@ -529,7 +540,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
               <div className="arena-question-card">
                 <div className="arena-question-header">
                   <HelpCircle size={18} className="arena-q-icon" />
-                  <span className="arena-q-title">Câu hỏi phỏng vấn từ AI Interviewer:</span>
+                  <span className="arena-q-title">Câu hỏi phỏng vấn mô phỏng:</span>
                 </div>
                 <div className="arena-q-text">{currentQuestion}</div>
               </div>
@@ -543,7 +554,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                       <span className="score-max">/100</span>
                     </div>
                     <div>
-                      <h4 className="feedback-title">Đánh giá tức thì từ AI Mentor</h4>
+                      <h4 className="feedback-title">Phản hồi theo tiêu chí mô phỏng</h4>
                       <p className="feedback-sub">Phản hồi dựa trên chuẩn mực tuyển dụng cấp cao</p>
                     </div>
                   </div>
@@ -622,7 +633,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
               ) : (
                 <div className="arena-answer-section">
                   <div className="answer-header">
-                    <label className="answer-label">Câu trả lời của bạn:</label>
+                    <label className="answer-label" htmlFor="simulation-answer">Câu trả lời của bạn:</label>
                     <div className="answer-counters">
                       <span>{wordCount} từ</span>
                       <span className="counter-divider">•</span>
@@ -630,6 +641,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                     </div>
                   </div>
                   <textarea
+                    id="simulation-answer"
                     className="arena-textarea"
                     value={answerText}
                     onChange={e => setAnswerText(e.target.value)}
@@ -655,7 +667,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                     >
                       {evaluating ? (
                         <>
-                          <RotateCcw className="spin-icon" size={16} /> AI đang chấm điểm đa tiêu chí...
+                          <RotateCcw className="spin-icon" size={16} /> Đang đánh giá câu trả lời theo tiêu chí...
                         </>
                       ) : (
                         <>

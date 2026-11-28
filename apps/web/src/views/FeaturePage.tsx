@@ -73,24 +73,29 @@ export function ExtraPage({
   onBack: () => void;
   onRefresh: () => void;
 }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [page]);
+  const shell = (title: string, feature: string, child: React.ReactNode) => (
+    <section className="feature-route" data-feature={feature} aria-labelledby="feature-heading">
+      <header className="feature-route-header">
+        <Button kind="ghost" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" />Quay lại</Button>
+        <h1 id="feature-heading" ref={heading} tabIndex={-1}>{title}</h1>
+      </header>
+      {child}
+    </section>
+  );
   if (page === 'trash') {
     return (
-      <Suspense fallback={<div className="feature-page" data-feature="trash" aria-busy="true" />}>
-        <div className="feature-page" data-feature="trash">
-          <h1 className="sr-only">Thùng rác</h1>
-          <TrashModal onClose={onBack} onRestored={onRefresh} notify={notify} />
-        </div>
-      </Suspense>
+      shell('Thùng rác', 'trash', <Suspense fallback={<p role="status">Đang tải...</p>}>
+        <TrashModal page onClose={onBack} onRestored={onRefresh} notify={notify} />
+      </Suspense>)
     );
   }
   if (page === 'pro') {
     return (
-      <Suspense fallback={<div className="feature-page" data-feature="pro" aria-busy="true" />}>
-        <div className="feature-page" data-feature="pro">
-          <h1 className="sr-only">Gói Hội Viên JobTrack Pro</h1>
-          <ProUpgradeModal onClose={onBack} onSuccess={() => { onRefresh(); }} notify={notify} />
-        </div>
-      </Suspense>
+      shell('Gói Hội Viên JobTrack Pro', 'pro', <Suspense fallback={<p role="status">Đang tải...</p>}>
+        <ProUpgradeModal page onClose={onBack} onSuccess={() => { onRefresh(); }} notify={notify} />
+      </Suspense>)
     );
   }
   return null;

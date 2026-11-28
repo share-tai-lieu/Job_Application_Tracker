@@ -24,19 +24,24 @@ import type {
 } from '@jobtrack/contract';
 
 interface Props {
+  page?: boolean;
   onClose: () => void;
   onSuccess?: (status: ProStatusDTO) => void;
   notify?: (msg: string, isErr?: boolean) => void;
 }
 
 export default function ProUpgradeModal({
+  page = false,
   onClose,
   onSuccess,
   notify
 }: Props) {
   const [view, setView] = useState<'plans' | 'checkout' | 'success'>('plans');
   const [plans, setPlans] = useState<ProPlanDTO[]>([]);
-  const [selectedPlan, setSelectedPlan] = useState<ProPlan>('quarterly');
+  const [selectedPlan, setSelectedPlan] = useState<ProPlan | null>(null);
+  const [loadingPlans, setLoadingPlans] = useState(true);
+  const [plansError, setPlansError] = useState<string | null>(null);
+  const [pollError, setPollError] = useState<string | null>(null);
   const [checkout, setCheckout] = useState<CheckoutResultDTO | null>(null);
   const [order, setOrder] = useState<ProOrderDTO | null>(null);
   const [proStatus, setProStatus] = useState<ProStatusDTO | null>(null);
@@ -46,18 +51,24 @@ export default function ProUpgradeModal({
   const [countdown, setCountdown] = useState<number>(1800);
   const pollTimerRef = useRef<number | null>(null);
 
+  async function loadPlans() {
+    setLoadingPlans(true);
+    setPlansError(null);
+    try {
+      const res = await proRepository.getPlans();
+      const validPlans = (res || []).filter(plan => ['monthly', 'quarterly', 'yearly'].includes(plan.plan) && Number.isFinite(plan.amount) && plan.amount > 0 && Number.isInteger(plan.durationDays) && plan.durationDays > 0 && Boolean(plan.currency?.trim()));
+      setPlans(validPlans);
+      setSelectedPlan(validPlans[0]?.plan || null);
+      if (validPlans.length === 0) setPlansError('Hiện chưa có gói hợp lệ để đăng ký.');
+    } catch (err) {
+      setPlansError(err instanceof Error ? err.message : 'Không thể tải danh sách gói.');
+    } finally {
+      setLoadingPlans(false);
+    }
+  }
+
   useEffect(() => {
-    let active = true;
-    proRepository.getPlans()
-      .then(res => {
-        if (active && res && res.length > 0) {
-          setPlans(res);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
+    void loadPlans();
   }, []);
 
   useEffect(() => {
@@ -69,18 +80,29 @@ export default function ProUpgradeModal({
       return;
     }
 
+    let active = true;
+    let polling = false;
     const poll = async () => {
+      if (!active || polling) return;
+      polling = true;
       try {
         const curOrder = await proRepository.getOrder(checkout.orderId);
+        if (!active) return;
+        setPollError(null);
         setOrder(curOrder);
         if (curOrder.status === 'paid') {
           const status = await proRepository.getStatus();
+          if (!active) return;
           setProStatus(status);
           setView('success');
           if (onSuccess) onSuccess(status);
           if (notify) notify('Nâng cấp gói JobTrack Pro thành công!');
         }
-      } catch {}
+      } catch (err) {
+        if (active) setPollError(err instanceof Error ? err.message : 'Không thể kiểm tra trạng thái đơn hàng. Sẽ tự thử lại.');
+      } finally {
+        polling = false;
+      }
     };
 
     pollTimerRef.current = window.setInterval(poll, 3000);
@@ -90,6 +112,7 @@ export default function ProUpgradeModal({
     }, 1000);
 
     return () => {
+      active = false;
       if (pollTimerRef.current) {
         clearInterval(pollTimerRef.current);
         pollTimerRef.current = null;
@@ -99,6 +122,7 @@ export default function ProUpgradeModal({
   }, [view, checkout, onSuccess, notify]);
 
   const handleCreateCheckout = async () => {
+    if (busy || loadingPlans || plansError || !selectedPlan || !plans.some(plan => plan.plan === selectedPlan)) return;
     setBusy(true);
     try {
       const res = await proRepository.createCheckout(selectedPlan);
@@ -147,7 +171,7 @@ export default function ProUpgradeModal({
   };
 
   return (
-    <Dialog title="Gói Hội Viên JobTrack Pro" wide onClose={onClose} busy={busy || simulating} inline>
+    <Dialog title="Gói Hội Viên JobTrack Pro" wide onClose={onClose} busy={busy || simulating} inline page={page}>
       <div className="dialog-body">
         <div className="pro-modal-container">
           {view === 'plans' && (
@@ -165,6 +189,8 @@ export default function ProUpgradeModal({
                 </p>
               </div>
 
+              {loadingPlans && <p role="status">Đang tải các gói...</p>}
+              {plansError && <div role="alert"><p>{plansError}</p><Button kind="secondary" onClick={() => void loadPlans()}>Thử tải lại</Button></div>}
               <div className="pro-pricing-grid">
                 {plans.map(p => {
                   const isSelected = selectedPlan === p.plan;
@@ -225,7 +251,7 @@ export default function ProUpgradeModal({
                 <Button
                   kind="primary"
                   onClick={handleCreateCheckout}
-                  disabled={busy}
+                  disabled={busy || loadingPlans || !!plansError || !selectedPlan}
                   className="pro-submit-btn"
                 >
                   {busy ? (
@@ -246,6 +272,7 @@ export default function ProUpgradeModal({
 
           {view === 'checkout' && checkout && (
             <div className="pro-view-checkout">
+              {pollError && <div role="alert">{pollError}</div>}
               <div className="pro-checkout-header">
                 <button
                   type="button"
@@ -287,9 +314,9 @@ export default function ProUpgradeModal({
                     />
                   </div>
                   <div style={{ marginTop: '12px', fontSize: '13px', color: '#1f2937', textAlign: 'left', lineHeight: '1.6', background: '#f8fafc', padding: '10px 14px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                    <div>Ngân hàng: <strong>{checkout.bankName || 'MBBank (Quân Đội)'}</strong></div>
-                    <div>Số tài khoản: <strong style={{ color: '#2563eb' }}>{checkout.accountNo || 'VQRQANVNK7832'}</strong></div>
-                    <div>Chủ tài khoản: <strong>{checkout.accountName || 'TRAN NHAT TAN'}</strong></div>
+                    {checkout.bankName && <div>Ngân hàng: <strong>{checkout.bankName}</strong></div>}
+                    {checkout.accountNo && <div>Số tài khoản: <strong style={{ color: '#2563eb' }}>{checkout.accountNo}</strong></div>}
+                    {checkout.accountName && <div>Chủ tài khoản: <strong>{checkout.accountName}</strong></div>}
                     <div>Số tiền: <strong style={{ color: '#059669' }}>{checkout.amount.toLocaleString('vi-VN')} VND</strong></div>
                     <div>Nội dung: <strong style={{ color: '#d97706' }}>{checkout.transferCode}</strong></div>
                   </div>

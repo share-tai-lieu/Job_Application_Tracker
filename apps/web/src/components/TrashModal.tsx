@@ -6,24 +6,29 @@ import { repository } from '../data';
 import { Button, Dialog, Empty, Monogram } from './ui';
 
 export default function TrashModal({
+  page = false,
   onClose,
   onRestored,
   notify
 }: {
+  page?: boolean;
   onClose: () => void;
   onRestored?: () => void;
   notify: (message: string, isError?: boolean) => void;
 }) {
   const [items, setItems] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   async function loadTrash() {
     setLoading(true);
+    setLoadError(null);
     try {
       const list = await repository.listTrash();
       setItems(list);
     } catch (err) {
+      setLoadError((err as Error).message || 'Không thể tải danh sách thùng rác.');
       notify((err as Error).message || 'Không thể tải danh sách thùng rác.', true);
     } finally {
       setLoading(false);
@@ -66,7 +71,7 @@ export default function TrashModal({
   }
 
   return (
-    <Dialog title="Thùng rác hồ sơ ứng tuyển" onClose={onClose} wide busy={loading || !!busyId} inline>
+    <Dialog title="Thùng rác hồ sơ ứng tuyển" onClose={onClose} wide busy={loading || !!busyId} inline page={page}>
       <div className="trash-modal-container">
         <div className="trash-modal-header-note">
           <AlertTriangle size={16} />
@@ -78,6 +83,8 @@ export default function TrashModal({
             <LoaderCircle size={28} className="spin" />
             <p>Đang tải danh sách hồ sơ trong thùng rác...</p>
           </div>
+        ) : loadError ? (
+          <div role="alert"><p>{loadError}</p><Button kind="secondary" onClick={() => void loadTrash()}>Thử tải lại</Button></div>
         ) : items.length === 0 ? (
           <Empty title="Thùng rác trống">
             Không có hồ sơ nào trong thùng rác. Khi bạn xóa một hồ sơ ứng tuyển, hồ sơ sẽ được chuyển vào đây để dễ dàng hoàn tác.

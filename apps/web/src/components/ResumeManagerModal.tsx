@@ -1,3 +1,4 @@
+import { FeatureSurface } from './FeatureSurface';
 import React, { useState, useEffect } from 'react';
 import {
   type ResumeVariantDTO,
@@ -7,13 +8,15 @@ import {
 } from '../data';
 
 interface ResumeManagerModalProps {
-  isOpen: boolean;
+  isOpen?: boolean;
+  page?: boolean;
   onClose: () => void;
   onSelectVariant?: (variant: ResumeVariantDTO) => void;
 }
 
 export function ResumeManagerModal({
-  isOpen,
+  isOpen = true,
+  page = false,
   onClose,
   onSelectVariant
 }: ResumeManagerModalProps) {
@@ -208,14 +211,14 @@ export function ResumeManagerModal({
   if (!isOpen) return null;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <FeatureSurface page={page} backdropClassName="modal-backdrop" onClose={onClose}>
       <div className="modal-card resume-manager-modal" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <div className="header-title-group">
             <span className="badge badge-accent">Resume Repository</span>
             <h2 className="modal-title">Thư viện CV · bản gốc và bản theo vị trí</h2>
           </div>
-          <button type="button" className="btn-icon close-manager-btn" onClick={onClose} aria-label="Đóng">✕</button>
+          {!page && (<button type="button" className="btn-icon close-manager-btn" onClick={onClose} aria-label="Đóng">✕</button>)}
         </div>
 
         <div className="modal-body">
@@ -408,6 +411,6 @@ export function ResumeManagerModal({
           )}
         </div>
       </div>
-    </div>
+    </FeatureSurface>
   );
 }

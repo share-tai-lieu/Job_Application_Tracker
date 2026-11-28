@@ -32,16 +32,17 @@ export function Field({ label, error, help, children }: { label: string; error?:
   return <div className={`field ${error ? 'field-error' : ''}`}><label htmlFor={id}>{label}</label>{control}{(error || help) && <small id={`${id}-help`} role={error ? 'alert' : undefined}>{error || help}</small>}</div>;
 }
 
-export function Dialog({ title, children, onClose, wide = false, busy = false, inline = false }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean; busy?: boolean; inline?: boolean }) {
+export function Dialog({ title, children, onClose, wide = false, busy = false, inline = false, page = false }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean; busy?: boolean; inline?: boolean; page?: boolean }) {
   const id = useId();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (inline) return;
+    if (inline || page) return;
     const previous = document.activeElement as HTMLElement | null;
     const dialog = ref.current;
     dialog?.showModal();
     return () => { dialog?.close(); if (previous?.isConnected) previous.focus(); };
-  }, [inline]);
+  }, [inline, page]);
+  if (page) return <div className="feature-content">{children}</div>;
   const body = <><header className="dialog-header"><h2 id={id}>{title}</h2><button className="icon-button" aria-label="Đóng" disabled={busy} onClick={onClose}><X size={20} /></button></header>{children}</>;
   if (inline) return <section className={`dialog dialog-inline ${wide ? 'dialog-wide' : ''}`} aria-labelledby={id}>{body}</section>;
   return <dialog ref={ref} className={`dialog ${wide ? 'dialog-wide' : ''}`} aria-labelledby={id}

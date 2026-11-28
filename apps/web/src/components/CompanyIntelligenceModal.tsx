@@ -1,3 +1,4 @@
+import { FeatureSurface } from './FeatureSurface';
 import React, { useState, useEffect } from 'react';
 import {
   type CompanyProfileDTO,
@@ -6,7 +7,8 @@ import {
 } from '../data';
 
 interface CompanyIntelligenceModalProps {
-  isOpen: boolean;
+  isOpen?: boolean;
+  page?: boolean;
   companyName: string;
   onClose: () => void;
   onSelectCompany?: (name: string) => void;
@@ -14,7 +16,8 @@ interface CompanyIntelligenceModalProps {
 }
 
 export function CompanyIntelligenceModal({
-  isOpen,
+  isOpen = true,
+  page = false,
   companyName,
   onClose,
   onSelectCompany,
@@ -181,14 +184,14 @@ export function CompanyIntelligenceModal({
   if (!isOpen) return null;
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <FeatureSurface page={page} backdropClassName="modal-backdrop" onClose={onClose}>
       <div className="modal-card company-intelligence-modal" onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <div className="header-title-group">
             <span className="badge badge-accent">Company Dossier & Intelligence</span>
             <h2 className="modal-title">Hồ Sơ Doanh Nghiệp & Đánh Giá Văn Hóa</h2>
           </div>
-          <button type="button" className="btn-icon close-company-btn" onClick={onClose} aria-label="Đóng">✕</button>
+          {!page && (<button type="button" className="btn-icon close-company-btn" onClick={onClose} aria-label="Đóng">✕</button>)}
         </div>
 
         <div className="modal-body">
@@ -756,6 +759,6 @@ export function CompanyIntelligenceModal({
           )}
         </div>
       </div>
-    </div>
+    </FeatureSurface>
   );
 }

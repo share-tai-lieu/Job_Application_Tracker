@@ -25,7 +25,8 @@ import { Button, Dialog } from './ui';
 import { SubscriptionsModal } from './SubscriptionsModal';
 
 interface Props {
-  isOpen: boolean;
+  isOpen?: boolean;
+  page?: boolean;
   onClose: () => void;
   onSuccess: () => void;
   notify: (msg: string, error?: boolean) => void;
@@ -79,7 +80,7 @@ Trân trọng cảm ơn sự quan tâm của bạn đối với Viettel.`
   }
 ];
 
-export function EmailIngestModal({ isOpen, onClose, onSuccess, notify, initialTab = 'email' }: Props) {
+export function EmailIngestModal({ isOpen = true, page = false, onClose, onSuccess, notify, initialTab = 'email' }: Props) {
   const [subject, setSubject] = useState(EMAIL_PRESETS[0].subject);
   const [sender, setSender] = useState(EMAIL_PRESETS[0].sender);
   const [emailContent, setEmailContent] = useState(EMAIL_PRESETS[0].content);
@@ -162,7 +163,7 @@ export function EmailIngestModal({ isOpen, onClose, onSuccess, notify, initialTa
   }
 
   return (
-    <Dialog title="Hộp thư thông minh (Smart Email Ingestion)" onClose={onClose} inline>
+    <Dialog title="Hộp thư thông minh (Smart Email Ingestion)" onClose={onClose} inline page={page}>
       <div className="feature-tabs" role="tablist" aria-label="Nội dung hộp thư">
         <button
           role="tab"

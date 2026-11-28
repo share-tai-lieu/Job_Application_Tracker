@@ -1,3 +1,4 @@
+import { FeatureSurface } from './FeatureSurface';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
@@ -22,7 +23,8 @@ import { type SimulationSessionDTO, type TurnEvaluationDTO, type SimulationTrack
 import { getPacingDurationSeconds } from '../domain';
 
 interface InterviewSimulationModalProps {
-  isOpen: boolean;
+  isOpen?: boolean;
+  page?: boolean;
   onClose: () => void;
 }
 
@@ -57,7 +59,7 @@ const PRESETS = [
   }
 ];
 
-export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> = ({ isOpen, onClose }) => {
+export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> = ({ isOpen = true, page = false, onClose }) => {
   const [sessions, setSessions] = useState<SimulationSessionDTO[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'setup' | 'arena' | 'report'>('setup');
@@ -244,7 +246,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
   if (!isOpen) return null;
 
   return (
-    <div className="simulation-modal-backdrop" onClick={onClose}>
+    <FeatureSurface page={page} backdropClassName="simulation-modal-backdrop" onClose={onClose}>
       <div className="simulation-modal-container" onClick={e => e.stopPropagation()}>
         <div className="simulation-modal-header">
           <div className="simulation-header-title-box">
@@ -273,9 +275,9 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
             >
               <Plus size={16} /> Phiên Mới
             </button>
-            <button type="button" className="simulation-close-btn" onClick={onClose}>
+            {!page && (<button type="button" className="simulation-close-btn" onClick={onClose}>
               <X size={20} />
-            </button>
+            </button>)}
           </div>
         </div>
 
@@ -774,6 +776,6 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
           )}
         </div>
       </div>
-    </div>
+    </FeatureSurface>
   );
 };

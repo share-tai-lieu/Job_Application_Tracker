@@ -1,3 +1,4 @@
+import { FeatureSurface } from './FeatureSurface';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   FileCheck,
@@ -74,7 +75,8 @@ function describeMatchSummary(breakdown: AtsScoreResultDTO | null, fallbackScore
 }
 
 interface ResumeOptimizerModalProps {
-  isOpen: boolean;
+  isOpen?: boolean;
+  page?: boolean;
   onClose: () => void;
   applications?: Application[];
   initialApplicationId?: string;
@@ -109,7 +111,8 @@ Yêu cầu chuyên môn:
 - Khả năng Technical Leadership, cố vấn kỹ sư và làm việc liên nhóm (Cross-functional).`;
 
 export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
-  isOpen,
+  isOpen = true,
+  page = false,
   onClose,
   applications = [],
   initialApplicationId,
@@ -497,7 +500,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="resume-optimizer-modal-overlay" onClick={onClose}>
+    <FeatureSurface page={page} backdropClassName="resume-optimizer-modal-overlay" onClose={onClose}>
       <div className="resume-optimizer-modal-container" onClick={e => e.stopPropagation()}>
         <div className="resume-optimizer-header">
           <div className="resume-optimizer-title-area">
@@ -509,9 +512,9 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
               <p className="resume-optimizer-subtitle">Resume ATS Optimizer & Google X-Y-Z Impact Rewriter</p>
             </div>
           </div>
-          <button className="resume-optimizer-close-btn" onClick={onClose} aria-label="Đóng modal">
+          {!page && (<button className="resume-optimizer-close-btn" onClick={onClose} aria-label="Đóng modal">
             <X className="w-5 h-5" />
-          </button>
+          </button>)}
         </div>
 
         <div className="resume-optimizer-nav-steps">
@@ -1003,6 +1006,6 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
           )}
         </div>
       </div>
-    </div>
+    </FeatureSurface>
   );
 };

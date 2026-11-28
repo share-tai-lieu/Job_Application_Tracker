@@ -32,7 +32,7 @@ test.describe('G0.6 — lazily loaded modals still render', () => {
     await page.goto('/#f/contacts');
     await waitForChunkSettled(page);
 
-    const featurePage = page.locator('.feature-page[data-feature="contacts"]');
+    const featurePage = page.locator('section.feature-route[data-feature="contacts"]');
     await expect(featurePage).toBeVisible();
 
     const text = await featurePage.innerText();
@@ -45,7 +45,7 @@ test.describe('G0.6 — lazily loaded modals still render', () => {
     await page.goto('/#f/email');
     await waitForChunkSettled(page);
 
-    const featurePage = page.locator('.feature-page[data-feature="email"]');
+    const featurePage = page.locator('section.feature-route[data-feature="email"]');
     await expect(featurePage).toBeVisible();
 
     const text = await featurePage.innerText();

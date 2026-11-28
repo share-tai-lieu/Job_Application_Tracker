@@ -2737,3 +2737,28 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
     align-items: stretch;
   }
 }
+
+.feature-route{display:block;width:100%;min-width:0}
+.feature-route-header{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-bottom:24px}
+.feature-route-header h1{font-size:28px;line-height:1.3;color:var(--slate-900);overflow-wrap:anywhere}
+.feature-route-header h1:focus-visible{outline:2px solid var(--blue-600);outline-offset:4px}
+.feature-route .feature-content{display:block;min-width:0;width:100%}
+.feature-route .feature-content>div{position:static;max-width:100%;width:100%;max-height:none;height:auto;overflow:visible;margin:0;background:transparent;box-shadow:none;border:0;border-radius:0}
+.feature-route .modal-header,.feature-route .crm-modal-header,.feature-route .resume-optimizer-header,.feature-route .simulation-modal-header,.feature-route .dossier-modal-header{background:transparent;padding:0 0 16px;border-bottom:1px solid var(--slate-200);margin-bottom:20px;flex-wrap:wrap}
+.feature-route .modal-body,.feature-route .crm-modal-body,.feature-route .resume-optimizer-body,.feature-route .simulation-modal-body,.feature-route .dossier-modal-body{padding:0;overflow:visible;min-width:0}
+.feature-route .modal-footer{padding:16px 0 0;border-top:1px solid var(--slate-200);margin-top:20px;display:flex;justify-content:flex-end;gap:10px}
+.feature-route .tab-navigation{overflow-x:auto;flex-wrap:nowrap}
+.feature-route .tab-btn{white-space:nowrap;flex-shrink:0}
+
+.feature-route .dm-footer-actions{flex-wrap:wrap;gap:12px}
+.feature-route .optimizer-field-group{min-width:0}
+.feature-route .optimizer-input,.feature-route .optimizer-select{min-width:0;width:100%}
+.feature-route .arena-top-banner,.feature-route .arena-tags{flex-wrap:wrap}
+@media(max-width:600px){
+.feature-route .optimizer-inline-fields{grid-template-columns:minmax(0,1fr)}
+.feature-route .dm-winner-banner{flex-wrap:wrap;gap:12px;padding:16px}
+.feature-route .dm-winner-details{flex-basis:calc(100% - 70px)}
+.feature-route .dm-winner-scorebox{margin-left:auto}
+.feature-route .arena-meta-col{min-width:0;width:100%}
+.feature-route .arena-role-company{flex-wrap:wrap}
+}

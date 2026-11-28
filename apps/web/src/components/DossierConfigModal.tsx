@@ -1,3 +1,4 @@
+import { FeatureSurface } from './FeatureSurface';
 import React, { useState, useEffect } from 'react';
 import {
   X,
@@ -21,11 +22,12 @@ import { portfolioRepository } from '../data';
 import { type PortfolioConfigDTO, type PublicDossierViewDTO, type PortfolioDisplaySettings } from '../domain';
 
 interface DossierConfigModalProps {
-  isOpen: boolean;
+  isOpen?: boolean;
+  page?: boolean;
   onClose: () => void;
 }
 
-export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen, onClose }) => {
+export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen = true, page = false, onClose }) => {
   const [portfolio, setPortfolio] = useState<PortfolioConfigDTO | null>(null);
   const [activeTab, setActiveTab] = useState<'profile' | 'privacy' | 'share'>('profile');
   const [previewDossier, setPreviewDossier] = useState<PublicDossierViewDTO | null>(null);
@@ -200,7 +202,7 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen, 
   if (!isOpen) return null;
 
   return (
-    <div className="dossier-modal-backdrop" onClick={onClose}>
+    <FeatureSurface page={page} backdropClassName="dossier-modal-backdrop" onClose={onClose}>
       <div className="dossier-modal-container" onClick={e => e.stopPropagation()}>
         <div className="dossier-modal-header">
           <div className="dossier-header-title-box">
@@ -222,9 +224,9 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen, 
             <button type="button" className="dossier-preview-btn" onClick={handleOpenPreview}>
               <Eye size={16} /> Xem Trước Hồ Sơ
             </button>
-            <button type="button" className="dossier-close-btn" onClick={onClose}>
+            {!page && (<button type="button" className="dossier-close-btn" onClick={onClose}>
               <X size={20} />
-            </button>
+            </button>)}
           </div>
         </div>
 
@@ -657,6 +659,6 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen, 
           </div>
         )}
       </div>
-    </div>
+    </FeatureSurface>
   );
 };

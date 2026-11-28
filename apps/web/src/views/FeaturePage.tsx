@@ -1,4 +1,6 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import { Button } from '../components/ui';
 
 const NetworkingContactsModal = lazy(() => import('../components/NetworkingContactsModal').then(m => ({ default: m.NetworkingContactsModal })));
 const EmailIngestModal = lazy(() => import('../components/EmailIngestModal').then(m => ({ default: m.EmailIngestModal })));
@@ -30,30 +32,35 @@ export default function FeaturePage({
   onBack: () => void;
   onRefresh: () => void;
 }) {
-  const companyName = apps[0]?.company || '';
+  const companyName = apps.find(app => app.id === initialApplicationId)?.company || apps[0]?.company || '';
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [featureKey, initialApplicationId]);
 
   return (
-    <Suspense fallback={<div className="feature-page" data-feature={featureKey} aria-busy="true" />}>
-    <div className="feature-page" data-feature={featureKey}>
-      <h1 className="sr-only">{featureTitles[featureKey]}</h1>
-      {featureKey === 'contacts' && <NetworkingContactsModal isOpen onClose={onBack} applications={apps} notify={notify} />}
-      {featureKey === 'email' && <EmailIngestModal isOpen onClose={onBack} onSuccess={onRefresh} notify={notify} />}
-      {featureKey === 'decision' && <DecisionMatrixModal isOpen onClose={onBack} applications={apps} onRefreshApps={onRefresh} notify={notify} />}
-      {featureKey === 'company' && <CompanyIntelligenceModal isOpen companyName={companyName} onClose={onBack} availableCompanies={Array.from(new Set(apps.map(a => a.company).filter(Boolean)))} />}
-      {featureKey === 'resume' && <ResumeManagerModal isOpen onClose={onBack} />}
+    <section className="feature-route" data-feature={featureKey} aria-labelledby="feature-heading">
+      <header className="feature-route-header">
+        <Button kind="ghost" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" />Quay lại</Button>
+        <h1 id="feature-heading" ref={heading} tabIndex={-1}>{featureTitles[featureKey]}</h1>
+      </header>
+      <Suspense fallback={<p role="status">Đang tải tính năng…</p>}>
+      {featureKey === 'contacts' && <NetworkingContactsModal page onClose={onBack} applications={apps} initialApplicationId={initialApplicationId} notify={notify} />}
+      {featureKey === 'email' && <EmailIngestModal page onClose={onBack} onSuccess={onRefresh} notify={notify} />}
+      {featureKey === 'decision' && <DecisionMatrixModal page onClose={onBack} applications={apps} onRefreshApps={onRefresh} notify={notify} />}
+      {featureKey === 'company' && <CompanyIntelligenceModal page companyName={companyName} onClose={onBack} availableCompanies={Array.from(new Set(apps.map(a => a.company).filter(Boolean)))} />}
+      {featureKey === 'resume' && <ResumeManagerModal page onClose={onBack} />}
       {featureKey === 'resumeOptimizer' && (
         <ResumeOptimizerModal
-          isOpen
+          page
           onClose={onBack}
           applications={apps}
           initialApplicationId={initialApplicationId}
           notify={notify}
         />
       )}
-      {featureKey === 'simulation' && <InterviewSimulationModal isOpen onClose={onBack} />}
-      {featureKey === 'dossier' && <DossierConfigModal isOpen onClose={onBack} />}
-    </div>
-    </Suspense>
+      {featureKey === 'simulation' && <InterviewSimulationModal page onClose={onBack} />}
+      {featureKey === 'dossier' && <DossierConfigModal page onClose={onBack} />}
+      </Suspense>
+    </section>
   );
 }
 

@@ -1,3 +1,4 @@
+import { FeatureSurface } from './FeatureSurface';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   Users,
@@ -35,7 +36,8 @@ import {
 import type { Application } from '../domain';
 
 interface NetworkingContactsModalProps {
-  isOpen: boolean;
+  isOpen?: boolean;
+  page?: boolean;
   onClose: () => void;
   applications?: Application[];
   initialApplicationId?: string;
@@ -69,7 +71,8 @@ const CHANNEL_LABELS: Record<InteractionChannel, string> = {
 };
 
 export function NetworkingContactsModal({
-  isOpen,
+  isOpen = true,
+  page = false,
   onClose,
   applications = [],
   initialApplicationId,
@@ -114,12 +117,12 @@ export function NetworkingContactsModal({
       if (event.key === 'Escape') {
         if (showContactForm) setShowContactForm(false);
         else if (showInteractionForm) setShowInteractionForm(false);
-        else onClose();
+        else if (!page) onClose();
       }
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, showContactForm, showInteractionForm, onClose]);
+  }, [isOpen, page, showContactForm, showInteractionForm, onClose]);
 
   const loadContacts = async () => {
     setLoading(true);
@@ -293,7 +296,7 @@ export function NetworkingContactsModal({
   if (!isOpen) return null;
 
   return (
-    <div className="crm-modal-backdrop" onClick={onClose}>
+    <FeatureSurface page={page} backdropClassName="crm-modal-backdrop" onClose={onClose}>
       <div className="crm-modal-container" onClick={e => e.stopPropagation()}>
         <div className="crm-modal-header">
           <div className="crm-modal-header-info">
@@ -307,9 +310,9 @@ export function NetworkingContactsModal({
               </p>
             </div>
           </div>
-          <button className="crm-close-btn" onClick={onClose} aria-label="Đóng">
+          {!page && (<button className="crm-close-btn" onClick={onClose} aria-label="Đóng">
             <X size={20} />
-          </button>
+          </button>)}
         </div>
 
         <div className="crm-quick-stats">
@@ -820,6 +823,6 @@ export function NetworkingContactsModal({
           </div>
         )}
       </div>
-    </div>
+    </FeatureSurface>
   );
 }

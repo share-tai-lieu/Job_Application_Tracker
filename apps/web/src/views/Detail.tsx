@@ -1,3 +1,5 @@
+import { canTransition } from '@jobtrack/contract';
+import './Detail.css';
 import { useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Award, CalendarDays, ExternalLink, Pencil, Plus, Trash2, Sparkles, FileText, Building2, Send, Users } from 'lucide-react';
 import { deviceTimezone, formatDate, formatTime, labels, statuses, type Application, type Interview, type Status } from '../domain';
@@ -49,7 +51,7 @@ export default function Detail({
   const tabs: ('info' | 'interviews' | 'ai')[] = ['info', 'interviews', 'ai'];
 
   return (
-    <>
+    <section className="detail-workspace">
       <button className="back-link" onClick={onBack}>
         <ArrowLeft size={16} />Hồ sơ ứng tuyển
       </button>
@@ -60,6 +62,7 @@ export default function Detail({
           <h1>{app.position}</h1>
           <p>{app.company}{app.location ? ` · ${app.location}` : ''}{app.workMode ? ` · ${app.workMode}` : ''}</p>
         </div>
+        <details className="detail-tools"><summary>Chuẩn bị & công cụ</summary><div className="detail-tools-menu">
         <Button kind="secondary" className="networking-contacts-btn" onClick={() => setShowContactsModal(true)}>
           <Users size={16} />Liên hệ & CRM
         </Button>
@@ -72,6 +75,7 @@ export default function Detail({
         <Button kind="secondary" className="tailor-resume-btn" onClick={() => setShowTailorModal(true)}>
           <FileText size={16} />May đo CV theo JD
         </Button>
+        </div></details>
         <Button kind="secondary" onClick={onEdit}>
           <Pencil size={16} />Sửa hồ sơ
         </Button>
@@ -85,7 +89,7 @@ export default function Detail({
         <label className="status-select">
           <span className="sr-only">Đổi trạng thái hồ sơ</span>
           <select aria-label="Đổi trạng thái hồ sơ" disabled={busy} value={app.status} onChange={event => onStatus(event.target.value as Status)}>
-            {statuses.map(status => <option key={status} value={status}>{labels[status]}</option>)}
+            {statuses.map(status => <option key={status} value={status} disabled={status !== app.status && !canTransition(app.status, status)}>{labels[status]}</option>)}
           </select>
         </label>
         <span>Đã tạo {formatDate(app.createdAt)}</span>
@@ -324,6 +328,6 @@ export default function Detail({
           notify={notify}
         />
       )}
-    </>
+    </section>
   );
 }

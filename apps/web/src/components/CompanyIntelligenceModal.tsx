@@ -1,5 +1,5 @@
 import { FeatureSurface } from './FeatureSurface';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   type CompanyProfileDTO,
   type CompanyReviewDTO,
@@ -53,6 +53,9 @@ export function CompanyIntelligenceModal({
   const [salaryAmount, setSalaryAmount] = useState<string>('');
   const [submittingSalary, setSubmittingSalary] = useState<boolean>(false);
   const [salaryRows, setSalaryRows] = useState<Array<{ level: string; count: number; min: number; median: number; max: number }>>([]);
+  const [salaryLoadError, setSalaryLoadError] = useState<string | null>(null);
+  const [loadingSalaries, setLoadingSalaries] = useState(false);
+  const requestId = useRef(0);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -65,7 +68,9 @@ export function CompanyIntelligenceModal({
     if (companyName) {
       void loadProfile(companyName);
     } else {
+      requestId.current += 1;
       setProfile(null);
+      setLoading(false);
     }
   }, [isOpen, companyName]);
 
@@ -80,15 +85,40 @@ export function CompanyIntelligenceModal({
   }
 
   async function loadProfile(name: string) {
+    const currentRequest = ++requestId.current;
     setLoading(true);
     setError(null);
+    setProfile(null);
+    setSalaryRows([]);
+    setSalaryLoadError(null);
+    setReviewSuccess(null);
+    setEnrichNote(null);
+    setShowSalaryForm(false);
+    setShowReviewForm(false);
+    setLoadingSalaries(false);
     try {
       const data = await companyRepository.get(name);
+      if (currentRequest !== requestId.current) return;
       setProfile(data);
+      if (data) void loadSalaries(name, currentRequest);
     } catch (err: any) {
+      if (currentRequest !== requestId.current) return;
       setError(err?.message || 'Không thể tải hồ sơ thông tin công ty.');
     } finally {
-      setLoading(false);
+      if (currentRequest === requestId.current) setLoading(false);
+    }
+  }
+
+  async function loadSalaries(name: string, currentRequest = requestId.current) {
+    setLoadingSalaries(true);
+    setSalaryLoadError(null);
+    try {
+      const rows = await companyRepository.listSalaryContributions(name);
+      if (currentRequest === requestId.current) setSalaryRows(rows);
+    } catch (err) {
+      if (currentRequest === requestId.current) setSalaryLoadError(err instanceof Error ? err.message : 'Không thể tải mức lương.');
+    } finally {
+      if (currentRequest === requestId.current) setLoadingSalaries(false);
     }
   }
 
@@ -97,8 +127,10 @@ export function CompanyIntelligenceModal({
     setEnriching(true);
     setEnrichNote(null);
     setError(null);
+    const currentRequest = requestId.current;
     try {
       const updated = await companyRepository.enrich(profile.name, profile.website || undefined);
+      if (currentRequest !== requestId.current) return;
       setProfile(updated);
       setEnrichNote(
         updated.provenance && Object.keys(updated.provenance).length > 0
@@ -106,6 +138,7 @@ export function CompanyIntelligenceModal({
           : 'Không tìm thấy thông tin đáng tin cậy cho công ty này.'
       );
     } catch (err: any) {
+      if (currentRequest !== requestId.current) return;
       setError(err?.message || 'Không tìm được thông tin công ty.');
     } finally {
       setEnriching(false);
@@ -122,6 +155,7 @@ export function CompanyIntelligenceModal({
     }
     setSubmittingSalary(true);
     setError(null);
+    const currentRequest = requestId.current;
     try {
       await companyRepository.addSalary(profile.name, {
         role: salaryRole.trim(),
@@ -129,13 +163,14 @@ export function CompanyIntelligenceModal({
         amount,
         currency: 'VND'
       });
-      const rows = await companyRepository.listSalaryContributions(profile.name).catch(() => []);
-      setSalaryRows(rows);
+      if (currentRequest !== requestId.current) return;
       setShowSalaryForm(false);
       setSalaryRole('');
       setSalaryAmount('');
       setReviewSuccess('Đã gửi mức lương. Cảm ơn bạn — dữ liệu này giúp người sau.');
+      await loadSalaries(profile.name, currentRequest);
     } catch (err: any) {
+      if (currentRequest !== requestId.current) return;
       setError(err?.message || 'Không gửi được mức lương.');
     } finally {
       setSubmittingSalary(false);
@@ -144,10 +179,11 @@ export function CompanyIntelligenceModal({
 
   async function handleSubmitReview(e: React.FormEvent) {
     e.preventDefault();
-    if (!profile) return;
+    if (!profile || submittingReview) return;
     setSubmittingReview(true);
     setError(null);
     setReviewSuccess(null);
+    const currentRequest = requestId.current;
     try {
       await companyRepository.addReview(profile.name, {
         companyName: profile.name,
@@ -162,6 +198,7 @@ export function CompanyIntelligenceModal({
         cons: reviewCons,
         advice: reviewAdvice || undefined
       });
+      if (currentRequest !== requestId.current) return;
       setReviewSuccess('Đã gửi đánh giá thành công! Điểm số công ty đã được cập nhật.');
       setShowReviewForm(false);
       setReviewRole('');
@@ -170,6 +207,7 @@ export function CompanyIntelligenceModal({
       setReviewAdvice('');
       await loadProfile(profile.name);
     } catch (err: any) {
+      if (currentRequest !== requestId.current) return;
       setError(err?.message || 'Không thể gửi đánh giá.');
     } finally {
       setSubmittingReview(false);
@@ -195,7 +233,7 @@ export function CompanyIntelligenceModal({
         </div>
 
         <div className="modal-body">
-          {error && <div className="alert alert-error">{error}</div>}
+          {error && <div className="alert alert-error" role="alert">{error}<button type="button" className="btn btn-secondary" onClick={() => void loadProfile(activeCompany)}>Thử tải lại công ty</button></div>}
           {reviewSuccess && <div className="alert alert-success">{reviewSuccess}</div>}
 
           <form className="company-search-row" onSubmit={handleSearch}>
@@ -220,6 +258,8 @@ export function CompanyIntelligenceModal({
 
           {loading ? (
             <div className="loading-state">Đang tải hồ sơ doanh nghiệp &amp; đối soát dữ liệu thị trường...</div>
+          ) : error && !profile ? (
+            <p>Chưa tải được hồ sơ công ty.</p>
           ) : !activeCompany ? (
             <div className="empty-state">Nhập tên một công ty để xem hồ sơ.</div>
           ) : !profile ? (
@@ -238,7 +278,7 @@ export function CompanyIntelligenceModal({
                     )}
                   </div>
                   <div className="company-info-block">
-                    <h1 className="company-profile-name">{profile.name}</h1>
+                    {page ? <h2 className="company-profile-name">{profile.name}</h2> : <h1 className="company-profile-name">{profile.name}</h1>}
                     <div className="company-tags-row">
                       {profile.industry ? (
                         <span className="badge badge-secondary">{profile.industry}</span>
@@ -474,7 +514,10 @@ export function CompanyIntelligenceModal({
                     </div>
                   )}
 
-                  {salaryRows.length === 0 && !showSalaryForm && (
+                  {loadingSalaries && <p role="status">Đang tải mức lương...</p>}
+                  {salaryLoadError && <div role="alert"><p>{salaryLoadError}</p><button type="button" className="btn btn-secondary" onClick={() => void loadSalaries(profile.name)}>Thử tải lại mức lương</button></div>}
+
+                  {salaryRows.length === 0 && !showSalaryForm && !salaryLoadError && !loadingSalaries && (
                     <div className="company-empty-block">
                       <p>Chưa có ai đóng góp mức lương cho công ty này.</p>
                     </div>

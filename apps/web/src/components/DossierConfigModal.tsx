@@ -55,6 +55,7 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -66,6 +67,8 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
   async function loadPortfolio() {
     setLoading(true);
     setError(null);
+    setLoadError(null);
+    setPortfolio(null);
     try {
       const data = await portfolioRepository.getPortfolio();
       setPortfolio(data);
@@ -80,7 +83,7 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
         setDisplaySettings(data.displaySettings);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không thể tải cấu hình hồ sơ.');
+      setLoadError(err instanceof Error ? err.message : 'Không thể tải cấu hình hồ sơ.');
     } finally {
       setLoading(false);
     }
@@ -88,6 +91,7 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
 
   async function handleSaveConfig(e?: React.FormEvent) {
     if (e) e.preventDefault();
+    if (loading || loadError || !portfolio) return;
     setSaving(true);
     setError(null);
     setSuccessMsg(null);
@@ -103,7 +107,7 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
         slug: slug.trim().toLowerCase(),
         location: location.trim(),
         salaryExpectation: salaryExpectation.trim(),
-        targetRoles: roles.length > 0 ? roles : ['Kỹ sư phần mềm'],
+        targetRoles: roles,
         bio: bio.trim(),
         isPublic,
         displaySettings
@@ -119,6 +123,7 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
   }
 
   async function handleGenerateToken() {
+    if (loading || loadError || !portfolio || saving) return;
     setSaving(true);
     setError(null);
     try {
@@ -142,6 +147,7 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
   }
 
   async function handleRevokeToken() {
+    if (loading || loadError || !portfolio || saving) return;
     if (!confirm('Bạn có chắc chắn muốn hủy liên kết này? Người nhận sẽ không thể truy cập nữa.')) return;
     setSaving(true);
     setError(null);
@@ -166,6 +172,7 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
   }
 
   async function handleOpenPreview() {
+    if (loading || loadError || !portfolio || saving) return;
     setLoading(true);
     setError(null);
     try {
@@ -260,6 +267,8 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
             <span>{error}</span>
           </div>
         )}
+        {loading && <p role="status">Đang tải cấu hình hồ sơ...</p>}
+        {loadError && <div className="dossier-alert error" role="alert"><span>{loadError}</span><button type="button" onClick={() => void loadPortfolio()}>Thử tải lại</button></div>}
 
         {successMsg && (
           <div className="dossier-alert success">
@@ -273,8 +282,9 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
             <form onSubmit={handleSaveConfig} className="dossier-form-section">
               <div className="dossier-form-grid">
                 <div className="form-group">
-                  <label className="form-label">Tiêu đề chuyên môn (Headline)</label>
+                  <label className="form-label" htmlFor="dossier-title">Tiêu đề chuyên môn (Headline)</label>
                   <input
+                    id="dossier-title"
                     type="text"
                     className="form-input"
                     value={title}
@@ -285,10 +295,11 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Đường dẫn định danh (Slug)</label>
+                  <label className="form-label" htmlFor="dossier-slug">Đường dẫn định danh (Slug)</label>
                   <div className="slug-input-wrapper">
                     <span className="slug-prefix">jobtrack.vn/dossier/</span>
                     <input
+                      id="dossier-slug"
                       type="text"
                       className="form-input slug-input"
                       value={slug}
@@ -302,8 +313,9 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
 
               <div className="dossier-form-grid mt-3">
                 <div className="form-group">
-                  <label className="form-label">Địa điểm làm việc</label>
+                  <label className="form-label" htmlFor="dossier-location">Địa điểm làm việc</label>
                   <input
+                    id="dossier-location"
                     type="text"
                     className="form-input"
                     value={location}
@@ -313,8 +325,9 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
                 </div>
 
                 <div className="form-group">
-                  <label className="form-label">Mức lương kỳ vọng</label>
+                  <label className="form-label" htmlFor="dossier-salary">Mức lương kỳ vọng</label>
                   <input
+                    id="dossier-salary"
                     type="text"
                     className="form-input"
                     value={salaryExpectation}
@@ -325,8 +338,9 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
               </div>
 
               <div className="form-group mt-3">
-                <label className="form-label">Các vị trí mục tiêu (cách nhau bởi dấu phẩy)</label>
+                <label className="form-label" htmlFor="dossier-roles">Các vị trí mục tiêu (cách nhau bởi dấu phẩy)</label>
                 <input
+                  id="dossier-roles"
                   type="text"
                   className="form-input"
                   value={targetRolesText}
@@ -336,8 +350,9 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
               </div>
 
               <div className="form-group mt-3">
-                <label className="form-label">Tóm tắt năng lực & Triết lý kỹ thuật (Bio)</label>
+                <label className="form-label" htmlFor="dossier-bio">Tóm tắt năng lực & Triết lý kỹ thuật (Bio)</label>
                 <textarea
+                  id="dossier-bio"
                   className="form-textarea"
                   value={bio}
                   onChange={e => setBio(e.target.value)}
@@ -347,7 +362,7 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
               </div>
 
               <div className="dossier-submit-row mt-4">
-                <button type="submit" className="dossier-save-btn" disabled={saving}>
+                <button type="submit" className="dossier-save-btn" disabled={saving || loading || !portfolio || !!loadError}>
                   {saving ? <RotateCcw className="spin-icon" size={16} /> : <Check size={16} />}
                   Lưu Cấu Hình
                 </button>
@@ -415,15 +430,28 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
                     <label className="switch-toggle">
                       <input
                         type="checkbox"
+                        aria-label={item.title}
                         checked={item.checked}
-                        onChange={e => {
+                        onChange={async e => {
+                          if (loading || !portfolio || loadError || saving) return;
                           const nextSettings = {
                             ...displaySettings,
                             [item.key]: e.target.checked
                           };
                           setDisplaySettings(nextSettings);
-                          portfolioRepository.updatePortfolio({ displaySettings: nextSettings });
+                          setSaving(true);
+                          setError(null);
+                          try {
+                            const updated = await portfolioRepository.updatePortfolio({ displaySettings: nextSettings });
+                            setPortfolio(updated);
+                          } catch (err) {
+                            setError(err instanceof Error ? err.message : 'Không thể cập nhật quyền riêng tư.');
+                            setDisplaySettings(portfolio.displaySettings);
+                          } finally {
+                            setSaving(false);
+                          }
                         }}
+                        disabled={loading || !portfolio || !!loadError || saving}
                       />
                       <span className="slider round" />
                     </label>

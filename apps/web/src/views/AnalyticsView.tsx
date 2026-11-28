@@ -25,7 +25,7 @@ import type {
 } from '@jobtrack/contract';
 import type { Application } from '../domain';
 import { analyticsRepository } from '../data';
-import { Button, Dialog } from '../components/ui';
+import { Button, Dialog, Empty } from '../components/ui';
 
 interface Props {
   apps: Application[];
@@ -37,6 +37,7 @@ export function AnalyticsView({ apps, onOpen, notify }: Props) {
   const [timeframe, setTimeframe] = useState<AnalyticsTimeframe>('all');
   const [summary, setSummary] = useState<AnalyticsSummaryDTO | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [isPending, startTransition] = useTransition();
   const [goalModalOpen, setGoalModalOpen] = useState(false);
   const [goalWeekly, setGoalWeekly] = useState('5');
@@ -46,6 +47,7 @@ export function AnalyticsView({ apps, onOpen, notify }: Props) {
 
   async function loadAnalytics(tf = timeframe) {
     setLoading(true);
+    setLoadError('');
     try {
       const data = await analyticsRepository.getSummary(tf);
       setSummary(data);
@@ -55,7 +57,7 @@ export function AnalyticsView({ apps, onOpen, notify }: Props) {
         setGoalOffers(String(data.goals.targetOffers));
       }
     } catch (err) {
-      notify((err as Error).message || 'Không thể tải dữ liệu phân tích.', true);
+      setLoadError((err as Error).message || 'Không thể tải dữ liệu phân tích.');
     } finally {
       setLoading(false);
     }
@@ -67,9 +69,7 @@ export function AnalyticsView({ apps, onOpen, notify }: Props) {
 
   function handleTimeframeChange(tf: AnalyticsTimeframe) {
     setTimeframe(tf);
-    startTransition(() => {
-      void loadAnalytics(tf);
-    });
+
   }
 
   async function handleSaveGoals(e: React.FormEvent) {
@@ -117,6 +117,8 @@ export function AnalyticsView({ apps, onOpen, notify }: Props) {
     year: '1 năm'
   };
 
+  if (!apps.length) return <section><h1>Phân tích</h1><Empty title="Chưa có dữ liệu phân tích" action={<a className="button button-primary" href="#applications">Thêm hồ sơ ứng tuyển</a>}>Thêm hồ sơ để xem hiệu suất và kế hoạch kỹ năng.</Empty></section>;
+  if (loadError) return <section><h1>Phân tích</h1><Empty title="Chưa tải được phân tích" action={<Button onClick={() => void loadAnalytics()}>Thử lại</Button>}>{loadError}</Empty></section>;
   return (
     <div className="analytics-view">
       <div className="view-header">
@@ -429,7 +431,7 @@ export function AnalyticsView({ apps, onOpen, notify }: Props) {
             {summary.stale.length === 0 ? (
               <div className="empty-section-message clean-status">
                 <CheckCircle2 size={20} className="text-emerald-500" />
-                <p>Tuyệt vời! Toàn bộ hồ sơ đang hoạt động đều được cập nhật thường xuyên.</p>
+                <p>Không có hồ sơ nào vượt ngưỡng nhắc việc trong khoảng thời gian này.</p>
               </div>
             ) : (
               <div className="stale-list">

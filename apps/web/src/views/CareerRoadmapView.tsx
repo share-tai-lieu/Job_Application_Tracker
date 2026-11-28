@@ -23,7 +23,7 @@ import type {
 } from '@jobtrack/contract';
 import type { Application } from '../domain';
 import { careerRoadmapRepository } from '../data';
-import { Button, Dialog } from '../components/ui';
+import { Button, Dialog, Empty } from '../components/ui';
 
 interface Props {
   apps: Application[];
@@ -35,14 +35,16 @@ export function CareerRoadmapView({ apps, notify }: Props) {
   const [gapAnalysis, setGapAnalysis] = useState<SkillGapAnalysisDTO | null>(null);
   const [roadmap, setRoadmap] = useState<CareerRoadmapDTO | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [isPending, startTransition] = useTransition();
   const [generateModalOpen, setGenerateModalOpen] = useState(false);
-  const [targetRoleInput, setTargetRoleInput] = useState('Senior Fullstack Engineer');
+  const [targetRoleInput, setTargetRoleInput] = useState('');
   const [focusSkillsInput, setFocusSkillsInput] = useState('');
   const [submittingGenerate, setSubmittingGenerate] = useState(false);
 
   async function loadData() {
     setLoading(true);
+    setLoadError('');
     try {
       const [gap, activeRoadmap] = await Promise.all([
         careerRoadmapRepository.getGapAnalysis(),
@@ -50,11 +52,11 @@ export function CareerRoadmapView({ apps, notify }: Props) {
       ]);
       setGapAnalysis(gap);
       setRoadmap(activeRoadmap);
-      if (activeRoadmap.targetRole) {
+      if (activeRoadmap?.targetRole) {
         setTargetRoleInput(activeRoadmap.targetRole);
       }
     } catch (err) {
-      notify((err as Error).message || 'Không thể tải lộ trình sự nghiệp.', true);
+      setLoadError((err as Error).message || 'Không thể tải kế hoạch kỹ năng.');
     } finally {
       setLoading(false);
     }
@@ -85,7 +87,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
         .filter(Boolean);
 
       const generated = await careerRoadmapRepository.generateRoadmap({
-        targetRole: targetRoleInput.trim() || 'Senior Software Specialist',
+        targetRole: targetRoleInput.trim(),
         focusSkills: focusSkills.length > 0 ? focusSkills : undefined
       });
 
@@ -113,6 +115,8 @@ export function CareerRoadmapView({ apps, notify }: Props) {
     }
   }
 
+  if (loadError) return <section><h1>Kế hoạch kỹ năng</h1><Empty title="Chưa tải được kế hoạch kỹ năng" action={<Button onClick={() => void loadData()}>Thử lại</Button>}>{loadError}</Empty></section>;
+  if (!loading && (!roadmap || !roadmap.milestones.length)) return <section><h1>Kế hoạch kỹ năng</h1><Empty title="Chưa đủ dữ liệu để lập kế hoạch" action={<a className="button button-primary" href="#applications">Bổ sung hồ sơ ứng tuyển</a>}>Thêm mô tả công việc và kỹ năng trong hồ sơ để xác định nội dung cần học.</Empty></section>;
   return (
     <div className="career-roadmap-view">
       <div className="view-header">
@@ -121,7 +125,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
             <Compass size={24} />
           </div>
           <div>
-            <h1>Lộ trình Phát triển Kỹ năng & Sự nghiệp AI</h1>
+            <h1>Kế hoạch kỹ năng</h1>
             <p className="roadmap-subtitle">
               Phân tích khoảng trống kỹ năng từ hồ sơ ứng tuyển và tự động xây dựng lộ trình 4 tuần bứt phá
             </p>
@@ -161,7 +165,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
               <div className="card-header">
                 <div className="card-title-group">
                   <Award size={18} className="text-emerald-500" />
-                  <h3>Độ phù hợp kỹ năng (Skill Coverage)</h3>
+                  <h2>Độ phù hợp kỹ năng (Skill Coverage)</h2>
                 </div>
                 <span className="coverage-badge">
                   {gapAnalysis?.coverageScore ?? 0}%
@@ -169,7 +173,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
               </div>
 
               <div className="coverage-meter-wrapper">
-                <div className="coverage-meter-bar">
+                <div className="coverage-meter-bar" role="progressbar" aria-label="Độ phù hợp kỹ năng" aria-valuemin={0} aria-valuemax={100} aria-valuenow={gapAnalysis?.coverageScore ?? 0}>
                   <div
                     className="coverage-meter-fill"
                     style={{ width: `${gapAnalysis?.coverageScore ?? 0}%` }}
@@ -206,7 +210,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
               <div className="card-header">
                 <div className="card-title-group">
                   <Target size={18} className="text-amber-500" />
-                  <h3>Khoảng trống kỹ năng cần bổ sung</h3>
+                  <h2>Khoảng trống kỹ năng cần bổ sung</h2>
                 </div>
                 <span className="missing-count-badge">
                   {gapAnalysis?.missingSkills.length ?? 0} kỹ năng
@@ -263,7 +267,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
                     <span>Tiến độ hoàn thành</span>
                     <strong>{roadmap.overallProgressPercent}%</strong>
                   </div>
-                  <div className="overall-progress-bar">
+                  <div className="overall-progress-bar" role="progressbar" aria-label="Tiến độ hoàn thành kế hoạch" aria-valuemin={0} aria-valuemax={100} aria-valuenow={roadmap.overallProgressPercent}>
                     <div
                       className="overall-progress-fill"
                       style={{ width: `${roadmap.overallProgressPercent}%` }}

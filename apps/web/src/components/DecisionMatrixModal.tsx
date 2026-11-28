@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Scale,
   SlidersHorizontal,
@@ -43,12 +43,13 @@ export function DecisionMatrixModal({
   onRefreshApps,
   notify
 }: Props) {
-  if (!isOpen) return null;
-
   const [activeTab, setActiveTab] = useState<'matrix' | 'weights' | 'scorecard'>('matrix');
   const [weights, setWeights] = useState<Record<DecisionDimensionKey, number>>({ ...DEFAULT_WEIGHT_PROFILE });
   const [matrix, setMatrix] = useState<DecisionMatrixComparison | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryLoad, setRetryLoad] = useState(0);
+  const matrixRequestId = useRef(0);
   const [savingWeights, setSavingWeights] = useState(false);
   const [savingScores, setSavingScores] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -73,10 +74,14 @@ export function DecisionMatrixModal({
     : activeApps;
 
   useEffect(() => {
+    if (!isOpen) return;
     async function init() {
+      const requestId = ++matrixRequestId.current;
       setLoading(true);
+      setLoadError(null);
       try {
         const loadedWeights = await decisionRepository.getWeights();
+        if (requestId !== matrixRequestId.current) return;
         setWeights(loadedWeights);
 
         const initialSelected = (
@@ -88,18 +93,18 @@ export function DecisionMatrixModal({
           setEditingAppId(initialSelected[0]);
         }
 
-        const initialMatrix = await decisionRepository.getMatrix(
-          initialSelected.length > 0 ? initialSelected : undefined
-        );
+        const initialMatrix = initialSelected.length > 0 ? await decisionRepository.getMatrix(initialSelected) : null;
+        if (requestId !== matrixRequestId.current) return;
         setMatrix(initialMatrix);
       } catch (err) {
+        if (requestId === matrixRequestId.current) setLoadError((err as Error).message || 'Không thể tải ma trận đánh giá.');
         notify?.((err as Error).message || 'Không thể tải ma trận đánh giá.', true);
       } finally {
-        setLoading(false);
+        if (requestId === matrixRequestId.current) setLoading(false);
       }
     }
     void init();
-  }, [isOpen]);
+  }, [isOpen, retryLoad]);
 
   useEffect(() => {
     if (!editingAppId) return;
@@ -131,11 +136,23 @@ export function DecisionMatrixModal({
   }, [editingAppId, applications]);
 
   async function handleReloadMatrix(ids = selectedAppIds) {
+    const requestId = ++matrixRequestId.current;
+    setLoadError(null);
+    setLoading(true);
+    if (ids.length === 0) {
+      setMatrix(null);
+      setLoading(false);
+      return;
+    }
     try {
-      const data = await decisionRepository.getMatrix(ids.length > 0 ? ids : undefined);
+      const data = await decisionRepository.getMatrix(ids);
+      if (requestId !== matrixRequestId.current) return;
       setMatrix(data);
     } catch (err) {
+      if (requestId === matrixRequestId.current) setLoadError((err as Error).message || 'Không thể tải ma trận đánh giá.');
       notify?.((err as Error).message || 'Lỗi tính toán ma trận.', true);
+    } finally {
+      if (requestId === matrixRequestId.current) setLoading(false);
     }
   }
 
@@ -227,6 +244,8 @@ export function DecisionMatrixModal({
 
   const topPick = matrix && matrix.opportunities.length > 0 ? matrix.opportunities[0] : null;
 
+  if (!isOpen) return null;
+
   return (
     <Dialog title="Ma trận Quyết định & So sánh Cơ hội" onClose={onClose} wide inline page={page}>
       <div className="decision-matrix-modal">
@@ -260,6 +279,8 @@ export function DecisionMatrixModal({
           <div className="decision-loading">
             <p>Đang tính toán ma trận quyết định…</p>
           </div>
+        ) : loadError ? (
+          <div role="alert"><p>{loadError}</p><Button kind="secondary" onClick={() => setRetryLoad(value => value + 1)}>Thử tải lại</Button></div>
         ) : (
           <div className="decision-matrix-content">
             {activeTab === 'matrix' && (
@@ -481,11 +502,12 @@ export function DecisionMatrixModal({
                     return (
                       <div key={dim} className="dm-weight-item">
                         <div className="dm-weight-info">
-                          <label className="dm-weight-label">{meta.label}</label>
+                          <label className="dm-weight-label" htmlFor={`weight-${dim}`}>{meta.label}</label>
                           <span className="dm-weight-desc">{meta.description}</span>
                         </div>
                         <div className="dm-weight-control">
                           <input
+                            id={`weight-${dim}`}
                             type="range"
                             min="0"
                             max="100"
@@ -552,6 +574,7 @@ export function DecisionMatrixModal({
                         </div>
                         <div className="dm-score-control">
                           <input
+                            aria-label={`${meta.label} điểm`}
                             type="range"
                             min="1"
                             max="10"

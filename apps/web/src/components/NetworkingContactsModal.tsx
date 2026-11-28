@@ -1,5 +1,5 @@
 import { FeatureSurface } from './FeatureSurface';
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Users,
   UserPlus,
@@ -80,12 +80,15 @@ export function NetworkingContactsModal({
 }: NetworkingContactsModalProps) {
   const [contacts, setContacts] = useState<(ContactDTO & { health: RelationshipHealthDTO })[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'due' | 'recruiter' | 'referrer' | 'mentor'>('all');
 
   const [selectedContact, setSelectedContact] = useState<ContactDTO | null>(null);
   const [interactions, setInteractions] = useState<ContactInteractionDTO[]>([]);
   const [loadingInteractions, setLoadingInteractions] = useState(false);
+  const [interactionError, setInteractionError] = useState<string | null>(null);
+  const detailRequestId = useRef(0);
 
   const [showContactForm, setShowContactForm] = useState(false);
   const [editingContactId, setEditingContactId] = useState<string | null>(null);
@@ -126,10 +129,12 @@ export function NetworkingContactsModal({
 
   const loadContacts = async () => {
     setLoading(true);
+    setLoadError(null);
     try {
       const data = await contactRepository.list();
       setContacts(data);
     } catch (err: any) {
+      setLoadError(err.message || 'Không thể tải danh bạ kết nối.');
       notify?.(err.message || 'Không thể tải danh bạ kết nối.', true);
     } finally {
       setLoading(false);
@@ -143,15 +148,22 @@ export function NetworkingContactsModal({
   }, [isOpen]);
 
   const loadContactDetails = async (c: ContactDTO) => {
+    const requestId = ++detailRequestId.current;
     setSelectedContact(c);
+    setInteractions([]);
+    setInteractionError(null);
     setLoadingInteractions(true);
     try {
       const res = await contactRepository.get(c.id);
+      if (requestId !== detailRequestId.current) return;
+      setSelectedContact(res.contact);
       setInteractions(res.interactions);
     } catch (err: any) {
+      if (requestId !== detailRequestId.current) return;
+      setInteractionError(err.message || 'Không thể tải lịch sử tương tác.');
       notify?.(err.message || 'Không thể tải lịch sử tương tác.', true);
     } finally {
-      setLoadingInteractions(false);
+      if (requestId === detailRequestId.current) setLoadingInteractions(false);
     }
   };
 
@@ -196,6 +208,7 @@ export function NetworkingContactsModal({
       return;
     }
 
+    const currentRequest = detailRequestId.current;
     try {
       if (editingContactId) {
         await contactRepository.update(editingContactId, contactFormData);
@@ -206,9 +219,8 @@ export function NetworkingContactsModal({
       }
       setShowContactForm(false);
       await loadContacts();
-      if (selectedContact && selectedContact.id === editingContactId) {
-        const refreshed = await contactRepository.get(editingContactId);
-        setSelectedContact(refreshed.contact);
+      if (currentRequest === detailRequestId.current && selectedContact && selectedContact.id === editingContactId) {
+        await loadContactDetails(selectedContact);
       }
     } catch (err: any) {
       notify?.(err.message || 'Thao tác lưu người liên hệ thất bại.', true);
@@ -221,6 +233,7 @@ export function NetworkingContactsModal({
       await contactRepository.delete(id);
       notify?.(`Đã xóa liên hệ "${name}".`);
       if (selectedContact?.id === id) {
+        detailRequestId.current += 1;
         setSelectedContact(null);
         setInteractions([]);
       }
@@ -231,7 +244,7 @@ export function NetworkingContactsModal({
   };
 
   const handleOpenAddInteraction = (c: ContactDTO) => {
-    setSelectedContact(c);
+    void loadContactDetails(c);
     setInteractionFormData({
       channel: 'linkedin',
       summary: '',
@@ -250,14 +263,13 @@ export function NetworkingContactsModal({
       return;
     }
 
+    const currentRequest = detailRequestId.current;
     try {
       await contactRepository.addInteraction(selectedContact.id, interactionFormData);
       notify?.('Đã ghi nhận tương tác thành công!');
       setShowInteractionForm(false);
       await loadContacts();
-      const refreshed = await contactRepository.get(selectedContact.id);
-      setSelectedContact(refreshed.contact);
-      setInteractions(refreshed.interactions);
+      if (currentRequest === detailRequestId.current) await loadContactDetails(selectedContact);
     } catch (err: any) {
       notify?.(err.message || 'Không thể lưu tương tác.', true);
     }
@@ -382,6 +394,8 @@ export function NetworkingContactsModal({
               <div className="crm-empty-state">
                 <p>Đang tải danh bạ mạng lưới kết nối...</p>
               </div>
+            ) : loadError ? (
+              <div className="crm-empty-state" role="alert"><p>{loadError}</p><button className="crm-add-contact-btn" onClick={() => void loadContacts()}>Thử tải lại</button></div>
             ) : filteredContacts.length === 0 ? (
               <div className="crm-empty-state">
                 <Users size={40} className="crm-empty-icon" />
@@ -509,7 +523,7 @@ export function NetworkingContactsModal({
                 </div>
                 <button
                   className="crm-drawer-close"
-                  onClick={() => setSelectedContact(null)}
+                  onClick={() => { detailRequestId.current += 1; setSelectedContact(null); }}
                 >
                   <X size={18} />
                 </button>
@@ -559,6 +573,8 @@ export function NetworkingContactsModal({
               <div className="crm-timeline-body">
                 {loadingInteractions ? (
                   <p className="crm-timeline-empty">Đang tải lịch sử tương tác...</p>
+                ) : interactionError ? (
+                  <div className="crm-timeline-empty" role="alert"><p>{interactionError}</p><button className="crm-btn-add-interaction-sm" onClick={() => void loadContactDetails(selectedContact)}>Thử tải lại</button></div>
                 ) : interactions.length === 0 ? (
                   <div className="crm-timeline-empty">
                     <MessageSquare size={32} />

@@ -1,3 +1,4 @@
+import './Interviews.css';
 import { useEffect, useState, useMemo } from 'react';
 import {
   CalendarDays,
@@ -132,7 +133,7 @@ export default function InterviewsView({ apps, onOpen, notify }: Props) {
       const t = Date.parse(item.at);
       const isToday = new Date(t).toDateString() === nowDate.toDateString();
       if (isToday) today++;
-      if (t >= now) upcoming++;
+      else if (t >= now) upcoming++;
       else overdue++;
     }
 
@@ -147,14 +148,15 @@ export default function InterviewsView({ apps, onOpen, notify }: Props) {
       }
 
       if (statusFilter === 'all') return true;
+      if (item.status === 'Cancelled') return false;
       if (statusFilter === 'completed') return item.status === 'Completed';
 
       const t = Date.parse(item.at);
       const isToday = new Date(t).toDateString() === nowDate.toDateString();
 
       if (statusFilter === 'today') return item.status !== 'Completed' && isToday;
-      if (statusFilter === 'upcoming') return item.status !== 'Completed' && t >= now;
-      if (statusFilter === 'overdue') return item.status !== 'Completed' && t < now;
+      if (statusFilter === 'upcoming') return item.status !== 'Completed' && !isToday && t >= now;
+      if (statusFilter === 'overdue') return item.status !== 'Completed' && !isToday && t < now;
       return true;
     });
   }, [agenda, statusFilter, formatFilter, now]);
@@ -205,7 +207,7 @@ export default function InterviewsView({ apps, onOpen, notify }: Props) {
     <div className="interviews-view">
       <header className="interviews-header">
         <div>
-          <h1 className="interviews-title">Lịch phỏng vấn & Agenda</h1>
+          <h1 className="interviews-title">Lịch phỏng vấn</h1>
           <p className="interviews-subtitle">
             Theo dõi dòng thời gian phỏng vấn, nhiệm vụ chuẩn bị và đồng bộ Google / Apple Calendar.
           </p>
@@ -214,25 +216,7 @@ export default function InterviewsView({ apps, onOpen, notify }: Props) {
           <Button
             kind="primary"
             onClick={() => {
-              const target = agenda[0] || (apps.length > 0 ? {
-                id: 'mock-sample',
-                applicationId: apps[0].id,
-                company: apps[0].company,
-                position: apps[0].position,
-                title: 'Phỏng vấn chuyên môn',
-                at: new Date().toISOString(),
-                timezone: 'Asia/Ho_Chi_Minh',
-                format: 'Online' as const,
-                location: null,
-                preparation: null,
-                notes: null,
-                status: 'Scheduled' as const,
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-                applicationStatus: apps[0].status
-              } : null);
-              if (target) setMockTarget(target);
-              else notify('Chưa có hồ sơ ứng tuyển nào để luyện phỏng vấn.', true);
+              location.hash = 'f/simulation';
             }}
             className="mock-interview-header-btn"
           >
@@ -252,80 +236,34 @@ export default function InterviewsView({ apps, onOpen, notify }: Props) {
         </div>
       </header>
 
-      <section className="interviews-stats-grid">
-        <button
-          className={`stat-card ${statusFilter === 'upcoming' ? 'stat-card-active' : ''}`}
-          onClick={() => setStatusFilter(statusFilter === 'upcoming' ? 'all' : 'upcoming')}
-        >
-          <div className="stat-card-header">
-            <span className="stat-icon stat-icon-upcoming"><CalendarDays size={18} /></span>
-            <span className="stat-label">Sắp tới</span>
-          </div>
-          <strong className="stat-value">{stats.upcoming}</strong>
-        </button>
-
-        <button
-          className={`stat-card ${statusFilter === 'today' ? 'stat-card-active' : ''}`}
-          onClick={() => setStatusFilter(statusFilter === 'today' ? 'all' : 'today')}
-        >
-          <div className="stat-card-header">
-            <span className="stat-icon stat-icon-today"><Clock3 size={18} /></span>
-            <span className="stat-label">Hôm nay</span>
-          </div>
-          <strong className="stat-value">{stats.today}</strong>
-        </button>
-
-        <button
-          className={`stat-card ${statusFilter === 'overdue' ? 'stat-card-active' : ''}`}
-          onClick={() => setStatusFilter(statusFilter === 'overdue' ? 'all' : 'overdue')}
-        >
-          <div className="stat-card-header">
-            <span className="stat-icon stat-icon-overdue"><Clock3 size={18} /></span>
-            <span className="stat-label">Quá hạn</span>
-          </div>
-          <strong className="stat-value">{stats.overdue}</strong>
-        </button>
-
-        <button
-          className={`stat-card ${statusFilter === 'completed' ? 'stat-card-active' : ''}`}
-          onClick={() => setStatusFilter(statusFilter === 'completed' ? 'all' : 'completed')}
-        >
-          <div className="stat-card-header">
-            <span className="stat-icon stat-icon-done"><CalendarCheck size={18} /></span>
-            <span className="stat-label">Đã hoàn thành</span>
-          </div>
-          <strong className="stat-value">{stats.completed}</strong>
-        </button>
-      </section>
-
       <div className="interviews-toolbar">
-        <div className="filter-chips">
+        <div className="filter-chips" role="group" aria-label="Lọc lịch phỏng vấn">
           <button
-            className={`chip ${statusFilter === 'all' ? 'chip-active' : ''}`}
+            aria-pressed={statusFilter === 'all'} className={`chip ${statusFilter === 'all' ? 'chip-active' : ''}`}
             onClick={() => setStatusFilter('all')}
           >
             Tất cả ({agenda.length})
           </button>
           <button
-            className={`chip ${statusFilter === 'upcoming' ? 'chip-active' : ''}`}
+            aria-pressed={statusFilter === 'upcoming'} className={`chip ${statusFilter === 'upcoming' ? 'chip-active' : ''}`}
             onClick={() => setStatusFilter('upcoming')}
           >
             Sắp tới ({stats.upcoming})
           </button>
           <button
-            className={`chip ${statusFilter === 'today' ? 'chip-active' : ''}`}
+            aria-pressed={statusFilter === 'today'} className={`chip ${statusFilter === 'today' ? 'chip-active' : ''}`}
             onClick={() => setStatusFilter('today')}
           >
             Hôm nay ({stats.today})
           </button>
           <button
-            className={`chip ${statusFilter === 'overdue' ? 'chip-active' : ''}`}
+            aria-pressed={statusFilter === 'overdue'} className={`chip ${statusFilter === 'overdue' ? 'chip-active' : ''}`}
             onClick={() => setStatusFilter('overdue')}
           >
             Quá hạn ({stats.overdue})
           </button>
           <button
-            className={`chip ${statusFilter === 'completed' ? 'chip-active' : ''}`}
+            aria-pressed={statusFilter === 'completed'} className={`chip ${statusFilter === 'completed' ? 'chip-active' : ''}`}
             onClick={() => setStatusFilter('completed')}
           >
             Đã xong ({stats.completed})

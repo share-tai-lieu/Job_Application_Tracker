@@ -308,6 +308,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                     <button
                       type="button"
                       className="pill-del-btn"
+                      aria-label={`Xóa phiên ${s.targetCompany} ${s.targetRole}`}
                       onClick={e => {
                         e.stopPropagation();
                         handleDeleteSession(s.id);

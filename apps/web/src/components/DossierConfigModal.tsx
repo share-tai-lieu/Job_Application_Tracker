@@ -523,8 +523,9 @@ export const DossierConfigModal: React.FC<DossierConfigModalProps> = ({ isOpen =
                   </p>
 
                   <div className="share-expiry-picker">
-                    <label className="picker-label">Thời hạn truy cập:</label>
+                    <label className="picker-label" htmlFor="dossier-expiry">Thời hạn truy cập:</label>
                     <select
+                      id="dossier-expiry"
                       className="picker-select"
                       value={expiryDays}
                       onChange={e => setExpiryDays(parseInt(e.target.value, 10))}

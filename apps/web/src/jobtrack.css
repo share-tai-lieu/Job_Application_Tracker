@@ -2763,3 +2763,34 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .feature-route .arena-meta-col{min-width:0;width:100%}
 .feature-route .arena-role-company{flex-wrap:wrap}
 }
+
+.analytics-view .funnel-rate-tag strong{color:var(--success)}
+.analytics-view .dropoff-note{color:var(--danger)}
+.analytics-view .rate-zero{color:var(--slate-700)}
+.analytics-view .funnel-bar-container{position:relative}
+.analytics-view .funnel-bar{background:var(--soft);padding-right:0}
+.analytics-view .funnel-bar-text{position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--ink);font-size:12px;font-weight:600}
+.agenda-card-completed{opacity:1}
+
+.feature-route .optimizer-step-btn.active,.feature-route .optimizer-text-btn,.feature-route .dm-champ-score{color:var(--success)}
+.feature-route .optimizer-btn-primary,.feature-route .dossier-save-btn,.feature-route .dossier-verified-badge,.feature-route .simulation-studio-badge{background:var(--success);color:var(--white)}
+.feature-route .dossier-tab-btn,.feature-route .slug-prefix,.feature-route .simulation-session-label,.feature-route .pill-role,.feature-route .preset-footer,.feature-route .chip-desc{color:var(--muted)}
+.feature-route[data-feature="pro"] .text-amber-600{color:var(--amber-800)}
+
+.feature-route .crm-avatar-circle{background:var(--primary);color:var(--white)}
+.feature-route .crm-contact-name button{background:transparent;color:inherit;font:inherit;padding:0;text-align:left}
+
+.feature-route input::placeholder,.feature-route textarea::placeholder{color:var(--muted);opacity:1}
+.feature-route .token-expiry-text{color:var(--success)}
+.feature-route .copy-link-btn{background:var(--success);color:var(--white)}
+.feature-route .revoke-btn{color:var(--danger)}
+@media(max-width:600px){
+.feature-route .variant-header,.feature-route .variant-title-wrap,.feature-route .variant-actions{flex-wrap:wrap;gap:8px}
+.feature-route .variant-title-wrap{flex-basis:100%;min-width:0}
+.feature-route .variant-name{flex-basis:100%;min-width:0}
+.feature-route .resume-optimizer-footer{flex-wrap:wrap;justify-content:stretch;padding:14px 0}
+.feature-route .resume-optimizer-footer>button{flex:1 1 140px;min-width:0}
+.feature-route .dossier-form-grid{grid-template-columns:minmax(0,1fr)}
+.feature-route .dossier-nav-tabs{display:grid;grid-template-columns:minmax(0,1fr);padding:8px}
+.feature-route .dossier-tab-btn{justify-content:flex-start}
+}

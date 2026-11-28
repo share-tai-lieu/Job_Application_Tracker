@@ -1,0 +1,142 @@
+import { test, expect, type Page } from '@playwright/test';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const axePath = 'F:/Temp/jobtrack-g7-a11y/node_modules/axe-core/axe.min.js';
+const routes = ['dashboard', 'applications', 'interviews', 'analytics', 'analytics/skills', 'settings', 'account', 'f/resume', 'f/resumeOptimizer', 'f/simulation', 'f/dossier', 'f/contacts', 'f/email', 'f/decision', 'f/company', 'f/trash', 'f/pro'];
+
+async function audit(page: Page, name: string, width: number) {
+  await page.locator('main h1').waitFor();
+  await page.waitForLoadState('networkidle');
+  if (name.startsWith('f/')) await page.locator('.feature-content').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(150);
+  await page.addScriptTag({ path: axePath });
+  const result = await page.evaluate(async () => {
+    const axe = (window as unknown as { axe: { run: (context: unknown, options: unknown) => Promise<any> } }).axe;
+    const results = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 1;
+    const context = canvas.getContext('2d', { willReadFrequently: true })!;
+    const rgba = (color: string) => {
+      context.clearRect(0, 0, 1, 1);
+      context.fillStyle = color;
+      context.fillRect(0, 0, 1, 1);
+      return Array.from(context.getImageData(0, 0, 1, 1).data).map((v, i) => i === 3 ? v / 255 : v);
+    };
+    const composite = (front: number[], back: number[]) => front.slice(0, 3).map((c, i) => c * front[3] + back[i] * (1 - front[3])).concat(1);
+    const luminance = (color: number[]) => color.slice(0, 3).map(c => c / 255).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4).reduce((total, c, i) => total + c * [0.2126, 0.7152, 0.0722][i], 0);
+    const manualContrast = results.incomplete.filter((v: any) => v.id === 'color-contrast').flatMap((v: any) => v.nodes.map((node: any) => {
+      const element = document.querySelector(node.target[0]);
+      if (!element) return { target: node.target, ratio: null };
+      const parents = [];
+      for (let current: Element | null = element; current; current = current.parentElement) parents.unshift(current);
+      let backgrounds = [[255, 255, 255, 1]];
+      for (const parent of parents) {
+        const style = getComputedStyle(parent);
+        backgrounds = backgrounds.map(bg => composite(rgba(style.backgroundColor), bg));
+        const stops = style.backgroundImage.match(/(?:rgba?|oklch|oklab|color)\([^)]*\)|#[\da-f]{3,8}/gi);
+        if (stops) backgrounds = backgrounds.flatMap(bg => stops.map(stop => composite(rgba(stop), bg)));
+      }
+      const placeholder = element.matches('input, textarea') && !(element as HTMLInputElement).value && element.hasAttribute('placeholder');
+      const color = getComputedStyle(element, placeholder ? '::placeholder' : null).color;
+      const foreground = rgba(color);
+      const ratios = backgrounds.map(bg => {
+        const a = luminance(composite(foreground, bg));
+        const b = luminance(bg);
+        return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      });
+      return { target: node.target, foreground: color, ratio: Math.min(...ratios) };
+    }));
+    return {
+      width: innerWidth,
+      scrollWidth: document.documentElement.scrollWidth,
+      manualContrast,
+      violations: results.violations.map((v: any) => ({ id: v.id, impact: v.impact, nodes: v.nodes.map((n: any) => ({ target: n.target, summary: n.failureSummary, html: n.html })) })),
+      incomplete: results.incomplete.filter((v: any) => v.id === 'color-contrast').map((v: any) => ({ id: v.id, nodes: v.nodes.map((n: any) => ({ target: n.target, summary: n.failureSummary })) }))
+    };
+  });
+  const output = resolve(`snapshots/g7/${width}`);
+  mkdirSync(output, { recursive: true });
+  const filename = name.replaceAll('/', '-');
+  await page.screenshot({ path: resolve(output, `${filename}.png`), fullPage: true, animations: 'disabled' });
+  writeFileSync(resolve(output, `${filename}.json`), JSON.stringify(result, null, 2));
+  return { name, ...result };
+}
+
+for (const width of [390, 768, 1440]) {
+  test(`G7 responsive and accessibility at ${width}`, async ({ page }) => {
+    test.setTimeout(240000);
+    await page.setViewportSize({ width, height: 900 });
+    const results = [];
+    for (const route of routes) {
+      await page.goto(`/#${route}`);
+      results.push(await audit(page, route, width));
+      if (route === 'f/resume' && width === 390) {
+        const name = page.locator('.variant-name');
+        await expect(name).toHaveCount(1);
+        expect((await name.boundingBox())!.width).toBeGreaterThan(180);
+      }
+      if (route === 'f/resumeOptimizer' && width === 390) {
+        const buttons = await page.locator('.resume-optimizer-footer button').evaluateAll(elements => elements.map(element => ({ left: element.getBoundingClientRect().left, right: element.getBoundingClientRect().right })));
+        expect(buttons).toHaveLength(4);
+        expect(buttons.every(button => button.left >= 0 && button.right <= 390)).toBe(true);
+      }
+      if (route === 'f/dossier' && width === 390) {
+        expect((await page.locator('#dossier-slug').boundingBox())!.width).toBeGreaterThan(140);
+      }
+    }
+    await page.goto('/#applications');
+    await page.getByRole('button', { name: 'Pipeline', exact: true }).click();
+    results.push(await audit(page, 'kanban', width));
+    await page.locator('.kanban-open').first().click();
+    results.push(await audit(page, 'detail', width));
+    const failures = results.filter(result => result.scrollWidth > result.width + 1 || result.manualContrast.some((n: any) => n.ratio === null || n.ratio < 4.5) || result.violations.some((v: any) => ['serious', 'critical'].includes(v.impact) || v.id === 'color-contrast'));
+    expect(failures, JSON.stringify(failures)).toEqual([]);
+  });
+}
+
+test('G7 expanded forms remain accessible', async ({ page }) => {
+  test.setTimeout(120000);
+  const results = [];
+  await page.goto('/#f/contacts');
+  await page.getByRole('button', { name: 'Thêm liên hệ mới', exact: true }).click();
+  results.push(await audit(page, 'contacts-create', 1440));
+  await page.getByRole('button', { name: 'Đóng', exact: true }).click();
+  await page.locator('.crm-contact-card').filter({ hasText: 'Nguyễn Hoàng Nam' }).click();
+  results.push(await audit(page, 'contacts-detail', 1440));
+  await page.locator('.crm-contact-card').filter({ hasText: 'Nguyễn Hoàng Nam' }).getByRole('button', { name: 'Ghi trao đổi', exact: true }).click();
+  results.push(await audit(page, 'contacts-interaction', 1440));
+  await page.goto('/#f/resume');
+  await page.getByRole('button', { name: '+ Thêm phiên bản mới', exact: true }).click();
+  results.push(await audit(page, 'resume-create', 1440));
+  await page.goto('/#f/simulation');
+  await page.getByRole('button', { name: 'Phiên Mới' }).click();
+  results.push(await audit(page, 'simulation-setup', 1440));
+  await page.goto('/#f/dossier');
+  await page.getByRole('button', { name: 'Quyền Riêng Tư & Ẩn Danh' }).click();
+  results.push(await audit(page, 'dossier-privacy', 1440));
+  await page.getByRole('button', { name: 'Liên Kết Chia Sẻ & Kiểm Toán' }).click();
+  results.push(await audit(page, 'dossier-sharing', 1440));
+  await page.goto('/#f/decision');
+  await page.getByRole('button', { name: 'Trọng số ưu tiên cá nhân' }).click();
+  results.push(await audit(page, 'decision-weights', 1440));
+  await page.getByRole('button', { name: 'Chấm điểm cơ hội', exact: true }).click();
+  results.push(await audit(page, 'decision-scorecard', 1440));
+  await page.goto('/#f/company');
+  await page.getByRole('button', { name: 'Đóng góp mức lương của bạn' }).click();
+  results.push(await audit(page, 'company-salary', 1440));
+  await page.locator('.tab-reviews').click();
+  await page.getByRole('button', { name: '+ Viết đánh giá mới', exact: true }).click();
+  results.push(await audit(page, 'company-review', 1440));
+  await page.goto('/#dashboard');
+  await page.evaluate(async () => {
+    const moduleUrl = '/src/data.ts';
+    const { proRepository } = await import(moduleUrl);
+    proRepository.getPlans = async () => [{ plan: 'monthly', amount: 59000, currency: 'VND', durationDays: 30, name: 'Gói demo kiểm thử' }];
+    location.hash = 'f/pro';
+  });
+  await expect(page.getByRole('button', { name: 'Tiến hành đăng ký' })).toBeEnabled();
+  results.push(await audit(page, 'pro-plans-fixture', 1440));
+  expect(results.filter(result => result.manualContrast.some((n: any) => n.ratio === null || n.ratio < 4.5) || result.violations.some((v: any) => ['serious', 'critical'].includes(v.impact) || v.id === 'color-contrast')), JSON.stringify(results)).toEqual([]);
+});

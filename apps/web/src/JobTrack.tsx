@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { BriefcaseBusiness, Check, CircleAlert, LayoutDashboard, LoaderCircle, Menu, Plus, Settings, Trash2, X, CalendarDays, Crown, TrendingUp, Compass } from 'lucide-react';
 import { demoMode, repository, proRepository } from './data';
-import type { ProStatusDTO } from '@jobtrack/contract';
+import { canTransition, requiresReapplyConfirmation, type ProStatusDTO } from '@jobtrack/contract';
 import { ApiError } from './transport';
 import { duplicate, type Application, type Interview, type Status } from './domain';
 import { Button, Dialog, Empty, Logo } from './components/ui';
@@ -256,10 +256,13 @@ export default function JobTrack() {
   async function saved(id: string) { setForm(null); await refresh(); navigate(`application/${id}`); notify('Đã lưu hồ sơ.'); }
   async function changeStatus(status: Status) {
     if (!selected || busy) return;
+    if (!canTransition(selected.status, status)) return;
+    const confirmReapply = requiresReapplyConfirmation(selected.status, status);
+    if (confirmReapply && !window.confirm('Ứng tuyển lại hồ sơ này? Lịch sử ứng tuyển trước sẽ được giữ lại.')) return;
     const conflict = duplicate(apps, selected, selected.id);
     if (!['Rejected', 'Withdrawn'].includes(status) && conflict && !['Rejected', 'Withdrawn'].includes(conflict.status)) { notify('Tin tuyển dụng này đã có một hồ sơ đang hoạt động.', true); return; }
     setBusy(true);
-    try { await repository.save({ ...selected, status }, selected.id, { version: selected.version }); await refresh(); notify('Đã cập nhật trạng thái.'); }
+    try { await repository.save({ ...selected, status }, selected.id, { version: selected.version, confirmReapply }); await refresh(); notify('Đã cập nhật trạng thái.'); }
     catch (error) {
       if (error instanceof ApiError && error.status === 401) window.dispatchEvent(new Event('jobtrack:session-expired'));
       else if (error instanceof ApiError && error.status === 412) {

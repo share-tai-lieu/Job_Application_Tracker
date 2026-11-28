@@ -633,7 +633,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                         {isParsingFile ? 'Đang trích xuất nội dung file CV...' : 'Tải file CV (.pdf, .docx, .md, .txt)'}
                       </span>
                     </div>
-                    <p style={{ margin: '4px 0 0', fontSize: '11px', color: '#64748b' }}>
+                    <p style={{ margin: '4px 0 0', fontSize: '11px', color: 'var(--muted)' }}>
                       Kéo thả file vào đây hoặc bấm để chọn — hệ thống tự động bóc tách chữ
                     </p>
                   </div>

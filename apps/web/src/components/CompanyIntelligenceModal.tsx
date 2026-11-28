@@ -620,8 +620,8 @@ export function CompanyIntelligenceModal({
 
                       <div className="form-row">
                         <div className="field-group">
-                          <label className="field-label">Vị trí từng đảm nhiệm / Ứng tuyển *</label>
-                          <input
+                          <label className="field-label" htmlFor="company-field-1">Vị trí từng đảm nhiệm / Ứng tuyển *</label>
+                          <input id="company-field-1"
                             type="text"
                             required
                             className="text-input input-review-role"
@@ -632,8 +632,8 @@ export function CompanyIntelligenceModal({
                         </div>
 
                         <div className="field-group">
-                          <label className="field-label">Đánh giá chung (1-5 sao) *</label>
-                          <select
+                          <label className="field-label" htmlFor="company-field-2">Đánh giá chung (1-5 sao) *</label>
+                          <select id="company-field-2"
                             className="select-input select-review-rating"
                             value={reviewRating}
                             onChange={e => setReviewRating(Number(e.target.value))}
@@ -649,8 +649,8 @@ export function CompanyIntelligenceModal({
 
                       <div className="ratings-sliders-grid">
                         <div className="field-group">
-                          <label className="field-label">Work-Life Balance: {reviewWorkLife}/5</label>
-                          <input
+                          <label className="field-label" htmlFor="company-field-3">Work-Life Balance: {reviewWorkLife}/5</label>
+                          <input id="company-field-3"
                             type="range"
                             min="1"
                             max="5"
@@ -660,8 +660,8 @@ export function CompanyIntelligenceModal({
                         </div>
 
                         <div className="field-group">
-                          <label className="field-label">Lương & Thưởng: {reviewComp}/5</label>
-                          <input
+                          <label className="field-label" htmlFor="company-field-4">Lương & Thưởng: {reviewComp}/5</label>
+                          <input id="company-field-4"
                             type="range"
                             min="1"
                             max="5"
@@ -671,8 +671,8 @@ export function CompanyIntelligenceModal({
                         </div>
 
                         <div className="field-group">
-                          <label className="field-label">Cơ hội phát triển: {reviewGrowth}/5</label>
-                          <input
+                          <label className="field-label" htmlFor="company-field-5">Cơ hội phát triển: {reviewGrowth}/5</label>
+                          <input id="company-field-5"
                             type="range"
                             min="1"
                             max="5"
@@ -682,8 +682,8 @@ export function CompanyIntelligenceModal({
                         </div>
 
                         <div className="field-group">
-                          <label className="field-label">Quản lý & Lãnh đạo: {reviewMgmt}/5</label>
-                          <input
+                          <label className="field-label" htmlFor="company-field-6">Quản lý & Lãnh đạo: {reviewMgmt}/5</label>
+                          <input id="company-field-6"
                             type="range"
                             min="1"
                             max="5"
@@ -705,8 +705,8 @@ export function CompanyIntelligenceModal({
                       </div>
 
                       <div className="field-group">
-                        <label className="field-label">Điểm mạnh / Trải nghiệm tích cực (Tối thiểu 10 ký tự) *</label>
-                        <textarea
+                        <label className="field-label" htmlFor="company-field-7">Điểm mạnh / Trải nghiệm tích cực (Tối thiểu 10 ký tự) *</label>
+                        <textarea id="company-field-7"
                           required
                           rows={2}
                           className="textarea-input input-review-pros"
@@ -717,8 +717,8 @@ export function CompanyIntelligenceModal({
                       </div>
 
                       <div className="field-group">
-                        <label className="field-label">Điểm cần cải thiện / Khó khăn (Tối thiểu 10 ký tự) *</label>
-                        <textarea
+                        <label className="field-label" htmlFor="company-field-8">Điểm cần cải thiện / Khó khăn (Tối thiểu 10 ký tự) *</label>
+                        <textarea id="company-field-8"
                           required
                           rows={2}
                           className="textarea-input input-review-cons"
@@ -729,8 +729,8 @@ export function CompanyIntelligenceModal({
                       </div>
 
                       <div className="field-group">
-                        <label className="field-label">Lời khuyên dành cho ứng viên mới (Tùy chọn)</label>
-                        <input
+                        <label className="field-label" htmlFor="company-field-9">Lời khuyên dành cho ứng viên mới (Tùy chọn)</label>
+                        <input id="company-field-9"
                           type="text"
                           className="text-input input-review-advice"
                           placeholder="Lời khuyên khi phỏng vấn hoặc hòa nhập văn hóa..."

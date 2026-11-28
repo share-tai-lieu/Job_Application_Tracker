@@ -340,11 +340,11 @@ export function AnalyticsView({ apps, onOpen, notify }: Props) {
                     <div
                       className={`funnel-bar funnel-bar-${item.stage.toLowerCase()}`}
                       style={{
-                        width: `${Math.max(6, item.overallConversionRate)}%`
+                        width: `${item.overallConversionRate}%`
                       }}
                     >
-                      <span className="funnel-bar-text">{item.overallConversionRate}%</span>
                     </div>
+                    <span className="funnel-bar-text">{item.overallConversionRate}%</span>
                   </div>
 
                   <div className="funnel-conversion-meta">
@@ -378,7 +378,7 @@ export function AnalyticsView({ apps, onOpen, notify }: Props) {
                 <p>Chưa có dữ liệu nguồn ứng tuyển để phân loại.</p>
               </div>
             ) : (
-              <div className="sources-table-container">
+              <div className="sources-table-container" tabIndex={0} role="region" aria-label="Hiệu quả nguồn ứng tuyển">
                 <table className="sources-table">
                   <thead>
                     <tr>

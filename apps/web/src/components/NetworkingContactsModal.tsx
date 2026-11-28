@@ -45,12 +45,12 @@ interface NetworkingContactsModalProps {
 }
 
 const TYPE_CONFIG: Record<ContactType, { label: string; bg: string; text: string }> = {
-  recruiter: { label: 'HR / Recruiter', bg: 'rgba(59, 130, 246, 0.12)', text: 'var(--blue-500)' },
-  headhunter: { label: 'Headhunter', bg: 'rgba(168, 85, 247, 0.12)', text: 'var(--purple-500)' },
-  hiring_manager: { label: 'Hiring Manager', bg: 'rgba(236, 72, 153, 0.12)', text: 'var(--pink-500)' },
-  referrer: { label: 'Người giới thiệu', bg: 'rgba(16, 185, 129, 0.12)', text: 'var(--emerald-500)' },
-  mentor: { label: 'Cố vấn (Mentor)', bg: 'rgba(245, 158, 11, 0.12)', text: 'var(--amber-500)' },
-  peer: { label: 'Đồng nghiệp', bg: 'rgba(107, 114, 128, 0.12)', text: 'var(--gray-500)' }
+  recruiter: { label: 'HR / Recruiter', bg: 'rgba(59, 130, 246, 0.12)', text: 'var(--blue-700)' },
+  headhunter: { label: 'Headhunter', bg: 'rgba(168, 85, 247, 0.12)', text: 'var(--purple-700)' },
+  hiring_manager: { label: 'Hiring Manager', bg: 'rgba(236, 72, 153, 0.12)', text: 'var(--pink-800)' },
+  referrer: { label: 'Người giới thiệu', bg: 'rgba(16, 185, 129, 0.12)', text: 'var(--emerald-700)' },
+  mentor: { label: 'Cố vấn (Mentor)', bg: 'rgba(245, 158, 11, 0.12)', text: 'var(--amber-800)' },
+  peer: { label: 'Đồng nghiệp', bg: 'rgba(107, 114, 128, 0.12)', text: 'var(--gray-900)' }
 };
 
 const STRENGTH_CONFIG: Record<RelationshipStrength, { label: string; badge: string }> = {
@@ -347,7 +347,7 @@ export function NetworkingContactsModal({
             <Search size={16} className="crm-search-icon" />
             <input
               type="text"
-              placeholder="Tìm theo tên, công ty, vị trí..."
+              aria-label="Tìm liên hệ" placeholder="Tìm theo tên, công ty, vị trí..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               className="crm-search-input"
@@ -425,7 +425,7 @@ export function NetworkingContactsModal({
                           {c.name.slice(0, 2).toUpperCase()}
                         </div>
                         <div className="crm-card-title-group">
-                          <h3 className="crm-contact-name">{c.name}</h3>
+                          <h3 className="crm-contact-name"><button type="button" onClick={event => { event.stopPropagation(); void loadContactDetails(c); }}>{c.name}</button></h3>
                           <div className="crm-contact-role">
                             <Briefcase size={12} />
                             <span>{c.role || 'Chuyên viên'}</span>
@@ -522,7 +522,7 @@ export function NetworkingContactsModal({
                   <p className="crm-drawer-subtitle">{selectedContact.role} tại {selectedContact.company}</p>
                 </div>
                 <button
-                  className="crm-drawer-close"
+                  className="crm-drawer-close" aria-label="Đóng chi tiết liên hệ"
                   onClick={() => { detailRequestId.current += 1; setSelectedContact(null); }}
                 >
                   <X size={18} />
@@ -622,15 +622,15 @@ export function NetworkingContactsModal({
             <div className="crm-nested-modal" onClick={e => e.stopPropagation()}>
               <div className="crm-nested-modal-header">
                 <h3>{editingContactId ? 'Cập nhật người liên hệ' : 'Thêm người liên hệ mới'}</h3>
-                <button className="crm-close-btn" onClick={() => setShowContactForm(false)}>
+                <button aria-label="Đóng" className="crm-close-btn" onClick={() => setShowContactForm(false)}>
                   <X size={18} />
                 </button>
               </div>
               <form onSubmit={handleSaveContact} className="crm-form">
                 <div className="crm-form-row">
                   <div className="crm-form-group">
-                    <label>Họ và tên *</label>
-                    <input
+                    <label htmlFor="contact-field-1">Họ và tên *</label>
+                    <input id="contact-field-1"
                       type="text"
                       required
                       placeholder="Nguyễn Văn A"
@@ -639,8 +639,8 @@ export function NetworkingContactsModal({
                     />
                   </div>
                   <div className="crm-form-group">
-                    <label>Công ty / Tổ chức *</label>
-                    <input
+                    <label htmlFor="contact-field-2">Công ty / Tổ chức *</label>
+                    <input id="contact-field-2"
                       type="text"
                       required
                       placeholder="Shopee, VNG, FPT..."
@@ -652,8 +652,8 @@ export function NetworkingContactsModal({
 
                 <div className="crm-form-row">
                   <div className="crm-form-group">
-                    <label>Chức vụ / Vị trí</label>
-                    <input
+                    <label htmlFor="contact-field-3">Chức vụ / Vị trí</label>
+                    <input id="contact-field-3"
                       type="text"
                       placeholder="Senior Technical Recruiter, Engineering Manager..."
                       value={contactFormData.role || ''}
@@ -661,8 +661,8 @@ export function NetworkingContactsModal({
                     />
                   </div>
                   <div className="crm-form-group">
-                    <label>Phân loại vai trò</label>
-                    <select
+                    <label htmlFor="contact-field-4">Phân loại vai trò</label>
+                    <select id="contact-field-4"
                       value={contactFormData.type}
                       onChange={e => setContactFormData({ ...contactFormData, type: e.target.value as ContactType })}
                     >
@@ -678,8 +678,8 @@ export function NetworkingContactsModal({
 
                 <div className="crm-form-row">
                   <div className="crm-form-group">
-                    <label>Mức độ thân thiết</label>
-                    <select
+                    <label htmlFor="contact-field-5">Mức độ thân thiết</label>
+                    <select id="contact-field-5"
                       value={contactFormData.relationshipStrength}
                       onChange={e => setContactFormData({ ...contactFormData, relationshipStrength: e.target.value as RelationshipStrength })}
                     >
@@ -691,8 +691,8 @@ export function NetworkingContactsModal({
                     </select>
                   </div>
                   <div className="crm-form-group">
-                    <label>Liên kết hồ sơ ứng tuyển (tùy chọn)</label>
-                    <select
+                    <label htmlFor="contact-field-6">Liên kết hồ sơ ứng tuyển (tùy chọn)</label>
+                    <select id="contact-field-6"
                       value={contactFormData.applicationId || ''}
                       onChange={e => setContactFormData({ ...contactFormData, applicationId: e.target.value })}
                     >
@@ -708,8 +708,8 @@ export function NetworkingContactsModal({
 
                 <div className="crm-form-row">
                   <div className="crm-form-group">
-                    <label>Email</label>
-                    <input
+                    <label htmlFor="contact-field-7">Email</label>
+                    <input id="contact-field-7"
                       type="email"
                       placeholder="recruiter@example.com"
                       value={contactFormData.email || ''}
@@ -717,8 +717,8 @@ export function NetworkingContactsModal({
                     />
                   </div>
                   <div className="crm-form-group">
-                    <label>Số điện thoại</label>
-                    <input
+                    <label htmlFor="contact-field-8">Số điện thoại</label>
+                    <input id="contact-field-8"
                       type="tel"
                       placeholder="0901234567"
                       value={contactFormData.phone || ''}
@@ -728,8 +728,8 @@ export function NetworkingContactsModal({
                 </div>
 
                 <div className="crm-form-group">
-                  <label>URL LinkedIn</label>
-                  <input
+                  <label htmlFor="contact-field-9">URL LinkedIn</label>
+                  <input id="contact-field-9"
                     type="url"
                     placeholder="https://linkedin.com/in/username"
                     value={contactFormData.linkedinUrl || ''}
@@ -738,8 +738,8 @@ export function NetworkingContactsModal({
                 </div>
 
                 <div className="crm-form-group">
-                  <label>Ghi chú ngữ cảnh kết nối</label>
-                  <textarea
+                  <label htmlFor="contact-field-10">Ghi chú ngữ cảnh kết nối</label>
+                  <textarea id="contact-field-10"
                     rows={3}
                     placeholder="Quen biết qua sự kiện Tech Talk, phong cách trao đổi nhiệt tình..."
                     value={contactFormData.notes || ''}
@@ -765,15 +765,15 @@ export function NetworkingContactsModal({
             <div className="crm-nested-modal" onClick={e => e.stopPropagation()}>
               <div className="crm-nested-modal-header">
                 <h3>Ghi nhật ký tương tác với {selectedContact.name}</h3>
-                <button className="crm-close-btn" onClick={() => setShowInteractionForm(false)}>
+                <button aria-label="Đóng" className="crm-close-btn" onClick={() => setShowInteractionForm(false)}>
                   <X size={18} />
                 </button>
               </div>
               <form onSubmit={handleSaveInteraction} className="crm-form">
                 <div className="crm-form-row">
                   <div className="crm-form-group">
-                    <label>Kênh tương tác *</label>
-                    <select
+                    <label htmlFor="contact-field-11">Kênh tương tác *</label>
+                    <select id="contact-field-11"
                       value={interactionFormData.channel}
                       onChange={e => setInteractionFormData({ ...interactionFormData, channel: e.target.value as InteractionChannel })}
                     >
@@ -786,8 +786,8 @@ export function NetworkingContactsModal({
                     </select>
                   </div>
                   <div className="crm-form-group">
-                    <label>Ngày diễn ra *</label>
-                    <input
+                    <label htmlFor="contact-field-12">Ngày diễn ra *</label>
+                    <input id="contact-field-12"
                       type="date"
                       required
                       value={interactionFormData.date ? interactionFormData.date.split('T')[0] : ''}
@@ -797,8 +797,8 @@ export function NetworkingContactsModal({
                 </div>
 
                 <div className="crm-form-group">
-                  <label>Tóm tắt nội dung trao đổi *</label>
-                  <input
+                  <label htmlFor="contact-field-13">Tóm tắt nội dung trao đổi *</label>
+                  <input id="contact-field-13"
                     type="text"
                     required
                     placeholder="VD: Trao đổi về mức lương đãi ngộ và lộ trình phỏng vấn"
@@ -808,8 +808,8 @@ export function NetworkingContactsModal({
                 </div>
 
                 <div className="crm-form-group">
-                  <label>Chi tiết thảo luận & Nhận xét</label>
-                  <textarea
+                  <label htmlFor="contact-field-14">Chi tiết thảo luận & Nhận xét</label>
+                  <textarea id="contact-field-14"
                     rows={4}
                     placeholder="Ghi nhận điểm nhấn, phản hồi của HR, các câu hỏi chuyên môn đáng chú ý..."
                     value={interactionFormData.details || ''}
@@ -818,8 +818,8 @@ export function NetworkingContactsModal({
                 </div>
 
                 <div className="crm-form-group">
-                  <label>Ngày hẹn liên hệ lại tiếp theo (Tùy chọn)</label>
-                  <input
+                  <label htmlFor="contact-field-15">Ngày hẹn liên hệ lại tiếp theo (Tùy chọn)</label>
+                  <input id="contact-field-15"
                     type="date"
                     value={interactionFormData.followUpDate || ''}
                     onChange={e => setInteractionFormData({ ...interactionFormData, followUpDate: e.target.value })}

@@ -49,6 +49,9 @@ import {
   parseApplicationsFromCsv,
   calculateAnnualTotalCompensation,
   evaluateOfferDetails,
+  validateOfferEvaluationInput,
+  validateOfferComparisonInput,
+  validateCounterOfferInput,
   compareOffers,
   generateCounterOfferScript,
   type OfferEvaluationInput,
@@ -414,22 +417,13 @@ export const aiRepository = {
   },
 
   async evaluateOffer(input: OfferEvaluationInput): Promise<OfferEvaluationDTO> {
+    const validation = validateOfferEvaluationInput(input);
+    if (!validation.ok) throw new Error(validation.message);
+    input = validation.data;
     if (demoMode) {
-      const comp = calculateAnnualTotalCompensation({
-        baseSalaryMonthly: input.compensation.baseSalaryMonthly,
-        currency: input.compensation.currency || 'VND',
-        bonusMonthsPerYear: input.compensation.bonusMonthsPerYear,
-        annualBonusCash: input.compensation.annualBonusCash,
-        stockOptionsOrEquityAnnual: input.compensation.stockOptionsOrEquityAnnual,
-        allowanceMonthly: input.compensation.allowanceMonthly
-      });
       return evaluateOfferDetails({
-        applicationId: input.applicationId,
-        company: input.company,
-        position: input.position,
-        compensation: comp,
-        workplaceFactors: input.workplaceFactors,
-        weights: input.weights
+        ...input,
+        compensation: calculateAnnualTotalCompensation(input.compensation)
       });
     }
     return request<OfferEvaluationDTO>('/ai/pro/offer-evaluate', {
@@ -439,25 +433,11 @@ export const aiRepository = {
   },
 
   async compareOffers(input: OfferComparisonInput): Promise<OfferComparisonMatrixDTO> {
+    const validation = validateOfferComparisonInput(input);
+    if (!validation.ok) throw new Error(validation.message);
+    input = validation.data;
     if (demoMode) {
-      const list = input.offers.map(o => {
-        const comp = calculateAnnualTotalCompensation({
-          baseSalaryMonthly: o.compensation.baseSalaryMonthly,
-          currency: o.compensation.currency || 'VND',
-          bonusMonthsPerYear: o.compensation.bonusMonthsPerYear,
-          annualBonusCash: o.compensation.annualBonusCash,
-          stockOptionsOrEquityAnnual: o.compensation.stockOptionsOrEquityAnnual,
-          allowanceMonthly: o.compensation.allowanceMonthly
-        });
-        return evaluateOfferDetails({
-          applicationId: o.applicationId,
-          company: o.company,
-          position: o.position,
-          compensation: comp,
-          workplaceFactors: o.workplaceFactors,
-          weights: o.weights
-        });
-      });
+      const list = input.offers.map(offer => evaluateOfferDetails({ ...offer, compensation: calculateAnnualTotalCompensation(offer.compensation) }));
       return compareOffers(list);
     }
     return request<OfferComparisonMatrixDTO>('/ai/pro/offer-compare', {
@@ -467,6 +447,9 @@ export const aiRepository = {
   },
 
   async generateCounterOffer(input: CounterOfferNegotiationInput): Promise<CounterOfferScriptDTO> {
+    const validation = validateCounterOfferInput(input);
+    if (!validation.ok) throw new Error(validation.message);
+    input = validation.data;
     if (demoMode) {
       return generateCounterOfferScript(input);
     }

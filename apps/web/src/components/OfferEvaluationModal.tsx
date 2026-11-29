@@ -1,745 +1,260 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Copy, RotateCcw } from 'lucide-react';
 import {
-  DollarSign,
-  TrendingUp,
-  Award,
-  Layers,
-  Sparkles,
-  Copy,
-  Check,
-  CheckCircle2,
-  AlertTriangle,
-  Scale,
-  Briefcase,
-  Sliders,
-  SendHorizontal
-} from 'lucide-react';
-import { Button, Dialog } from './ui';
+  validateOfferEvaluationInput, validateCounterOfferInput,
+  type OfferEvaluationDTO, type OfferComparisonMatrixDTO, type CounterOfferScriptDTO,
+  type NegotiationTone, type OfferEvaluationInput, type OfferWorkplaceFactorsDTO
+} from '@jobtrack/contract';
 import { aiRepository } from '../data';
 import type { Application } from '../domain';
-import {
-  parseVietnameseCurrency,
-  type OfferEvaluationDTO,
-  type OfferComparisonMatrixDTO,
-  type CounterOfferScriptDTO,
-  type NegotiationTone,
-  type OfferEvaluationInput
-} from '@jobtrack/contract';
+import { Button, Dialog, Field } from './ui';
+import { useWorkspaceGuard, type RegisterWorkspaceGuard } from './useWorkspaceGuard';
 
-interface Props {
-  application: Application;
-  allOffers?: Application[];
-  onClose: () => void;
-  notify?: (msg: string, isErr?: boolean) => void;
+export type OfferPanel = 'breakdown' | 'factors' | 'compare' | 'negotiate';
+type MoneyKey = 'baseSalaryMonthly' | 'bonusMonthsPerYear' | 'annualBonusCash' | 'stockOptionsOrEquityAnnual' | 'allowanceMonthly';
+type RatingKey = keyof OfferWorkplaceFactorsDTO | 'compensationSatisfaction';
+type OfferDraft = { currency: '' | 'VND' | 'USD'; money: Record<MoneyKey, string>; ratings: Record<RatingKey, string> };
+type Action = 'evaluate' | 'compare' | 'negotiate';
+const moneyLabels: Record<MoneyKey, string> = {
+  baseSalaryMonthly: 'Lương cơ bản tháng (gross)', bonusMonthsPerYear: 'Số tháng thưởng mỗi năm',
+  annualBonusCash: 'Thưởng tiền mặt mỗi năm', stockOptionsOrEquityAnnual: 'Cổ phiếu hoặc ESOP quy đổi mỗi năm', allowanceMonthly: 'Phụ cấp mỗi tháng'
+};
+const ratingLabels: Record<RatingKey, string> = {
+  compensationSatisfaction: 'Mức phù hợp của thù lao', workLifeBalance: 'Cân bằng công việc và cuộc sống',
+  careerGrowth: 'Cơ hội phát triển', teamAndCulture: 'Đội ngũ và văn hóa', remoteFlexibility: 'Mức độ linh hoạt',
+  companyReputationAndStability: 'Uy tín và độ ổn định (chỉ để tham khảo)', healthAndBenefits: 'Phúc lợi'
+};
+const panels: Array<[OfferPanel, string]> = [['breakdown', 'Thu nhập'], ['factors', 'Tự đánh giá'], ['compare', 'So sánh offer'], ['negotiate', 'Soạn đàm phán']];
+
+function blankDraft(): OfferDraft {
+  return { currency: '', money: { baseSalaryMonthly: '', bonusMonthsPerYear: '', annualBonusCash: '', stockOptionsOrEquityAnnual: '', allowanceMonthly: '' }, ratings: { compensationSatisfaction: '', workLifeBalance: '', careerGrowth: '', teamAndCulture: '', remoteFlexibility: '', companyReputationAndStability: '', healthAndBenefits: '' } };
 }
 
-export default function OfferEvaluationModal({
-  application,
-  allOffers = [],
-  onClose,
-  notify
-}: Props) {
-  const [activeTab, setActiveTab] = useState<'breakdown' | 'factors' | 'compare' | 'negotiate'>('breakdown');
-  const [busy, setBusy] = useState(false);
+function makeInput(app: Application, draft: OfferDraft): OfferEvaluationInput {
+  if (!draft.currency) throw new Error('Cần chọn đơn vị tiền tệ đã xác nhận.');
+  const compensation = { currency: draft.currency, ...Object.fromEntries(Object.entries(draft.money).filter(([, value]) => value.trim() !== '').map(([key, value]) => [key, Number(value)])) };
+  const workplaceFactors = Object.fromEntries(Object.entries(draft.ratings).filter(([key, value]) => key !== 'compensationSatisfaction' && value !== '').map(([key, value]) => [key, Number(value)]));
+  const validation = validateOfferEvaluationInput({
+    applicationId: app.id, company: app.company, position: app.position, compensation, workplaceFactors,
+    ...(draft.ratings.compensationSatisfaction === '' ? {} : { compensationSatisfaction: Number(draft.ratings.compensationSatisfaction) })
+  });
+  if (!validation.ok) throw new Error(Object.values(validation.errors).join(' '));
+  return validation.data;
+}
 
-  const parsedSalary = parseVietnameseCurrency(application.salary || '');
-  const initialBase = parsedSalary.amount && parsedSalary.amount > 1000000 ? parsedSalary.amount : 45000000;
-  const initialCurrency = parsedSalary.currency === 'USD' ? 'USD' : 'VND';
+function DraftFields({ draft, money = true, ratings = false, onChange }: { draft: OfferDraft; money?: boolean; ratings?: boolean; onChange: (draft: OfferDraft) => void }) {
+  return <div className="offer-form-grid">
+    {money && <>
+      <Field label="Đơn vị tiền tệ"><select value={draft.currency} onChange={event => onChange({ ...draft, currency: event.target.value as OfferDraft['currency'] })}><option value="">Chọn tiền tệ</option><option value="VND">VND</option><option value="USD">USD</option></select></Field>
+      {(Object.entries(moneyLabels) as Array<[MoneyKey, string]>).map(([key, label]) => <Field key={key} label={label} help={key === 'baseSalaryMonthly' ? 'Số tiền gross mỗi tháng, lớn hơn 0.' : key === 'bonusMonthsPerYear' ? 'Để trống nếu chưa biết; nhập 0 nếu đã xác nhận không có thưởng tháng.' : 'Cùng đơn vị tiền tệ đã chọn. Trống là chưa biết; 0 là đã xác nhận không có.'}><input type="number" min={0} max={key === 'bonusMonthsPerYear' ? 12 : undefined} step="any" value={draft.money[key]} onChange={event => onChange({ ...draft, money: { ...draft.money, [key]: event.target.value } })} /></Field>)}
+    </>}
+    {ratings && (Object.entries(ratingLabels) as Array<[RatingKey, string]>).map(([key, label]) => <Field key={key} label={label}><select value={draft.ratings[key]} onChange={event => onChange({ ...draft, ratings: { ...draft.ratings, [key]: event.target.value } })}><option value="">Chưa đánh giá</option>{Array.from({ length: 10 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1}/10</option>)}</select></Field>)}
+  </div>;
+}
 
-  const [baseSalary, setBaseSalary] = useState<number>(initialBase);
-  const [currency, setCurrency] = useState<'VND' | 'USD'>(initialCurrency);
-  const [bonusMonths, setBonusMonths] = useState<number>(1);
-  const [annualBonusCash, setAnnualBonusCash] = useState<number>(0);
-  const [equityAnnual, setEquityAnnual] = useState<number>(0);
-  const [allowanceMonthly, setAllowanceMonthly] = useState<number>(2000000);
+function moneyText(result: OfferEvaluationDTO, amount: number): string {
+  if (result.compensation.unconfirmedFields?.includes('currency')) return `${amount.toLocaleString('vi-VN')} · chưa xác nhận tiền tệ`;
+  return new Intl.NumberFormat(result.compensation.currency === 'USD' ? 'en-US' : 'vi-VN', { style: 'currency', currency: result.compensation.currency, maximumFractionDigits: 2 }).format(amount);
+}
 
-  const [workLifeBalance, setWorkLifeBalance] = useState<number>(8);
-  const [careerGrowth, setCareerGrowth] = useState<number>(8);
-  const [teamAndCulture, setTeamAndCulture] = useState<number>(8);
-  const [remoteFlexibility, setRemoteFlexibility] = useState<number>(8);
-  const [companyStability, setCompanyStability] = useState<number>(8);
-  const [healthAndBenefits, setHealthAndBenefits] = useState<number>(8);
-
+export default function OfferEvaluationModal({ application, allOffers = [], onClose, notify, page = false, panel, onPanel, available = true, registerGuard }: {
+  application: Application; allOffers?: Application[]; onClose: () => void; notify?: (message: string, error?: boolean) => void;
+  page?: boolean; panel?: OfferPanel; onPanel?: (panel: OfferPanel) => void; available?: boolean; registerGuard?: RegisterWorkspaceGuard;
+}) {
+  const [localPanel, setLocalPanel] = useState<OfferPanel>('breakdown');
+  const activePanel = panel ?? localPanel;
+  const [drafts, setDrafts] = useState<Record<string, OfferDraft>>(() => ({ [application.id]: blankDraft() }));
+  const [selectedIds, setSelectedIds] = useState([application.id]);
+  const snapshots = useRef(new Map([[application.id, application]]));
+  const draft = drafts[application.id] ?? blankDraft();
   const [evaluation, setEvaluation] = useState<OfferEvaluationDTO | null>(null);
-  const [comparisonMatrix, setComparisonMatrix] = useState<OfferComparisonMatrixDTO | null>(null);
-
-  const [targetSalary, setTargetSalary] = useState<number>(Math.round(initialBase * 1.15));
+  const [evaluationKey, setEvaluationKey] = useState('');
+  const [matrix, setMatrix] = useState<OfferComparisonMatrixDTO | null>(null);
+  const [matrixKey, setMatrixKey] = useState('');
+  const [script, setScript] = useState<CounterOfferScriptDTO | null>(null);
+  const [scriptKey, setScriptKey] = useState('');
+  const generatedText = useRef('');
+  const [target, setTarget] = useState('');
   const [tone, setTone] = useState<NegotiationTone>('polite_confident');
-  const [counterScript, setCounterScript] = useState<CounterOfferScriptDTO | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [strengths, setStrengths] = useState('');
+  const [competitorId, setCompetitorId] = useState('');
+  const [competitorConfirmed, setCompetitorConfirmed] = useState(false);
+  const [busy, setBusy] = useState<Action | null>(null);
+  const [error, setError] = useState('');
+  const [lastAction, setLastAction] = useState<Action>('evaluate');
+  const [copyMessage, setCopyMessage] = useState('');
+  const pending = useRef(false);
+  const mounted = useRef(true);
+  const contextKey = JSON.stringify([application.id, application.company, application.position, available]);
+  const inputsKey = JSON.stringify([contextKey, draft]);
+  const selectedContexts = selectedIds.map(id => allOffers.find(app => app.id === id && app.status === 'Offer'));
+  const comparisonKey = JSON.stringify([contextKey, selectedIds.map((id, index) => [id, selectedContexts[index]?.company, selectedContexts[index]?.position, drafts[id]])]);
+  const negotiationKey = JSON.stringify([inputsKey, comparisonKey, target, tone, strengths, competitorId, competitorConfirmed]);
+  const keys = { evaluate: inputsKey, compare: comparisonKey, negotiate: negotiationKey };
+  const currentKeys = useRef(keys);
+  currentKeys.current = keys;
+  const dirty = Object.values(drafts).some(item => item.currency !== '' || Object.values(item.money).some(Boolean) || Object.values(item.ratings).some(Boolean)) || selectedIds.length > 1 || Boolean(target || strengths || script);
+  const canDiscard = useWorkspaceGuard(dirty, Boolean(busy), registerGuard);
+  const close = () => { if (!pending.current && canDiscard()) onClose(); };
+  const identitiesValid = selectedIds.every((id, index) => {
+    const actual = selectedContexts[index];
+    const original = snapshots.current.get(id);
+    return actual && original && actual.company === original.company && actual.position === original.position;
+  });
+  const choices = [...allOffers, ...selectedIds.filter(id => !allOffers.some(app => app.id === id)).map(id => snapshots.current.get(id)!).filter(Boolean)];
+  const competitors = matrix && matrixKey === comparisonKey && identitiesValid ? matrix.offers.filter(offer => offer.applicationId && offer.applicationId !== application.id && offer.compensation.isComplete === true && offer.compensation.currency === evaluation?.compensation.currency) : [];
 
-  useEffect(() => {
-    recalculateEvaluation();
-  }, [
-    baseSalary,
-    currency,
-    bonusMonths,
-    annualBonusCash,
-    equityAnnual,
-    allowanceMonthly,
-    workLifeBalance,
-    careerGrowth,
-    teamAndCulture,
-    remoteFlexibility,
-    companyStability,
-    healthAndBenefits
-  ]);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
 
-  async function recalculateEvaluation() {
-    try {
-      const ev = await aiRepository.evaluateOffer({
-        applicationId: application.id,
-        company: application.company,
-        position: application.position,
-        compensation: {
-          baseSalaryMonthly: baseSalary,
-          currency,
-          bonusMonthsPerYear: bonusMonths,
-          annualBonusCash,
-          stockOptionsOrEquityAnnual: equityAnnual,
-          allowanceMonthly
-        },
-        workplaceFactors: {
-          workLifeBalance,
-          careerGrowth,
-          teamAndCulture,
-          remoteFlexibility,
-          companyReputationAndStability: companyStability,
-          healthAndBenefits
-        }
-      });
-      setEvaluation(ev);
-    } catch {}
+  function updateDraft(id: string, value: OfferDraft) {
+    setDrafts(current => ({ ...current, [id]: value }));
+    setEvaluation(null);
+    setMatrix(null);
+    setError('');
+    setCopyMessage('');
   }
 
-  async function handleLoadComparison() {
-    setBusy(true);
+  function selectOffer(app: Application, checked: boolean) {
+    snapshots.current.set(app.id, app);
+    setSelectedIds(current => checked ? [...current, app.id] : current.filter(id => id !== app.id));
+    setDrafts(current => current[app.id] ? current : { ...current, [app.id]: blankDraft() });
+    setMatrix(null);
+    setError('');
+  }
+
+  async function execute<T>(action: Action, request: () => Promise<T>, accept: (result: T, key: string) => void) {
+    if (pending.current || !available) return;
+    const key = currentKeys.current[action];
+    pending.current = true;
+    setBusy(action);
+    setError('');
+    setLastAction(action);
     try {
-      const candidates = allOffers.filter(a => a.id !== application.id && a.status === 'Offer');
-      const offerInputs: OfferEvaluationInput[] = [
-        {
-          applicationId: application.id,
-          company: application.company,
-          position: application.position,
-          compensation: {
-            baseSalaryMonthly: baseSalary,
-            currency,
-            bonusMonthsPerYear: bonusMonths,
-            annualBonusCash,
-            stockOptionsOrEquityAnnual: equityAnnual,
-            allowanceMonthly
-          },
-          workplaceFactors: {
-            workLifeBalance,
-            careerGrowth,
-            teamAndCulture,
-            remoteFlexibility,
-            companyReputationAndStability: companyStability,
-            healthAndBenefits
-          }
-        }
-      ];
-
-      for (const other of candidates) {
-        const p = parseVietnameseCurrency(other.salary || '');
-        const otherBase = p.amount && p.amount > 1000000 ? p.amount : 40000000;
-        offerInputs.push({
-          applicationId: other.id,
-          company: other.company,
-          position: other.position,
-          compensation: {
-            baseSalaryMonthly: otherBase,
-            currency: p.currency === 'USD' ? 'USD' : 'VND',
-            bonusMonthsPerYear: 1,
-            allowanceMonthly: 1500000
-          },
-          workplaceFactors: {
-            workLifeBalance: 7,
-            careerGrowth: 7
-          }
-        });
-      }
-
-      if (offerInputs.length < 2) {
-        offerInputs.push({
-          applicationId: 'mock-competitive-offer',
-          company: 'Thị trường tham chiếu (Benchmark Corp)',
-          position: application.position,
-          compensation: {
-            baseSalaryMonthly: Math.round(baseSalary * 1.08),
-            currency,
-            bonusMonthsPerYear: 1,
-            allowanceMonthly: 2000000
-          },
-          workplaceFactors: {
-            workLifeBalance: 7,
-            careerGrowth: 8
-          }
-        });
-      }
-
-      const res = await aiRepository.compareOffers({ offers: offerInputs });
-      setComparisonMatrix(res);
-      setActiveTab('compare');
-    } catch {
-      notify?.('Không thể phân tích so sánh lúc này.', true);
+      const result = await request();
+      if (!mounted.current) return;
+      if (currentKeys.current[action] !== key) { setError('Dữ liệu đã thay đổi. Kết quả cũ đã được bỏ qua; hãy kiểm tra và thực hiện lại.'); return; }
+      accept(result, key);
+    } catch (cause) {
+      if (mounted.current) setError((cause as Error).message || 'Chưa thể hoàn tất thao tác. Nội dung nhập vẫn được giữ.');
     } finally {
-      setBusy(false);
+      pending.current = false;
+      if (mounted.current) setBusy(null);
     }
   }
 
-  async function handleGenerateCounterOffer() {
-    if (!evaluation) return;
-    setBusy(true);
+  function calculate() {
+    if (pending.current || !available) return;
+    setLastAction('evaluate');
     try {
-      const script = await aiRepository.generateCounterOffer({
-        offer: evaluation,
-        targetSalary,
-        tone
+      const input = makeInput(application, draft);
+      void execute('evaluate', () => aiRepository.evaluateOffer(input), (result, key) => { setEvaluation(result); setEvaluationKey(key); });
+    } catch (cause) { setError((cause as Error).message); }
+  }
+
+  function compare() {
+    if (pending.current || !available) return;
+    setLastAction('compare');
+    try {
+      if (selectedIds.length < 2 || !identitiesValid) throw new Error('Cần ít nhất hai hồ sơ Offer còn khả dụng, đúng danh tính. Bỏ chọn hồ sơ đã đổi hoặc không còn quyền truy cập.');
+      const offers = selectedIds.map((id, index) => makeInput(selectedContexts[index]!, drafts[id] ?? blankDraft()));
+      void execute('compare', () => aiRepository.compareOffers({ offers }), (result, key) => { setMatrix(result); setMatrixKey(key); });
+    } catch (cause) { setError((cause as Error).message); }
+  }
+
+  function generate() {
+    if (pending.current || !available) return;
+    setLastAction('negotiate');
+    try {
+      if (!evaluation || evaluationKey !== inputsKey) throw new Error('Hãy tính lại thu nhập từ dữ liệu đã xác nhận trước khi tạo bản nháp.');
+      const other = competitors.find(offer => offer.applicationId === competitorId);
+      if (competitorId && (!other || !competitorConfirmed)) throw new Error('Cần xác nhận lời mời khác còn khả dụng, đầy đủ và cùng tiền tệ trước khi nhắc trong bản nháp.');
+      const validation = validateCounterOfferInput({ offer: evaluation, targetSalary: target.trim() === '' ? undefined : Number(target), tone,
+        keyStrengths: strengths.split('\n').map(text => text.trim()).filter(Boolean),
+        ...(other && competitorId ? { competitiveOffer: { company: other.company, position: other.position, annualTotalCompensation: other.compensation.annualTotalCompensation, currency: other.compensation.currency, confirmed: competitorConfirmed } } : {})
       });
-      setCounterScript(script);
-      setActiveTab('negotiate');
-    } catch {
-      notify?.('Không thể tạo kịch bản đàm phán.', true);
-    } finally {
-      setBusy(false);
-    }
+      if (!validation.ok) throw new Error(Object.values(validation.errors).join(' '));
+      const edited = script && JSON.stringify([script.emailSubject, script.emailBody, script.shortScriptForCall]) !== generatedText.current;
+      if (edited && !window.confirm('Bản nháp đàm phán đã được chỉnh sửa. Thay bằng mẫu mới?')) return;
+      void execute('negotiate', () => aiRepository.generateCounterOffer(validation.data), (result, key) => { setScript(result); setScriptKey(key); generatedText.current = JSON.stringify([result.emailSubject, result.emailBody, result.shortScriptForCall]); });
+    } catch (cause) { setError((cause as Error).message); }
   }
 
-  function handleCopyScript(text: string) {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    notify?.('Đã sao chép thư đàm phán vào clipboard!');
-    setTimeout(() => setCopied(false), 2000);
+  async function copy(text: string) {
+    setCopyMessage('');
+    try { await navigator.clipboard.writeText(text); if (mounted.current) setCopyMessage('Đã sao chép nội dung đã chọn.'); }
+    catch { if (mounted.current) setCopyMessage('Không thể sao chép. Bạn có thể chọn và sao chép nội dung thủ công.'); }
   }
 
-  function formatMoney(amount: number) {
-    if (currency === 'USD') return `$${amount.toLocaleString('en-US')}`;
-    return `${amount.toLocaleString('vi-VN')} VND`;
-  }
+  const retry = lastAction === 'evaluate' ? calculate : lastAction === 'compare' ? compare : generate;
+  const staleScript = Boolean(script && scriptKey !== negotiationKey);
 
-  return (
-    <Dialog
-      onClose={onClose}
-      title="Đánh giá Offer & Đàm phán Thù lao (TC Calculator & Decision Matrix)"
-      wide
-      busy={busy}
-    >
-      <div className="offer-eval-modal-body">
-        <div className="offer-header-card">
-          <div className="offer-header-info">
-            <span className="offer-badge-pill">Offer Thư mời</span>
-            <h3 className="offer-job-title">{application.position}</h3>
-            <span className="offer-company-name">{application.company}</span>
-          </div>
+  return <Dialog title="Đánh giá Offer" page={page} wide onClose={close} busy={Boolean(busy)}>
+    <div className="offer-workspace">
+      <p className="offer-context">{application.position} · {application.company}</p>
+      <p className="offer-help">Công cụ tính từ số liệu bạn xác nhận và điểm bạn tự đánh giá. Nội dung nhập chưa được lưu; không phải dữ liệu khảo sát thị trường hay khuyến nghị nhận việc.</p>
+      {!available && <div role="alert" className="offer-notice"><p>Hồ sơ đã đổi thông tin, trạng thái hoặc không còn khả dụng. Bản nháp được giữ; các yêu cầu mới đã bị chặn. Quay lại hồ sơ để kiểm tra trước khi mở lượt mới.</p></div>}
+      <nav className="offer-panel-nav" aria-label="Các phần của Offer">{panels.map(([key, label]) => <button key={key} type="button" aria-pressed={activePanel === key} onClick={() => onPanel ? onPanel(key) : setLocalPanel(key)}>{label}</button>)}</nav>
+      {busy && <p role="status">Đang xử lý. Chỉnh sửa đầu vào sẽ làm kết quả đang chờ không còn hiệu lực.</p>}
+      {error && <div role="alert" className="offer-notice"><p>{error}</p><Button kind="secondary" onClick={retry} disabled={Boolean(busy) || !available}><RotateCcw size={16} aria-hidden="true" />Thử lại thao tác</Button></div>}
 
-          {evaluation && (
-            <div className="offer-score-header-box">
-              <div className="offer-score-circle">
-                <span className="offer-score-num">{evaluation.weightedScore}</span>
-                <span className="offer-score-max">/100</span>
-              </div>
-              <div className="offer-grade-tag grade-good">
-                {evaluation.grade}
-              </div>
-            </div>
-          )}
-        </div>
+      {activePanel === 'breakdown' && <section aria-labelledby="offer-money-heading">
+        <h2 id="offer-money-heading">Thu nhập từ các khoản đã nhập</h2>
+        {application.salary && <p className="offer-help">Lương ghi trong hồ sơ: {application.salary}. Xác nhận lại đơn vị, kỳ trả và gross/net trước khi nhập số tiền mỗi tháng.</p>}
+        <DraftFields draft={draft} onChange={value => updateDraft(application.id, value)} />
+        <Button onClick={calculate} disabled={Boolean(busy) || !available}>Tính thu nhập</Button>
+        {evaluation && evaluationKey === inputsKey && <div className="offer-result" aria-label="Kết quả tính thu nhập">
+          <h3>{evaluation.compensation.isComplete ? 'Tổng từ các khoản đã xác nhận' : 'Tạm tính từ các khoản đã nhập'}</h3>
+          <strong className="offer-total">{moneyText(evaluation, evaluation.compensation.annualSubtotal ?? evaluation.compensation.annualTotalCompensation)} / năm</strong>
+          {!evaluation.compensation.isComplete && <p>Còn khoản chưa xác nhận: {evaluation.compensation.unconfirmedFields?.map(key => key === 'currency' ? 'đơn vị tiền tệ' : moneyLabels[key]).join(', ')}. Phần trống không được coi là đã xác nhận bằng 0.</p>}
+          <dl><div><dt>Lương và phụ cấp tháng đã nhập</dt><dd>{moneyText(evaluation, evaluation.breakdownSummary.monthlyGross)}</dd></div><div><dt>Phần lương và phụ cấp quy ra năm</dt><dd>{moneyText(evaluation, evaluation.breakdownSummary.annualGuaranteed)}</dd></div><div><dt>Thưởng và cổ phiếu quy ra năm</dt><dd>{moneyText(evaluation, evaluation.breakdownSummary.annualVariable)}</dd></div></dl>
+          <p className="offer-help">Đây là phép tính theo dữ liệu bạn nhập, không xác nhận nghĩa vụ chi trả hoặc tính bảo đảm của các khoản này.</p>
+        </div>}
+      </section>}
 
-        <div className="offer-tabs-nav">
-          <button
-            type="button"
-            className={`offer-tab-btn ${activeTab === 'breakdown' ? 'is-active' : ''}`}
-            onClick={() => setActiveTab('breakdown')}
-          >
-            <DollarSign size={16} />
-            <span>Bóc tách Total Compensation (TC)</span>
-          </button>
-          <button
-            type="button"
-            className={`offer-tab-btn ${activeTab === 'factors' ? 'is-active' : ''}`}
-            onClick={() => setActiveTab('factors')}
-          >
-            <Sliders size={16} />
-            <span>Chỉ số & Điểm Trọng số</span>
-          </button>
-          <button
-            type="button"
-            className={`offer-tab-btn ${activeTab === 'compare' ? 'is-active' : ''}`}
-            onClick={() => {
-              if (!comparisonMatrix) handleLoadComparison();
-              else setActiveTab('compare');
-            }}
-          >
-            <Scale size={16} />
-            <span>So sánh Đa Offer</span>
-          </button>
-          <button
-            type="button"
-            className={`offer-tab-btn ${activeTab === 'negotiate' ? 'is-active' : ''}`}
-            onClick={() => {
-              if (!counterScript) handleGenerateCounterOffer();
-              else setActiveTab('negotiate');
-            }}
-          >
-            <Sparkles size={16} />
-            <span>AI Đàm phán Thù lao</span>
-          </button>
-        </div>
+      {activePanel === 'factors' && <section aria-labelledby="offer-factors-heading">
+        <h2 id="offer-factors-heading">Bạn tự đánh giá</h2>
+        <p className="offer-help">Trống nghĩa là chưa biết. Uy tín và độ ổn định chỉ được hiển thị để tham khảo, không nằm trong điểm tổng hợp.</p>
+        <DraftFields draft={draft} money={false} ratings onChange={value => updateDraft(application.id, value)} />
+        <p className="offer-help">Hồ sơ trọng số cá nhân mặc định: thù lao 40%, phát triển 20%, cân bằng 15%, văn hóa 10%, linh hoạt 10%, phúc lợi 5%.</p>
+        <Button onClick={calculate} disabled={Boolean(busy) || !available}>Tính điểm tự đánh giá</Button>
+        {evaluation && evaluationKey === inputsKey && <div className="offer-result"><h3>{evaluation.weightedScore === null ? 'Chưa đủ dữ liệu đánh giá' : `Điểm theo đánh giá của bạn: ${evaluation.weightedScore}/100`}</h3><p>Đã nhập {evaluation.assessment?.providedDimensionCount ?? 0}/6 nhóm có trọng số.</p>{evaluation.assessment?.missingDimensions.length ? <p>Còn thiếu: {evaluation.assessment.missingDimensions.map(key => ratingLabels[key]).join(', ')}.</p> : null}<ul>{[...evaluation.pros, ...evaluation.cons].map(text => <li key={text}>{text}</li>)}</ul></div>}
+      </section>}
 
-        {activeTab === 'breakdown' && (
-          <div className="offer-tab-content">
-            <div className="tc-hero-card">
-              <div className="tc-hero-label">TỔNG THU NHẬP NIÊN ĐỘ (ANNUAL TOTAL COMPENSATION)</div>
-              <div className="tc-hero-amount">
-                {evaluation ? formatMoney(evaluation.compensation.annualTotalCompensation) : '—'}
-                <span className="tc-hero-period">/ năm</span>
-              </div>
-              {evaluation && (
-                <div className="tc-hero-sub">
-                  Thu nhập hàng tháng (Gross): <strong>{formatMoney(evaluation.breakdownSummary.monthlyGross)}</strong> · 
-                  Bảo đảm cố định: <strong>{formatMoney(evaluation.breakdownSummary.annualGuaranteed)}</strong>
-                </div>
-              )}
-            </div>
+      {activePanel === 'compare' && <section aria-labelledby="offer-compare-heading">
+        <h2 id="offer-compare-heading">So sánh lời mời đang có</h2>
+        <p className="offer-help">Chọn hồ sơ thực tế và nhập riêng số liệu đã xác nhận cho từng lời mời. Không tạo offer đối thủ hoặc quy đổi tiền tệ thay bạn.</p>
+        {allOffers.length < 2 && <p role="status">Chưa có lời mời thứ hai để so sánh. Giữ hồ sơ thực tế khi có thêm Offer.</p>}
+        <div className="offer-choice-list">{choices.map(app => <label key={app.id}><input type="checkbox" checked={selectedIds.includes(app.id)} onChange={event => selectOffer(app, event.target.checked)} />{app.company} · {app.position}{!allOffers.some(current => current.id === app.id) ? ' · không còn khả dụng' : ''}</label>)}</div>
+        {selectedIds.map(id => {
+          const app = snapshots.current.get(id);
+          return app ? <details key={id} className="offer-compare-input"><summary>{app.company} · {app.position}</summary><fieldset><legend>Số liệu của {app.company} · {app.position}</legend><DraftFields draft={drafts[id] ?? blankDraft()} ratings onChange={value => updateDraft(id, value)} /></fieldset></details> : null;
+        })}
+        <Button onClick={compare} disabled={Boolean(busy) || !available || selectedIds.length < 2}>So sánh dữ liệu đã nhập</Button>
+        {matrix && matrixKey !== comparisonKey && <p role="status">Hồ sơ so sánh đã thay đổi. Kết quả cũ không còn hiệu lực; hãy kiểm tra các hồ sơ được chọn và so sánh lại.</p>}
+        {matrix && matrixKey === comparisonKey && <div className="offer-result"><p>{matrix.recommendationSummary}</p><div className="offer-table-region" role="region" aria-label="Bảng so sánh lời mời" tabIndex={0}><table><thead><tr><th scope="col">Hồ sơ</th><th scope="col">Thu nhập năm</th><th scope="col">Điểm tự đánh giá</th><th scope="col">Thứ hạng</th></tr></thead><tbody>{matrix.offers.map((offer, index) => <tr key={offer.applicationId ?? index}><th scope="row">{offer.company}<br />{offer.position}</th><td>{moneyText(offer, offer.compensation.annualTotalCompensation)}{!offer.compensation.isComplete && <span> · chưa đầy đủ</span>}</td><td>{offer.weightedScore === null ? 'Chưa đủ dữ liệu' : `${offer.weightedScore}/100`}</td><td>{matrix.comparability?.rankingAvailable ? matrix.rankedOffers.find(row => row.offer.applicationId === offer.applicationId)?.rank ?? '—' : 'Chưa xếp hạng'}</td></tr>)}</tbody></table></div></div>}
+      </section>}
 
-            <div className="offer-inputs-grid">
-              <div className="offer-field-card">
-                <label className="offer-field-label">Lương cơ bản hàng tháng</label>
-                <div className="offer-input-with-unit">
-                  <input
-                    type="number"
-                    value={baseSalary}
-                    onChange={e => setBaseSalary(Number(e.target.value))}
-                    step={1000000}
-                    className="offer-number-input"
-                  />
-                  <select
-                    value={currency}
-                    onChange={e => setCurrency(e.target.value as 'VND' | 'USD')}
-                    className="offer-currency-select"
-                  >
-                    <option value="VND">VND</option>
-                    <option value="USD">USD</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="offer-field-card">
-                <label className="offer-field-label">Tháng lương thưởng (Tháng 13 / KPI)</label>
-                <div className="offer-input-with-unit">
-                  <input
-                    type="number"
-                    value={bonusMonths}
-                    onChange={e => setBonusMonths(Number(e.target.value))}
-                    step={0.5}
-                    min={0}
-                    max={12}
-                    className="offer-number-input"
-                  />
-                  <span className="offer-unit-tag">tháng</span>
-                </div>
-              </div>
-
-              <div className="offer-field-card">
-                <label className="offer-field-label">Phụ cấp hàng tháng (Ăn trưa, xăng xe, máy tính)</label>
-                <div className="offer-input-with-unit">
-                  <input
-                    type="number"
-                    value={allowanceMonthly}
-                    onChange={e => setAllowanceMonthly(Number(e.target.value))}
-                    step={500000}
-                    className="offer-number-input"
-                  />
-                  <span className="offer-unit-tag">{currency}</span>
-                </div>
-              </div>
-
-              <div className="offer-field-card">
-                <label className="offer-field-label">Thưởng tiền mặt hàng năm (Cash Bonus)</label>
-                <div className="offer-input-with-unit">
-                  <input
-                    type="number"
-                    value={annualBonusCash}
-                    onChange={e => setAnnualBonusCash(Number(e.target.value))}
-                    step={5000000}
-                    className="offer-number-input"
-                  />
-                  <span className="offer-unit-tag">{currency}</span>
-                </div>
-              </div>
-
-              <div className="offer-field-card">
-                <label className="offer-field-label">Cổ phiếu / ESOP quy đổi hàng năm</label>
-                <div className="offer-input-with-unit">
-                  <input
-                    type="number"
-                    value={equityAnnual}
-                    onChange={e => setEquityAnnual(Number(e.target.value))}
-                    step={10000000}
-                    className="offer-number-input"
-                  />
-                  <span className="offer-unit-tag">{currency}</span>
-                </div>
-              </div>
-            </div>
-
-            {evaluation && (
-              <div className="tc-bar-section">
-                <div className="tc-bar-header">
-                  <span>Cơ cấu thu nhập hàng năm</span>
-                  <span>
-                    Bảo đảm {Math.round((evaluation.breakdownSummary.annualGuaranteed / evaluation.breakdownSummary.annualTotal) * 100)}% · 
-                    Biến đổi {Math.round((evaluation.breakdownSummary.annualVariable / evaluation.breakdownSummary.annualTotal) * 100)}%
-                  </span>
-                </div>
-                <div className="tc-progress-bar">
-                  <div
-                    className="tc-bar-guaranteed"
-                    style={{
-                      width: `${(evaluation.breakdownSummary.annualGuaranteed / evaluation.breakdownSummary.annualTotal) * 100}%`
-                    }}
-                  />
-                  <div
-                    className="tc-bar-variable"
-                    style={{
-                      width: `${(evaluation.breakdownSummary.annualVariable / evaluation.breakdownSummary.annualTotal) * 100}%`
-                    }}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {activeTab === 'factors' && (
-          <div className="offer-tab-content">
-            <p className="factors-intro">
-              Đánh giá các khía cạnh phi tài chính (thang điểm 1 - 10) để tính điểm số trọng số cá nhân hóa.
-            </p>
-
-            <div className="factors-grid">
-              <div className="factor-slider-row">
-                <div className="factor-label-box">
-                  <span className="factor-title">Cân bằng cuộc sống (Work-Life Balance)</span>
-                  <span className="factor-desc">Thời gian làm việc, mức độ tăng ca, sự linh hoạt giờ giấc</span>
-                </div>
-                <div className="factor-control-box">
-                  <input
-                    type="range"
-                    min={1}
-                    max={10}
-                    value={workLifeBalance}
-                    onChange={e => setWorkLifeBalance(Number(e.target.value))}
-                    className="factor-slider"
-                  />
-                  <span className="factor-val-badge">{workLifeBalance}/10</span>
-                </div>
-              </div>
-
-              <div className="factor-slider-row">
-                <div className="factor-label-box">
-                  <span className="factor-title">Cơ hội thăng tiến (Career Growth)</span>
-                  <span className="factor-desc">Dự án lớn, công nghệ mới, lộ trình lên Senior/Lead/Manager</span>
-                </div>
-                <div className="factor-control-box">
-                  <input
-                    type="range"
-                    min={1}
-                    max={10}
-                    value={careerGrowth}
-                    onChange={e => setCareerGrowth(Number(e.target.value))}
-                    className="factor-slider"
-                  />
-                  <span className="factor-val-badge">{careerGrowth}/10</span>
-                </div>
-              </div>
-
-              <div className="factor-slider-row">
-                <div className="factor-label-box">
-                  <span className="factor-title">Văn hóa & Đội ngũ (Team & Culture)</span>
-                  <span className="factor-desc">Đồng nghiệp tài năng, môi trường minh bạch, gắn kết</span>
-                </div>
-                <div className="factor-control-box">
-                  <input
-                    type="range"
-                    min={1}
-                    max={10}
-                    value={teamAndCulture}
-                    onChange={e => setTeamAndCulture(Number(e.target.value))}
-                    className="factor-slider"
-                  />
-                  <span className="factor-val-badge">{teamAndCulture}/10</span>
-                </div>
-              </div>
-
-              <div className="factor-slider-row">
-                <div className="factor-label-box">
-                  <span className="factor-title">Linh hoạt làm việc từ xa (Remote / Hybrid)</span>
-                  <span className="factor-desc">Số ngày làm việc tại nhà, hỗ trợ thiết bị, tiết kiệm di chuyển</span>
-                </div>
-                <div className="factor-control-box">
-                  <input
-                    type="range"
-                    min={1}
-                    max={10}
-                    value={remoteFlexibility}
-                    onChange={e => setRemoteFlexibility(Number(e.target.value))}
-                    className="factor-slider"
-                  />
-                  <span className="factor-val-badge">{remoteFlexibility}/10</span>
-                </div>
-              </div>
-
-              <div className="factor-slider-row">
-                <div className="factor-label-box">
-                  <span className="factor-title">Uy tín & Sự ổn định của Công ty</span>
-                  <span className="factor-desc">Vị thế tài chính vững chắc, thương hiệu tốt trên thị trường</span>
-                </div>
-                <div className="factor-control-box">
-                  <input
-                    type="range"
-                    min={1}
-                    max={10}
-                    value={companyStability}
-                    onChange={e => setCompanyStability(Number(e.target.value))}
-                    className="factor-slider"
-                  />
-                  <span className="factor-val-badge">{companyStability}/10</span>
-                </div>
-              </div>
-
-              <div className="factor-slider-row">
-                <div className="factor-label-box">
-                  <span className="factor-title">Phúc lợi y tế & Bảo hiểm (Health & Benefits)</span>
-                  <span className="factor-desc">Bảo hiểm sức khỏe cao cấp, khám sức khỏe, trợ cấp học tập</span>
-                </div>
-                <div className="factor-control-box">
-                  <input
-                    type="range"
-                    min={1}
-                    max={10}
-                    value={healthAndBenefits}
-                    onChange={e => setHealthAndBenefits(Number(e.target.value))}
-                    className="factor-slider"
-                  />
-                  <span className="factor-val-badge">{healthAndBenefits}/10</span>
-                </div>
-              </div>
-            </div>
-
-            {evaluation && (
-              <div className="evaluation-pros-cons-grid">
-                <div className="pros-column">
-                  <h4 className="pros-title">
-                    <CheckCircle2 size={16} /> Điểm mạnh nổi bật (Pros)
-                  </h4>
-                  <ul>
-                    {evaluation.pros.map((p, idx) => (
-                      <li key={`pro-${idx}`}>{p}</li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="cons-column">
-                  <h4 className="cons-title">
-                    <AlertTriangle size={16} /> Điểm cần cân nhắc (Cons)
-                  </h4>
-                  <ul>
-                    {evaluation.cons.map((c, idx) => (
-                      <li key={`con-${idx}`}>{c}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {activeTab === 'compare' && (
-          <div className="offer-tab-content">
-            {comparisonMatrix ? (
-              <div className="comparison-container">
-                <div className="comparison-summary-banner">
-                  <Scale size={20} className="summary-icon" />
-                  <p className="summary-text">{comparisonMatrix.recommendationSummary}</p>
-                </div>
-
-                <div className="matrix-table-wrapper">
-                  <table className="matrix-table">
-                    <thead>
-                      <tr>
-                        <th>Tiêu chí</th>
-                        {comparisonMatrix.rankedOffers.map(({ offer, rank }) => (
-                          <th key={`head-${offer.company}`} className={rank === 1 ? 'matrix-winner-col' : ''}>
-                            <div className="col-header-rank">
-                              {rank === 1 ? '🏆 Quán quân' : `Hạng ${rank}`}
-                            </div>
-                            <div className="col-header-company">{offer.company}</div>
-                            <div className="col-header-pos">{offer.position}</div>
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td className="metric-label">Điểm tổng thể</td>
-                        {comparisonMatrix.rankedOffers.map(({ offer }) => (
-                          <td key={`score-${offer.company}`} className="metric-value">
-                            <span className="matrix-score-pill">{offer.weightedScore}/100</span>
-                          </td>
-                        ))}
-                      </tr>
-                      <tr>
-                        <td className="metric-label">Tổng thu nhập (TC)</td>
-                        {comparisonMatrix.rankedOffers.map(({ offer }) => (
-                          <td key={`tc-${offer.company}`} className="metric-value">
-                            <strong>{formatMoney(offer.compensation.annualTotalCompensation)}</strong>
-                          </td>
-                        ))}
-                      </tr>
-                      <tr>
-                        <td className="metric-label">Lương cơ bản / tháng</td>
-                        {comparisonMatrix.rankedOffers.map(({ offer }) => (
-                          <td key={`base-${offer.company}`} className="metric-value">
-                            {formatMoney(offer.compensation.baseSalaryMonthly)}
-                          </td>
-                        ))}
-                      </tr>
-                      <tr>
-                        <td className="metric-label">Cân bằng cuộc sống (WLB)</td>
-                        {comparisonMatrix.rankedOffers.map(({ offer }) => (
-                          <td key={`wlb-${offer.company}`} className="metric-value">
-                            {offer.workplaceFactors.workLifeBalance}/10
-                          </td>
-                        ))}
-                      </tr>
-                      <tr>
-                        <td className="metric-label">Cơ hội thăng tiến</td>
-                        {comparisonMatrix.rankedOffers.map(({ offer }) => (
-                          <td key={`growth-${offer.company}`} className="metric-value">
-                            {offer.workplaceFactors.careerGrowth}/10
-                          </td>
-                        ))}
-                      </tr>
-                      <tr>
-                        <td className="metric-label">Làm việc từ xa (Remote)</td>
-                        {comparisonMatrix.rankedOffers.map(({ offer }) => (
-                          <td key={`rem-${offer.company}`} className="metric-value">
-                            {offer.workplaceFactors.remoteFlexibility}/10
-                          </td>
-                        ))}
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            ) : (
-              <div className="comparison-loading-box">
-                <Button kind="primary" onClick={handleLoadComparison} disabled={busy}>
-                  <Scale size={16} />
-                  <span>Kích hoạt Ma trận so sánh đa Offer</span>
-                </Button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {activeTab === 'negotiate' && (
-          <div className="offer-tab-content">
-            <div className="negotiate-controls-card">
-              <div className="negotiate-inputs-row">
-                <div className="negotiate-field">
-                  <label className="negotiate-label">Mức lương cơ bản kỳ vọng đàm phán</label>
-                  <div className="offer-input-with-unit">
-                    <input
-                      type="number"
-                      value={targetSalary}
-                      onChange={e => setTargetSalary(Number(e.target.value))}
-                      step={1000000}
-                      className="offer-number-input"
-                    />
-                    <span className="offer-unit-tag">{currency}</span>
-                  </div>
-                </div>
-
-                <div className="negotiate-field">
-                  <label className="negotiate-label">Phong cách đàm phán</label>
-                  <select
-                    value={tone}
-                    onChange={e => setTone(e.target.value as NegotiationTone)}
-                    className="negotiate-select"
-                  >
-                    <option value="polite_confident">Lịch thiệp & Tự tin (Khuyên dùng)</option>
-                    <option value="collaborative">Hợp tác & Cởi mở</option>
-                    <option value="firm_competitive">Cạnh tranh có đòn bẩy</option>
-                  </select>
-                </div>
-
-                <div className="negotiate-btn-box">
-                  <Button kind="primary" onClick={handleGenerateCounterOffer} disabled={busy}>
-                    <Sparkles size={16} />
-                    <span>Tạo kịch bản mới</span>
-                  </Button>
-                </div>
-              </div>
-            </div>
-
-            {counterScript && (
-              <div className="negotiate-results-container">
-                <div className="script-box">
-                  <div className="script-header">
-                    <h4>
-                      <SendHorizontal size={16} /> Thư đàm phán gửi qua Email
-                    </h4>
-                    <Button
-                      kind="ghost"
-                      onClick={() => handleCopyScript(counterScript.emailBody)}
-                    >
-                      {copied ? <Check size={16} /> : <Copy size={16} />}
-                      <span>{copied ? 'Đã sao chép' : 'Sao chép thư'}</span>
-                    </Button>
-                  </div>
-                  <div className="email-subject-line">
-                    <strong>Tiêu đề:</strong> {counterScript.emailSubject}
-                  </div>
-                  <pre className="script-body-text">{counterScript.emailBody}</pre>
-                </div>
-
-                <div className="script-box call-script-box">
-                  <div className="script-header">
-                    <h4>
-                      <Briefcase size={16} /> Kịch bản gọi điện thoại trao đổi nhanh (60 giây)
-                    </h4>
-                  </div>
-                  <p className="call-script-text">{counterScript.shortScriptForCall}</p>
-                </div>
-
-                <div className="negotiate-guidance-grid">
-                  <div className="guidance-card">
-                    <h4>Luận điểm thuyết phục (Talking Points)</h4>
-                    <ul>
-                      {counterScript.talkingPoints.map((pt, i) => (
-                        <li key={`tp-${i}`}>{pt}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="guidance-card">
-                    <h4>Điểm dừng an toàn (Walk-away advice)</h4>
-                    <p className="walk-away-text">{counterScript.walkAwayAdvice}</p>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      <div className="dialog-actions">
-        <Button kind="secondary" onClick={onClose}>
-          Đóng
-        </Button>
-      </div>
-    </Dialog>
-  );
+      {activePanel === 'negotiate' && <section aria-labelledby="offer-negotiate-heading">
+        <h2 id="offer-negotiate-heading">Soạn bản nháp trao đổi đãi ngộ</h2>
+        <p className="offer-help">Tính thu nhập trước, nhập mức mong muốn và rà soát nội dung trước khi dùng. Công cụ chỉ soạn mẫu, không gửi email hoặc xác nhận nhận việc.</p>
+        <div className="offer-form-grid"><Field label="Lương cơ bản tháng mong muốn"><input type="number" min={0} step="any" value={target} onChange={event => setTarget(event.target.value)} /></Field><Field label="Giọng văn"><select value={tone} onChange={event => setTone(event.target.value as NegotiationTone)}><option value="polite_confident">Lịch sự</option><option value="collaborative">Hợp tác</option><option value="firm_competitive">Rõ ràng</option></select></Field><Field label="Điểm bạn muốn trao đổi (mỗi dòng một ý, tùy chọn)"><textarea rows={3} value={strengths} onChange={event => setStrengths(event.target.value)} /></Field><Field label="Lời mời khác đã so sánh (tùy chọn)"><select value={competitorId} onChange={event => { setCompetitorId(event.target.value); setCompetitorConfirmed(false); }}><option value="">Không nhắc lời mời khác</option>{competitors.map(offer => <option key={offer.applicationId} value={offer.applicationId}>{offer.company} · {offer.position}</option>)}</select></Field></div>
+        {competitorId && <label className="offer-confirm"><input type="checkbox" checked={competitorConfirmed} onChange={event => setCompetitorConfirmed(event.target.checked)} />Tôi đã xác nhận lời mời khác, số liệu và quyền đề cập thông tin này.</label>}
+        {(!evaluation || evaluationKey !== inputsKey) && <p>Chưa có kết quả thu nhập hiện tại. Mở phần Thu nhập để tính từ dữ liệu đã xác nhận.</p>}
+        <Button onClick={generate} disabled={Boolean(busy) || !available || !evaluation || evaluationKey !== inputsKey}>Tạo bản nháp đàm phán</Button>
+        {script && <div className="offer-script-editor">
+          {staleScript && <p role="status">Đầu vào đã thay đổi. Bản nháp cũ được giữ để bạn rà soát, chưa được tạo lại theo đầu vào mới.</p>}
+          <Field label="Tiêu đề thư"><input disabled={busy === 'negotiate'} value={script.emailSubject} onChange={event => setScript({ ...script, emailSubject: event.target.value })} /></Field>
+          <Field label="Nội dung thư đàm phán"><textarea disabled={busy === 'negotiate'} rows={12} value={script.emailBody} onChange={event => setScript({ ...script, emailBody: event.target.value })} /></Field>
+          <Button kind="secondary" onClick={() => void copy(`${script.emailSubject}\n\n${script.emailBody}`)}><Copy size={16} aria-hidden="true" />Sao chép thư</Button>
+          <Field label="Nội dung trao đổi qua điện thoại"><textarea disabled={busy === 'negotiate'} rows={5} value={script.shortScriptForCall} onChange={event => setScript({ ...script, shortScriptForCall: event.target.value })} /></Field>
+          <Button kind="secondary" onClick={() => void copy(script.shortScriptForCall)}><Copy size={16} aria-hidden="true" />Sao chép lời thoại</Button>
+          {copyMessage && <p role={copyMessage.startsWith('Không thể') ? 'alert' : 'status'}>{copyMessage}</p>}
+          <ul>{script.talkingPoints.map(text => <li key={text}>{text}</li>)}</ul>
+          {script.leverageItems.length > 0 && <ul>{script.leverageItems.map(text => <li key={text}>{text}</li>)}</ul>}
+          <p className="offer-help">{script.walkAwayAdvice}</p>
+        </div>}
+      </section>}
+      {!page && <div className="offer-dialog-actions"><Button kind="secondary" onClick={close} disabled={Boolean(busy)}>Đóng</Button></div>}
+    </div>
+  </Dialog>;
 }

@@ -8,13 +8,11 @@ import { interviewLabels } from '../components/forms';
 import { Deadline } from './Dashboard';
 import AiAssistantPanel from '../components/AiAssistantPanel';
 import ActivityTimeline from '../components/ActivityTimeline';
-import OfferEvaluationModal from '../components/OfferEvaluationModal';
 import { ResumeTailorModal } from '../components/ResumeTailorModal';
 import { FollowUpSequencerModal } from '../components/FollowUpSequencerModal';
 
 export default function Detail({
   app,
-  allOffers,
   tab,
   busy,
   onTab,
@@ -30,7 +28,6 @@ export default function Detail({
   onReady
 }: {
   app: Application;
-  allOffers?: Application[];
   tab: 'info' | 'interviews' | 'ai';
   busy: boolean;
   onTab: (tab: 'info' | 'interviews' | 'ai') => void;
@@ -42,10 +39,9 @@ export default function Detail({
   onDeleteInterview: (round: Interview) => void;
   onStatus: (status: Status) => void;
   notify?: (message: string, isError?: boolean) => void;
-  onTool: (tool: 'company' | 'contacts') => void;
+  onTool: (tool: 'company' | 'contacts' | 'offer') => void;
   onReady: () => void;
 }) {
-  const [showOfferModal, setShowOfferModal] = useState(false);
   const [showTailorModal, setShowTailorModal] = useState(false);
   const [showFollowUpModal, setShowFollowUpModal] = useState(false);
   const tabs: ('info' | 'interviews' | 'ai')[] = ['info', 'interviews', 'ai'];
@@ -101,11 +97,11 @@ export default function Detail({
           <div className="offer-celebration-content">
             <span className="offer-celebration-badge">
               <Sparkles size={18} />
-              <strong>Chúc mừng! Bạn đã nhận được Thư mời nhận việc (Offer)</strong>
+              <strong>Thư mời nhận việc (Offer)</strong>
             </span>
-            <p>Phân tích tổng thu nhập năm (TC), đánh giá phúc lợi, so sánh các cơ hội và tạo kịch bản đàm phán thù lao tối ưu với AI.</p>
+            <p>Tính thu nhập từ các khoản đã xác nhận, tự đánh giá ưu tiên và soạn bản nháp trao đổi đãi ngộ.</p>
           </div>
-          <Button kind="primary" onClick={() => setShowOfferModal(true)}>
+          <Button kind="primary" id={`tool-offer-${app.id}`} onClick={() => onTool('offer')}>
             <Award size={16} />Đánh giá Offer & Đàm phán
           </Button>
         </aside>
@@ -279,15 +275,6 @@ export default function Detail({
 
       {tab === 'ai' && (
         <AiAssistantPanel app={app} notify={notify} />
-      )}
-
-      {showOfferModal && (
-        <OfferEvaluationModal
-          application={app}
-          allOffers={allOffers}
-          onClose={() => setShowOfferModal(false)}
-          notify={notify}
-        />
       )}
 
       {showTailorModal && (

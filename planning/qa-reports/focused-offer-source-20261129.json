@@ -1,0 +1,66 @@
+[
+    {
+        "path":  "packages/jobtrack-contract/src/types.ts",
+        "sha256":  "ab2f33f5da514213e9b1634f8d8dadb52d0f7cc6b2648ff89d1d4c227dca9ea4"
+    },
+    {
+        "path":  "packages/jobtrack-contract/src/offer-evaluator.ts",
+        "sha256":  "6dc309481ffdbe78e750f6cd5f237befcf4ec0a1cbeb0abbc4393b0070c0d043"
+    },
+    {
+        "path":  "packages/jobtrack-contract/src/validators.ts",
+        "sha256":  "027096679c88aa1eb752156767cbd5ea622e2fb73c9e9d25bf6dd75c754e3956"
+    },
+    {
+        "path":  "packages/jobtrack-contract/src/contract.test.ts",
+        "sha256":  "629ff5fc02da9b6cfeb56bd6a2b1b26a079001342aca87285fbe52459492a728"
+    },
+    {
+        "path":  "packages/jobtrack-contract/src/offer-evaluator-truth.test.ts",
+        "sha256":  "213f9b6a1c7ea041a768eaa1e55dc9b025dc2cad314711ceae1f112882892687"
+    },
+    {
+        "path":  "apps/api/src/services/ai-pro-service.ts",
+        "sha256":  "dde13d614b0c3477f04cad6fb1eb41b9c99926984741bac7dc60fe2939813f67"
+    },
+    {
+        "path":  "apps/api/src/offer-evaluation.test.ts",
+        "sha256":  "6225419a15e3b9857d3b015fb332d557627e8dd30b86aba4789d12cdb185cafd"
+    },
+    {
+        "path":  "apps/api/src/offer-evaluation-honesty.test.ts",
+        "sha256":  "a1f84191797e1cfbe5517fb53e0830e3aa429e65f76792a814b73889dde9e99b"
+    },
+    {
+        "path":  "apps/web/src/components/OfferEvaluationModal.tsx",
+        "sha256":  "bf667b857abf750e12f5cb3d71a92963a404c015155403933892c08773f736ab"
+    },
+    {
+        "path":  "apps/web/src/views/OfferPage.tsx",
+        "sha256":  "40afcf7c52af70479fddc4665818cfa2558c91e63e989e1762b0f3143023cd9c"
+    },
+    {
+        "path":  "apps/web/src/views/Offer.css",
+        "sha256":  "6928f1834b4afaa73eec530d814e404a774b6a8fbd84ce3ab316aa073f1a4a80"
+    },
+    {
+        "path":  "apps/web/src/JobTrack.tsx",
+        "sha256":  "c5ffc576c0a47cfd24d4ae44fe8ea072328d7a24c56f3ffb2927bbc75288cd3a"
+    },
+    {
+        "path":  "apps/web/src/views/Detail.tsx",
+        "sha256":  "34f78ae94382cc750eb7ec5d3a96d8d161aa357cf9b573fe9108bd5cae9e542d"
+    },
+    {
+        "path":  "apps/web/src/repositories/ai.ts",
+        "sha256":  "cdae05774f9796096b4cfc96a7817c426dc279a0647f61b43abbc207d8c6c645"
+    },
+    {
+        "path":  "apps/web/src/offer-evaluation.test.ts",
+        "sha256":  "68411059678ac99fe358fa3c8f11590cd6bbab180e601eef4dd851066aeda6dc"
+    },
+    {
+        "path":  "apps/web/e2e/offer-workspace.spec.ts",
+        "sha256":  "58a421c431ff2a7065519c41d49396a0f50bd132ef1c044c992028cb52bdffe4"
+    }
+]

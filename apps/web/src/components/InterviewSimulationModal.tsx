@@ -4,14 +4,11 @@ import {
   X,
   Play,
   Pause,
-  Award,
-  Sparkles,
   ChevronRight,
   RotateCcw,
   Trash2,
   Plus,
   Cpu,
-  CheckCircle2,
   AlertCircle,
   HelpCircle,
   Clock,
@@ -59,6 +56,19 @@ const PRESETS = [
   }
 ];
 
+function getSelfReviewPrompts(track: SimulationTrack): string[] {
+  if (track === 'behavioral_star') {
+    return ['Bối cảnh và mục tiêu đã rõ chưa?', 'Bạn đã nêu hành động cụ thể của mình chưa?', 'Kết quả và điều rút ra đã được giải thích chưa?'];
+  }
+  if (track === 'system_design') {
+    return ['Yêu cầu và giả định đã được nêu chưa?', 'Kiến trúc và luồng dữ liệu đã rõ chưa?', 'Bạn đã nói về đánh đổi và phương án thay thế chưa?'];
+  }
+  if (track === 'technical_deepdive') {
+    return ['Vấn đề kỹ thuật và nguyên nhân đã rõ chưa?', 'Bạn đã giải thích quyết định và lựa chọn khác chưa?', 'Cách xác minh kết quả đã được nêu chưa?'];
+  }
+  return ['Bối cảnh và các bên liên quan đã rõ chưa?', 'Bạn đã giải thích cách trao đổi hoặc xử lý khác biệt chưa?', 'Kết quả và bài học đã được nêu chưa?'];
+}
+
 export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> = ({ isOpen = true, page = false, onClose }) => {
   const [sessions, setSessions] = useState<SimulationSessionDTO[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
@@ -75,7 +85,6 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
   const [secondsRemaining, setSecondsRemaining] = useState(120);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [lastTurnEvaluation, setLastTurnEvaluation] = useState<TurnEvaluationDTO | null>(null);
-  const [showExemplar, setShowExemplar] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [evaluating, setEvaluating] = useState(false);
@@ -130,7 +139,6 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
     setSecondsElapsed(0);
     setAnswerText('');
     setLastTurnEvaluation(null);
-    setShowExemplar(false);
     setIsTimerRunning(true);
   }
 
@@ -257,11 +265,11 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
             </div>
             <div>
               <div className="simulation-title-row">
-                <h2 className="simulation-modal-title">Giả lập phiên phỏng vấn nhiều lượt</h2>
-                <span className="simulation-studio-badge">Studio Live</span>
+                <h2 className="simulation-modal-title">Luyện phỏng vấn</h2>
+                <span className="simulation-studio-badge">Câu hỏi mẫu</span>
               </div>
               <p className="simulation-modal-sub">
-                Luyện phản xạ thời gian thực, đánh giá câu trả lời chuẩn STAR & kiến trúc kỹ thuật cao cấp
+                Câu hỏi được tạo từ mẫu có sẵn, không dùng AI. Trang này hiển thị lịch sử luyện tập, không hiển thị điểm số hoặc xếp loại.
               </p>
             </div>
           </div>
@@ -342,7 +350,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
             <div className="simulation-setup-view">
               <div className="simulation-preset-section">
                 <div className="simulation-section-title">
-                  <Flame size={16} /> Chọn Nhanh Kịch Bản Thực Chiến
+                  <Flame size={16} /> Chọn nhanh cấu hình luyện tập
                 </div>
                 <div className="simulation-preset-grid">
                   {PRESETS.map((p, idx) => (
@@ -472,7 +480,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                       <RotateCcw className="spin-icon" size={18} />
                     ) : (
                       <>
-                        <Play size={18} /> Khởi Động Phiên Giả Lập Live
+                        <Play size={18} /> Bắt đầu luyện tập
                       </>
                     )}
                   </button>
@@ -541,7 +549,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
               <div className="arena-question-card">
                 <div className="arena-question-header">
                   <HelpCircle size={18} className="arena-q-icon" />
-                  <span className="arena-q-title">Câu hỏi phỏng vấn mô phỏng:</span>
+                  <span className="arena-q-title">Câu hỏi luyện tập mẫu:</span>
                 </div>
                 <div className="arena-q-text">{currentQuestion}</div>
               </div>
@@ -549,70 +557,26 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
               {lastTurnEvaluation ? (
                 <div className="arena-feedback-card">
                   <div className="feedback-header">
-                    <div className="feedback-score-badge">
-                      <Award size={20} />
-                      <span className="score-num">{lastTurnEvaluation.compositeScore}</span>
-                      <span className="score-max">/100</span>
-                    </div>
                     <div>
-                      <h4 className="feedback-title">Phản hồi theo tiêu chí mô phỏng</h4>
-                      <p className="feedback-sub">Phản hồi dựa trên chuẩn mực tuyển dụng cấp cao</p>
+                      <h4 className="feedback-title">Câu trả lời đã được lưu</h4>
+                      <p className="feedback-sub">Các gợi ý bên dưới giúp bạn tự rà soát. Trang này không hiển thị điểm số hoặc xếp loại.</p>
                     </div>
                   </div>
 
-                  <div className="feedback-rubric-row">
-                    <div className="rubric-pill">
-                      <span className="rubric-name">Cấu trúc STAR</span>
-                      <span className="rubric-val">{lastTurnEvaluation.structureScore}/100</span>
-                    </div>
-                    <div className="rubric-pill">
-                      <span className="rubric-name">Độ sâu kỹ thuật</span>
-                      <span className="rubric-val">{lastTurnEvaluation.technicalDepthScore}/100</span>
-                    </div>
-                    <div className="rubric-pill">
-                      <span className="rubric-name">Số liệu định lượng</span>
-                      <span className="rubric-val">{lastTurnEvaluation.metricImpactScore}/100</span>
-                    </div>
-                  </div>
-
-                  <div className="feedback-lists-grid">
-                    <div className="feedback-list-col strengths">
-                      <div className="list-title">
-                        <CheckCircle2 size={16} /> Điểm sáng ghi nhận
-                      </div>
-                      <ul>
-                        {lastTurnEvaluation.strengths.map((str, idx) => (
-                          <li key={idx}>{str}</li>
-                        ))}
-                      </ul>
-                    </div>
-
+                  <div className="feedback-lists-grid self-review-grid">
                     <div className="feedback-list-col gaps">
                       <div className="list-title">
-                        <AlertCircle size={16} /> Điểm cần bứt phá
+                        <HelpCircle size={16} /> Tự hỏi trước khi tiếp tục
                       </div>
                       <ul>
-                        {lastTurnEvaluation.improvements.map((imp, idx) => (
-                          <li key={idx}>{imp}</li>
-                        ))}
+                        {getSelfReviewPrompts(activeSession.track).map(prompt => <li key={prompt}>{prompt}</li>)}
+                        <li>Kết quả hoặc ví dụ bạn nêu có thể kiểm chứng không?</li>
                       </ul>
                     </div>
                   </div>
 
-                  <div className="exemplar-section">
-                    <button
-                      type="button"
-                      className="exemplar-toggle-btn"
-                      onClick={() => setShowExemplar(prev => !prev)}
-                    >
-                      <Sparkles size={16} />
-                      {showExemplar ? 'Ẩn câu trả lời mẫu chuẩn mực' : 'Xem câu trả lời mẫu đạt 95+ điểm'}
-                    </button>
-                    {showExemplar && (
-                      <div className="exemplar-box">
-                        <div className="exemplar-content">{lastTurnEvaluation.exemplarAnswer}</div>
-                      </div>
-                    )}
+                  <div className="turn-a">
+                    <strong>Câu trả lời đã lưu:</strong> {lastTurnEvaluation.answer}
                   </div>
 
                   <div className="feedback-actions">
@@ -626,7 +590,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                         className="arena-next-btn report"
                         onClick={() => setViewMode('report')}
                       >
-                        <FileCheck size={16} /> Xem Báo Cáo Sẵn Sàng (Final Report)
+                        <FileCheck size={16} /> Xem tổng kết buổi luyện tập
                       </button>
                     )}
                   </div>
@@ -646,7 +610,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                     className="arena-textarea"
                     value={answerText}
                     onChange={e => setAnswerText(e.target.value)}
-                    placeholder="Trình bày theo cấu trúc STAR: Bối cảnh (Situation), Nhiệm vụ (Task), Hành động kỹ thuật cụ thể (Action), Kết quả định lượng bằng % hoặc latency/throughput (Result)..."
+                    placeholder="Nếu phù hợp, trình bày bối cảnh, mục tiêu, hành động và kết quả có thể kiểm chứng. Không thêm số liệu nếu bạn không có căn cứ."
                     rows={8}
                     autoFocus
                   />
@@ -668,11 +632,11 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                     >
                       {evaluating ? (
                         <>
-                          <RotateCcw className="spin-icon" size={16} /> Đang đánh giá câu trả lời theo tiêu chí...
+                          <RotateCcw className="spin-icon" size={16} /> Đang lưu câu trả lời…
                         </>
                       ) : (
                         <>
-                          <Sparkles size={16} /> Nộp Bài & Chấm Điểm Tức Thì
+                          <FileCheck size={16} /> Lưu câu trả lời &amp; tự rà soát
                         </>
                       )}
                     </button>
@@ -687,71 +651,28 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
               {activeSession.report ? (
                 <>
                   <div className="report-hero-card">
-                    <div className="report-score-gauge">
-                      <div className="gauge-val">{activeSession.report.overallScore}</div>
-                      <div className="gauge-label">Điểm Trung Bình</div>
-                    </div>
                     <div className="report-hero-details">
-                      <div className="report-grade-badge">
-                        Xếp loại: <strong>{activeSession.report.readinessGrade}</strong>
-                      </div>
                       <h3 className="report-role-title">
                         {activeSession.targetRole} @ {activeSession.targetCompany}
                       </h3>
-                      <p className="report-summary-text">{activeSession.report.summary}</p>
-                    </div>
-                  </div>
-
-                  <div className="report-focus-callout">
-                    <div className="focus-header">
-                      <Sparkles size={18} /> Khuyến Nghị Hành Động Trọng Tâm:
-                    </div>
-                    <div className="focus-body">{activeSession.report.recommendedFocus}</div>
-                  </div>
-
-                  <div className="report-columns-grid">
-                    <div className="report-col strengths">
-                      <h4 className="col-title">
-                        <CheckCircle2 size={16} /> Điểm Mạnh Tiêu Biểu
-                      </h4>
-                      <ul>
-                        {activeSession.report.topStrengths.map((str, idx) => (
-                          <li key={idx}>{str}</li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="report-col gaps">
-                      <h4 className="col-title">
-                        <AlertCircle size={16} /> Lỗ Hổng Cần Khắc Phục
-                      </h4>
-                      <ul>
-                        {activeSession.report.keyGaps.map((gap, idx) => (
-                          <li key={idx}>{gap}</li>
-                        ))}
-                      </ul>
+                      <p className="report-summary-text">Đã lưu {activeSession.turns.length} câu trả lời cùng thời gian thực hành. Phần tổng kết này chỉ hiển thị lịch sử luyện tập.</p>
                     </div>
                   </div>
 
                   <div className="report-turn-history-section">
-                    <h4 className="turn-history-title">Chi Tiết Từng Lượt Trả Lời ({activeSession.turns.length})</h4>
+                    <h4 className="turn-history-title">Lịch sử câu hỏi và câu trả lời ({activeSession.turns.length})</h4>
                     <div className="turn-history-list">
                       {activeSession.turns.map((t, idx) => (
                         <div key={idx} className="turn-history-card">
                           <div className="turn-card-header">
                             <span className="turn-index">Câu {t.turnNumber || idx + 1}</span>
-                            <span className="turn-score">{t.compositeScore}/100</span>
+                            <span className="turn-score">{t.timeTakenSeconds}s</span>
                           </div>
                           <div className="turn-q">{t.question}</div>
                           <div className="turn-a">
                             <strong>Bạn:</strong> {t.answer}
                           </div>
-                          <div className="turn-metrics">
-                            <span>STAR: {t.structureScore}</span>
-                            <span>Kỹ thuật: {t.technicalDepthScore}</span>
-                            <span>Số liệu: {t.metricImpactScore}</span>
-                            <span>Thời gian: {t.timeTakenSeconds}s</span>
-                          </div>
+                          <div className="turn-metrics"><span>Thời gian thực hành</span></div>
                         </div>
                       ))}
                     </div>
@@ -779,7 +700,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                 </>
               ) : (
                 <div className="report-empty">
-                  <p>Phiên phỏng vấn chưa có báo cáo tổng kết.</p>
+                  <p>Buổi luyện tập chưa có câu trả lời nào được lưu.</p>
                   <button type="button" className="simulation-new-btn" onClick={() => setViewMode('arena')}>
                     Quay lại phòng phỏng vấn
                   </button>

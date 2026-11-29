@@ -1806,6 +1806,7 @@ h1,h2,h3,.dialog-header h2,.page-heading h1,.auth-form h2,.focus-panel h3,.sched
 .rubric-val{font-size:13px;font-weight:800;color:var(--slate-800)}
 
 .feedback-lists-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.feedback-lists-grid.self-review-grid{grid-template-columns:1fr}
 .feedback-list-col{padding:14px;border-radius:10px}
 .feedback-list-col.strengths{background:var(--green-50);border:1px solid var(--green-200)}
 .feedback-list-col.gaps{background:var(--amber-50);border:1px solid var(--amber-100)}

@@ -69,14 +69,11 @@ export const DEFAULT_FOLLOW_UP_TEMPLATES: FollowUpTemplateDTO[] = [
     tone: 'polite_check_in',
     name: 'Thăm dò tiến độ sau khi nộp hồ sơ (5-7 ngày)',
     recommendedWaitDays: 5,
-    subjectTemplate: 'Thăm dò tiến độ hồ sơ ứng tuyển vị trí {{position}} - {{candidateName}}',
+    subjectTemplate: 'Trao đổi về vị trí {{position}} tại {{company}}',
     bodyTemplate:
       'Kính gửi {{recruiterName}},\n\n' +
-      'Tôi là {{candidateName}}. Vào ngày {{appliedDate}}, tôi đã nộp hồ sơ ứng tuyển vị trí {{position}} tại {{company}}.\n\n' +
-      'Tôi rất hào hứng với cơ hội được đóng góp vào các dự án công nghệ của quý công ty. Tôi xin phép gửi email này để hỏi thăm tiến độ xét duyệt hồ sơ của mình.\n\n' +
-      'Nếu quý công ty cần bổ sung thêm tài liệu hoặc thông tin về kinh nghiệm của tôi, tôi rất sẵn lòng cung cấp.\n\n' +
-      'Xin chân thành cảm ơn và chúc {{recruiterName}} một tuần làm việc hiệu quả.\n\n' +
-      'Trân trọng,\n{{candidateName}}'
+      'Tôi viết email để hỏi thêm thông tin về vị trí {{position}} tại {{company}}. Nếu có cập nhật hoặc cần thêm thông tin từ tôi, mong anh/chị cho biết.\n\n' +
+      '{{interviewRound}}{{discussionHighlight}}{{additionalNotes}}Trân trọng,'
   },
   {
     id: 'tpl-applied-value-add',
@@ -84,13 +81,11 @@ export const DEFAULT_FOLLOW_UP_TEMPLATES: FollowUpTemplateDTO[] = [
     tone: 'value_add',
     name: 'Bổ sung sản phẩm / dự án nổi bật (Value-Add)',
     recommendedWaitDays: 7,
-    subjectTemplate: 'Bổ sung dự án thực tế liên quan đến vị trí {{position}} tại {{company}} - {{candidateName}}',
+    subjectTemplate: 'Bổ sung thông tin về vị trí {{position}} tại {{company}}',
     bodyTemplate:
       'Kính gửi {{recruiterName}},\n\n' +
-      'Tôi là {{candidateName}}. Vừa qua tôi đã gửi hồ sơ ứng tuyển cho vị trí {{position}} tại {{company}}.\n\n' +
-      'Gần đây tôi vừa hoàn thiện một dự án liên quan trực tiếp đến định hướng kỹ thuật của quý công ty ({{discussionHighlight}}). Tôi tin rằng kinh nghiệm giải quyết bài toán này sẽ mang lại giá trị thiết thực cho đội ngũ của {{company}}.\n\n' +
-      'Tôi rất mong có dịp được trao đổi trực tiếp hơn với quý công ty trong buổi phỏng vấn sắp tới.\n\n' +
-      'Trân trọng,\n{{candidateName}}'
+      'Tôi muốn bổ sung thông tin liên quan đến vị trí {{position}} tại {{company}}. Mong anh/chị cho biết nếu cần thêm thông tin từ tôi.\n\n' +
+      '{{interviewRound}}{{discussionHighlight}}{{additionalNotes}}Trân trọng,'
   },
   {
     id: 'tpl-interview-thank-you',
@@ -98,13 +93,11 @@ export const DEFAULT_FOLLOW_UP_TEMPLATES: FollowUpTemplateDTO[] = [
     tone: 'post_interview_thank_you',
     name: 'Thư cảm ơn sau buổi phỏng vấn (Trong 24 giờ)',
     recommendedWaitDays: 1,
-    subjectTemplate: 'Thư cảm ơn buổi phỏng vấn vị trí {{position}} tại {{company}} - {{candidateName}}',
+    subjectTemplate: 'Lời cảm ơn về cơ hội trao đổi cho vị trí {{position}} tại {{company}}',
     bodyTemplate:
       'Kính gửi {{recruiterName}},\n\n' +
-      'Tôi xin chân thành cảm ơn {{recruiterName}} và ban tuyển dụng {{company}} đã dành thời gian trao đổi với tôi về vị trí {{position}} trong buổi phỏng vấn hôm nay.\n\n' +
-      'Tôi rất ấn tượng với chia sẻ của anh/chị về {{discussionHighlight}}. Buổi trò chuyện càng củng cố niềm tin của tôi rằng kinh nghiệm và kỹ năng của tôi hoàn toàn phù hợp để đồng hành cùng các mục tiêu phát triển của công ty.\n\n' +
-      'Tôi rất mong chờ bước phản hồi tiếp theo từ phía {{company}}.\n\n' +
-      'Trân trọng chúc {{recruiterName}} nhiều sức khỏe và thành công,\n{{candidateName}}'
+      'Tôi xin cảm ơn anh/chị đã quan tâm đến việc trao đổi về vị trí {{position}} tại {{company}}. Mong anh/chị cho biết nếu có thông tin cần tôi bổ sung.\n\n' +
+      '{{interviewRound}}{{discussionHighlight}}{{additionalNotes}}Trân trọng,'
   },
   {
     id: 'tpl-interview-follow-up',
@@ -112,13 +105,11 @@ export const DEFAULT_FOLLOW_UP_TEMPLATES: FollowUpTemplateDTO[] = [
     tone: 'polite_check_in',
     name: 'Hỏi thăm kết quả vòng phỏng vấn (Sau 4-5 ngày)',
     recommendedWaitDays: 4,
-    subjectTemplate: 'Hỏi thăm kết quả buổi phỏng vấn vòng {{interviewRound}} - Vị trí {{position}} - {{candidateName}}',
+    subjectTemplate: 'Hỏi thêm thông tin về vị trí {{position}} tại {{company}}',
     bodyTemplate:
       'Kính gửi {{recruiterName}},\n\n' +
-      'Tôi xin phép gửi email để hỏi thăm tình hình đánh giá kết quả buổi phỏng vấn vòng {{interviewRound}} cho vị trí {{position}} vừa qua.\n\n' +
-      'Tôi vẫn rất quan tâm và mong muốn được trở thành một phần trong đội ngũ phát triển của {{company}}. Nếu cần trao đổi thêm bất kỳ thông tin nào, tôi luôn sẵn sàng kết nối.\n\n' +
-      'Cảm ơn {{recruiterName}} rất nhiều!\n\n' +
-      'Trân trọng,\n{{candidateName}}'
+      'Tôi muốn hỏi thêm thông tin về vị trí {{position}} tại {{company}}. Mong anh/chị chia sẻ cập nhật khi thuận tiện.\n\n' +
+      '{{interviewRound}}{{discussionHighlight}}{{additionalNotes}}Trân trọng,'
   },
   {
     id: 'tpl-offer-follow-up',
@@ -126,13 +117,11 @@ export const DEFAULT_FOLLOW_UP_TEMPLATES: FollowUpTemplateDTO[] = [
     tone: 'offer_follow_up',
     name: 'Trao đổi & xác nhận đề nghị công việc (Offer Follow-up)',
     recommendedWaitDays: 2,
-    subjectTemplate: 'Trao đổi về Thư mời nhận việc (Offer Letter) - Vị trí {{position}} - {{candidateName}}',
+    subjectTemplate: 'Trao đổi về đề nghị công việc cho vị trí {{position}} tại {{company}}',
     bodyTemplate:
       'Kính gửi {{recruiterName}},\n\n' +
-      'Tôi xin cảm ơn {{company}} đã tin tưởng và gửi Thư mời nhận việc cho vị trí {{position}}.\n\n' +
-      'Tôi đang cân nhắc các điều khoản chi tiết và rất hào hứng với cơ hội hợp tác. {{additionalNotes}}\n\n' +
-      'Tôi hy vọng có thể trao đổi ngắn với anh/chị qua điện thoại hoặc email để làm rõ một số điểm trước khi đưa ra quyết định chính thức.\n\n' +
-      'Trân trọng,\n{{candidateName}}'
+      'Tôi muốn trao đổi thêm về đề nghị công việc cho vị trí {{position}} tại {{company}}. Mong anh/chị cho biết cách thuận tiện để trao đổi.\n\n' +
+      '{{interviewRound}}{{discussionHighlight}}{{additionalNotes}}Trân trọng,'
   }
 ];
 
@@ -197,48 +186,33 @@ export function generateFollowUpEmail(input: GenerateFollowUpInput): GeneratedFo
   const stage = input.stage || 'Applied';
   const tone = input.tone || 'polite_check_in';
 
-  let template = DEFAULT_FOLLOW_UP_TEMPLATES.find(
-    t => t.stage === stage && t.tone === tone
-  );
-
-  if (!template) {
-    template = DEFAULT_FOLLOW_UP_TEMPLATES.find(t => t.stage === stage) || DEFAULT_FOLLOW_UP_TEMPLATES[0];
-  }
-
+  const exactTemplate = DEFAULT_FOLLOW_UP_TEMPLATES.find(t => t.stage === stage && t.tone === tone);
+  const cadenceTemplate = exactTemplate || DEFAULT_FOLLOW_UP_TEMPLATES.find(t => t.stage === stage) || DEFAULT_FOLLOW_UP_TEMPLATES[0];
+  const explicitToneTemplate = DEFAULT_FOLLOW_UP_TEMPLATES.find(t => t.tone === tone);
+  const template = exactTemplate || (tone === 'value_add' || tone === 'post_interview_thank_you' || tone === 'offer_follow_up' ? explicitToneTemplate : undefined);
+  const neutralSubject = 'Trao đổi về vị trí {{position}} tại {{company}}';
+  const neutralBody = 'Kính gửi {{recruiterName}},\n\n' +
+    'Tôi viết email để hỏi thêm thông tin về vị trí {{position}} tại {{company}}. Mong anh/chị cho biết nếu có thông tin cần tôi bổ sung.\n\n' +
+    '{{interviewRound}}{{discussionHighlight}}{{additionalNotes}}Trân trọng,';
+  const hasText = (value: string | undefined): value is string => typeof value === 'string' && value.trim().length > 0;
   const vars: Record<string, string> = {
-    company: input.company || 'quý công ty',
-    position: input.position || 'vị trí ứng tuyển',
-    candidateName: input.candidateName || 'Ứng viên',
-    recruiterName: input.recruiterName || 'Bộ phận Tuyển dụng ' + (input.company || ''),
-    appliedDate: 'vừa qua',
-    interviewRound: input.interviewRound || 'Kỹ thuật',
-    discussionHighlight: input.discussionHighlight || 'định hướng phát triển sản phẩm',
-    additionalNotes: input.additionalNotes || 'Tôi có một số thắc mắc về kế hoạch onboarding và thời điểm bắt đầu.'
+    company: hasText(input.company) ? input.company : 'quý công ty',
+    position: hasText(input.position) ? input.position : 'vị trí tuyển dụng',
+    recruiterName: hasText(input.recruiterName) ? input.recruiterName : 'Bộ phận Tuyển dụng',
+    interviewRound: hasText(input.interviewRound) ? `Thông tin vòng phỏng vấn: ${input.interviewRound}\n\n` : '',
+    discussionHighlight: hasText(input.discussionHighlight) ? `Nội dung muốn trao đổi: ${input.discussionHighlight}\n\n` : '',
+    additionalNotes: hasText(input.additionalNotes) ? `${input.additionalNotes}\n\n` : ''
   };
-
-  let subject = template.subjectTemplate;
-  let body = template.bodyTemplate;
-
-  for (const [k, v] of Object.entries(vars)) {
-    subject = subject.replaceAll(`{{${k}}}`, v);
-    body = body.replaceAll(`{{${k}}}`, v);
-  }
-
-  const suggestions: string[] = [
-    'Gửi email vào các khung giờ vàng (8:30 - 9:30 sáng hoặc 13:30 - 14:00 chiều các ngày Thứ Ba đến Thứ Năm).',
-    'Giữ email ngắn gọn dưới 150 từ để người phụ trách tuyển dụng dễ nắm bắt và phản hồi nhanh trên thiết bị di động.',
-    'Luôn kiểm tra lại tên nhà tuyển dụng và tên công ty trước khi bấm gửi.'
-  ];
-
-  if (stage === 'Interview') {
-    suggestions.unshift('Gửi thư cảm ơn trong vòng 24 giờ sau khi phỏng vấn để tạo ấn tượng về sự chuyên nghiệp và nhiệt huyết.');
-  }
-
+  const render = (text: string): string => text.replace(/\{\{(company|position|recruiterName|interviewRound|discussionHighlight|additionalNotes)\}\}/g, (_match, key: string) => vars[key]);
   return {
-    subject,
-    body,
-    recommendedWaitDays: template.recommendedWaitDays,
-    keySuggestions: suggestions
+    subject: render(template?.subjectTemplate || neutralSubject) + (hasText(input.candidateName) ? ` - ${input.candidateName}` : ''),
+    body: render(template?.bodyTemplate || neutralBody) + (hasText(input.candidateName) ? `\n${input.candidateName}` : ''),
+    recommendedWaitDays: cadenceTemplate.recommendedWaitDays,
+    keySuggestions: [
+      'Kiểm tra tên người nhận, công ty và vị trí trước khi gửi.',
+      'Chỉ giữ các thông tin đúng với tình huống thực tế và nội dung bạn đã cung cấp.',
+      'Đối chiếu thời điểm liên hệ với lịch đã thống nhất với người nhận, nếu có.'
+    ]
   };
 }
 

@@ -2,21 +2,11 @@ import { FeatureSurface } from './FeatureSurface';
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   FileCheck,
-  Sparkles,
-  TrendingUp,
-  CheckCircle2,
-  AlertCircle,
   Copy,
   Check,
   X,
-  Layers,
   ChevronRight,
-  Flame,
-  ArrowRight,
-  ShieldCheck,
-  RefreshCw,
   Search,
-  BookOpen,
   Download,
   FileText,
   Printer,
@@ -25,55 +15,12 @@ import {
 import { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, BorderStyle } from 'docx';
 import type { Application } from '../domain.ts';
 import {
-  type AtsKeywordCategory,
-  type KeywordImportance,
-  type AtsComponentKey,
-  type AtsScoreResultDTO,
-  type BulletVariantType,
   type OptimizedResumeVariantDTO,
-  type BulletOptimizationProposalDTO,
   diagnoseAtsKeywordGaps,
-  extractBulletsFromResume,
-  rewriteBulletPointsXyz,
   synthesizeOptimizedResume
 } from '../domain.ts';
 import { resumeOptimizerRepository } from '../data.ts';
 import { useWorkspaceGuard, type RegisterWorkspaceGuard } from './useWorkspaceGuard';
-
-const ATS_COMPONENT_META: Record<AtsComponentKey, { title: string; desc: string }> = {
-  keyword_match: {
-    title: '1. Từ khoá JD',
-    desc: 'Tỷ lệ từ khoá trong mô tả công việc có mặt trong CV'
-  },
-  skills_coverage: {
-    title: '2. Kỹ năng kỹ thuật',
-    desc: 'Mức độ phủ kỹ năng kỹ thuật yêu cầu trên hồ sơ'
-  },
-  title_match: {
-    title: '3. Khớp chức danh',
-    desc: 'Độ khớp giữa chức danh JD và tiêu đề / kinh nghiệm CV'
-  },
-  section_completeness: {
-    title: '4. Cấu trúc 3 mục',
-    desc: 'Kiểm tra đủ Tóm tắt, Kinh nghiệm và Kỹ năng'
-  },
-  bullet_quality: {
-    title: '5. Chất lượng bullet',
-    desc: 'Động từ hành động, số liệu cụ thể và độ dài đủ ý'
-  }
-};
-
-function describeMatchSummary(breakdown: AtsScoreResultDTO | null, fallbackScore: number | null): string {
-  const score = breakdown ? breakdown.score : fallbackScore;
-  if (score === null) {
-    return 'Chưa đủ dữ liệu từ CV hoặc JD để chấm điểm.';
-  }
-  const scoredCount = breakdown ? breakdown.subScores.filter(s => s.score !== null).length : 0;
-  const countNote = breakdown ? ` (${scoredCount}/${breakdown.subScores.length} thành phần đã chấm)` : '';
-  if (score >= 80) return `Mức khớp cao trên các thành phần đo được${countNote}.`;
-  if (score >= 60) return `Mức khớp trung bình${countNote} — bổ sung từ khoá và số liệu còn thiếu bên dưới.`;
-  return `Mức khớp thấp${countNote} — cần bổ sung từ khoá trọng yếu và chi tiết kinh nghiệm.`;
-}
 
 interface ResumeOptimizerModalProps {
   isOpen?: boolean;
@@ -131,7 +78,6 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [optimization, setOptimization] = useState<OptimizedResumeVariantDTO | null>(null);
 
-  const [selectedVariantTypes, setSelectedVariantTypes] = useState<Record<string, BulletVariantType>>({});
   const [acceptedBullets, setAcceptedBullets] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
   const [actionError, setActionError] = useState('');
@@ -259,12 +205,11 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
       }
       setOptimization(res);
       setAnalyzedSource(requestedSource);
-      setSelectedVariantTypes({});
       setAcceptedBullets({});
       setSavedEdits('{}');
 
       setActiveStep('studio');
-      notify?.('Đã đối chiếu CV và JD. Nội dung CV gốc được giữ nguyên cho tới khi bạn sửa hoặc xác nhận gợi ý.');
+      notify?.('Đã đối chiếu cụm từ trong CV và JD. Nội dung CV gốc được giữ nguyên cho tới khi bạn chỉnh sửa.');
     } catch (err) {
       if (mounted.current && requestId === analysisRequest.current && currentSource.current === requestedSource) setActionError((err as Error).message || 'Lỗi khi chẩn đoán CV.');
     } finally {
@@ -273,13 +218,6 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
         if (mounted.current) setIsAnalyzing(false);
       }
     }
-  };
-
-  const handleSelectVariant = (proposalId: string, variant: BulletVariantType) => {
-    setSelectedVariantTypes(prev => ({
-      ...prev,
-      [proposalId]: variant
-    }));
   };
 
   const synthesizedPreview = useMemo(() => {
@@ -297,17 +235,6 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
       jobTitle: effectiveJobTitle
     });
   }, [optimization, synthesizedPreview]);
-
-  const activeAtsBreakdown = useMemo(() => {
-    if (!optimization) return null;
-    return liveAtsDiagnostic?.atsBreakdown ?? optimization.diagnosticResult.atsBreakdown ?? null;
-  }, [optimization, liveAtsDiagnostic]);
-
-  const liveAtsScore = useMemo(() => {
-    if (!optimization) return null;
-    if (activeAtsBreakdown) return activeAtsBreakdown.score;
-    return liveAtsDiagnostic ? liveAtsDiagnostic.atsScore : optimization.diagnosticResult.atsScore;
-  }, [optimization, activeAtsBreakdown, liveAtsDiagnostic]);
 
   const handleCopySynthesized = async () => {
     try {
@@ -333,7 +260,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    notify?.(`Đã tải xuống bản CV tối ưu dạng .${ext}!`);
+    notify?.(`Đã tải xuống bản CV dạng .${ext}.`);
   };
 
   const handleDownloadDocx = async () => {
@@ -423,7 +350,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      notify?.('Đã xuất file Word (.docx) chuẩn ATS thành công!');
+      notify?.('Đã xuất file Word (.docx) thành công. Hãy kiểm tra lại bố cục trước khi gửi.');
     } catch (err) {
       notify?.('Không thể tạo file Word: ' + (err as Error).message, true);
     }
@@ -542,7 +469,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
       if (!mounted.current) return;
       setSavedEdits(editKey);
       setSaveMessage('Đã lưu thay đổi CV.');
-      notify?.('Đã lưu bản tối ưu hóa CV thành công!');
+      notify?.('Đã lưu các chỉnh sửa CV thành công.');
     } catch (err) {
       if (mounted.current) setActionError(`Chưa lưu được CV. ${(err as Error).message || 'Vui lòng thử lại.'} Bản nháp vẫn được giữ trên màn hình.`);
     } finally {
@@ -564,8 +491,8 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
               <FileCheck className="w-6 h-6 text-emerald-400" />
             </div>
             <div>
-              <h2 className="resume-optimizer-title">Tối ưu từ khóa ATS cho CV</h2>
-              <p className="resume-optimizer-subtitle">Resume ATS Optimizer & Google X-Y-Z Impact Rewriter</p>
+              <h2 className="resume-optimizer-title">Đối chiếu CV & JD</h2>
+              <p className="resume-optimizer-subtitle">Tìm cụm từ trong văn bản và chỉnh sửa nội dung CV của bạn.</p>
             </div>
           </div>
           {!page && (<button className="resume-optimizer-close-btn" onClick={close} aria-label="Đóng modal">
@@ -588,7 +515,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
             onClick={() => optimization && setActiveStep('studio')}
             disabled={!optimization || sourceChanged || isAnalyzing || isParsingFile}
           >
-            <span>2. Chẩn đoán ATS & X-Y-Z Studio</span>
+            <span>2. Từ khóa & chỉnh sửa CV</span>
           </button>
           <button
             className={`optimizer-step-btn ${activeStep === 'preview' ? 'active' : ''}`}
@@ -729,8 +656,8 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                   onClick={handleStartDiagnose}
                   disabled={isAnalyzing || isParsingFile}
                 >
-                  <Sparkles className="w-4 h-4 mr-2" />
-                  {isAnalyzing ? 'Đang phân tích ATS...' : 'Bắt đầu Chẩn đoán & Tối ưu hóa ATS'}
+                  <Search className="w-4 h-4 mr-2" />
+                  {isAnalyzing ? 'Đang đối chiếu văn bản…' : 'Đối chiếu từ khóa'}
                 </button>
               </div>
             </div>
@@ -739,96 +666,36 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
           {activeStep === 'studio' && optimization && (
             <div className="optimizer-studio-view">
               <div className="optimizer-score-banner">
-                <div className="optimizer-score-top-row">
-                  <div className="optimizer-score-dial">
-                    <div className="optimizer-score-num">{liveAtsScore === null ? '—' : `${liveAtsScore}%`}</div>
-                    <div className="optimizer-score-label">Độ khớp CV — JD</div>
-                  </div>
-
-                  <div className="optimizer-score-summary">
-                    <div className="verdict-title">
-                      <ShieldCheck className="w-5 h-5 text-emerald-400" />
-                      <span>{describeMatchSummary(activeAtsBreakdown, liveAtsScore)}</span>
-                    </div>
-                    <p className="verdict-advice">
-                      Tính theo 5 thành phần có trọng số (Từ khoá JD 40%, Kỹ năng 20%, Chức danh 15%, Cấu trúc 3 mục 15%, Chất lượng bullet 10%). Thành phần nào thiếu dữ liệu sẽ để trống và chia lại tỷ trọng sang các phần đo được.
-                    </p>
-                  </div>
+                <div className="optimizer-score-summary">
+                  <strong>Đối chiếu cụm từ giữa CV và JD</strong>
+                  <p className="verdict-advice">
+                    Kết quả chỉ cho biết cụm từ có xuất hiện trong văn bản đã nhập. Đây không phải điểm ATS và không dự đoán cách nhà tuyển dụng hoặc phần mềm tuyển dụng đánh giá hồ sơ.
+                  </p>
                 </div>
 
                 {Boolean(liveAtsDiagnostic?.scoreBreakdown?.keywordStuffingPenalty) && (
                   <div className="optimizer-stuffing-warning">
-                    <AlertCircle className="w-5 h-5 flex-shrink-0" />
                     <div>
-                      <strong>Cảnh báo lặp từ khóa bất thường (mật độ &gt;4%):</strong>
-                      <span> Hãy phân bổ từ khóa tự nhiên trong mô tả dự án thay vì lặp lại nhiều lần.</span>
+                      <strong>Một số cụm từ xuất hiện lặp lại nhiều lần.</strong>
+                      <span> Hãy đọc lại câu để đảm bảo nội dung tự nhiên và chính xác.</span>
                     </div>
-                  </div>
-                )}
-
-                {activeAtsBreakdown && (
-                  <div className="optimizer-4pillar-grid">
-                    {activeAtsBreakdown.subScores.map(sub => {
-                      const meta = ATS_COMPONENT_META[sub.key];
-                      const isUnscored = sub.score === null;
-                      return (
-                        <div key={sub.key} className={`optimizer-pillar-card${isUnscored ? ' is-unscored' : ''}`}>
-                          <div className="pillar-header">
-                            <span className="pillar-title">{meta.title}</span>
-                            <span className="pillar-score">{isUnscored ? 'Chưa chấm' : `${sub.score}/100`}</span>
-                          </div>
-                          <div className="pillar-bar-bg">
-                            <div
-                              className="pillar-bar-fill"
-                              style={{ width: `${isUnscored ? 0 : Math.min(100, sub.score ?? 0)}%` }}
-                            />
-                          </div>
-                          <div className="pillar-header">
-                            <span className="pillar-desc">{meta.desc}</span>
-                            <span className="pillar-weight">{Math.round(sub.weight * 100)}%</span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {activeAtsBreakdown && activeAtsBreakdown.unscored.length > 0 && (
-                  <div className="optimizer-unscored-box">
-                    <span className="optimizer-unscored-title">Thành phần chưa thể chấm (đã chia lại tỷ trọng):</span>
-                    <ul className="optimizer-unscored-list">
-                      {activeAtsBreakdown.unscored.map(item => (
-                        <li key={item.key}>
-                          <strong>{ATS_COMPONENT_META[item.key].title}</strong> ({Math.round(item.weightIfAvailable * 100)}%): {item.reason}
-                        </li>
-                      ))}
-                    </ul>
                   </div>
                 )}
               </div>
 
-              {((liveAtsDiagnostic?.recommendations || optimization.diagnosticResult.recommendations).length > 0) && (
-                <div className="optimizer-recommendations-list">
-                  {(liveAtsDiagnostic?.recommendations || optimization.diagnosticResult.recommendations).map((rec, rIdx) => (
-                    <div key={rIdx} className="optimizer-rec-item">
-                      <ChevronRight className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                      <span>{rec}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-
               <div className="optimizer-section">
                 <div className="optimizer-section-header">
-                  <h3 className="optimizer-section-title">Lỗ hổng Từ khóa Tuyển dụng (Keyword Gaps)</h3>
+                  <h3 className="optimizer-section-title">Từ khóa trong JD</h3>
+                  <p className="optimizer-section-desc">So sánh văn bản trực tiếp. Từ khóa chưa thấy trong CV không được tự thêm vào kinh nghiệm hoặc kỹ năng của bạn.</p>
                   <div className="optimizer-filter-tabs">
                     {(['all', 'missing', 'matched'] as const).map(tab => (
                       <button
                         key={tab}
                         className={`optimizer-filter-tab ${keywordFilter === tab ? 'active' : ''}`}
+                        aria-pressed={keywordFilter === tab}
                         onClick={() => setKeywordFilter(tab)}
                       >
-                        {tab === 'all' ? 'Tất cả' : tab === 'missing' ? 'Chưa có trong CV' : 'Đã có'}
+                        {tab === 'all' ? 'Tất cả' : tab === 'missing' ? 'Chưa thấy trong CV' : 'Có trong CV'}
                       </button>
                     ))}
                   </div>
@@ -846,15 +713,12 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                         <div
                           key={k.keyword}
                           className={`optimizer-keyword-pill ${k.matched ? 'matched' : 'missing'}`}
-                          title={k.matched ? 'Đã tìm thấy trong CV' : 'Chưa tìm thấy trong CV; không tự thêm vào kỹ năng'}
+                          title={k.matched ? 'Cụm từ có trong văn bản CV' : 'Không thấy cụm từ trong văn bản CV'}
                         >
                           <span className="keyword-text">{k.keyword}</span>
-                          <span className={`importance-tag ${k.importance}`}>
-                            {k.importance === 'critical' ? 'Trọng yếu' : k.importance === 'recommended' ? 'Khuyên dùng' : 'Tùy chọn'}
-                          </span>
                           {!k.matched && (
                             <span className="injection-check">
-                              Chưa có trong CV
+                              Chưa thấy trong CV
                             </span>
                           )}
                         </div>
@@ -865,94 +729,47 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
 
               <div className="optimizer-section">
                 <div className="optimizer-section-header">
-                  <h3 className="optimizer-section-title">Studio Tinh chỉnh Gạch đầu dòng (Google X-Y-Z Rewriter)</h3>
+                  <h3 className="optimizer-section-title">Chỉnh sửa gạch đầu dòng</h3>
                   <p className="optimizer-section-desc">
-                    Tái cấu trúc theo công thức Google: Đạt được [X], Đo lường bằng [Y], Bằng cách làm [Z]. Tuyệt đối không bịa số liệu ảo.
+                    Chỉnh trực tiếp nội dung bên dưới. Chỉ thêm kết quả, số liệu và trách nhiệm bạn có thể xác nhận.
                   </p>
                 </div>
 
                 <div className="optimizer-proposals-list">
                   {optimization.proposals.map((proposal, pIdx) => {
-                    const currentVariantType = selectedVariantTypes[proposal.id] || 'metric_driven';
-                    const activeVariantObj = proposal.variants.find(v => v.variantType === currentVariantType) || proposal.variants[0] || { rewrittenText: proposal.originalBullet, xyzBreakdown: { accomplishmentX: 'Mô tả kết quả thực tế.', metricY: 'Chỉ thêm số liệu có bằng chứng.', actionZ: 'Giữ đúng vai trò và công cụ đã dùng.' } };
                     const currentAcceptedText = acceptedBullets[proposal.originalBullet] ?? proposal.originalBullet;
 
                     return (
                       <div key={proposal.id} className="optimizer-proposal-card">
                         <div className="optimizer-original-bullet-box">
-                          <span className="bullet-index-tag">Gạch đầu dòng #{pIdx + 1} (Gốc)</span>
+                          <span className="bullet-index-tag">Gạch đầu dòng #{pIdx + 1}</span>
                           <div className="original-bullet-text">"{proposal.originalBullet}"</div>
-                          <div className="weakness-tag">
-                            <AlertCircle className="w-3.5 h-3.5 mr-1 text-amber-500" />
-                            {proposal.detectedWeakness}
-                          </div>
                         </div>
 
-                        <div className="optimizer-variant-tabs">
-                          {proposal.variants.map(variant => (
-                            <button
-                              key={variant.variantType}
-                              className={`optimizer-variant-tab-btn ${currentVariantType === variant.variantType ? 'active' : ''}`}
-                              aria-pressed={currentVariantType === variant.variantType}
-                              onClick={() => handleSelectVariant(proposal.id, variant.variantType)}
-                            >
-                              {variant.variantType === 'metric_driven' && '📊 Định lượng (Metrics)'}
-                              {variant.variantType === 'leadership' && '👥 Lãnh đạo & Quy mô'}
-                              {variant.variantType === 'tech_depth' && '⚡ Kiến trúc & Chuyên sâu'}
-                            </button>
-                          ))}
-                        </div>
-
-                        {activeVariantObj && (
-                          <div className="optimizer-variant-content-box">
-                            <div className="rewritten-headline">
-                              <CheckCircle2 className="w-4 h-4 text-emerald-400 mr-2 flex-shrink-0" />
-                              <span className="rewritten-text">Gợi ý đang xem: {activeVariantObj.rewrittenText}</span>
-                            </div>
-
-                            <div className="xyz-formula-pills">
-                              <div className="xyz-pill pill-x">
-                                <span className="xyz-label">[X] Thành quả:</span>
-                                <span className="xyz-text">{activeVariantObj.xyzBreakdown.accomplishmentX}</span>
-                              </div>
-                              <div className="xyz-pill pill-y">
-                                <span className="xyz-label">[Y] Đo lường:</span>
-                                <span className="xyz-text">{activeVariantObj.xyzBreakdown.metricY}</span>
-                              </div>
-                              <div className="xyz-pill pill-z">
-                                <span className="xyz-label">[Z] Hành động:</span>
-                                <span className="xyz-text">{activeVariantObj.xyzBreakdown.actionZ}</span>
-                              </div>
-                            </div>
-
-                            <div className="optimizer-custom-edit-area">
-                              <label htmlFor={`optimizer-bullet-${pIdx}`} className="edit-area-label">
-                                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                                <span>Tinh chỉnh câu văn & Điền số liệu thực tế của bạn:</span>
-                              </label>
-                              <textarea
-                                id={`optimizer-bullet-${pIdx}`} aria-label={`Chỉnh sửa bullet ${pIdx + 1}`} className="optimizer-custom-edit-input"
-                                rows={2}
-                                value={currentAcceptedText}
-                                onChange={e => {
-                                  const val = e.target.value;
-                                  setAcceptedBullets(prev => ({
-                                    ...prev,
-                                    [proposal.originalBullet]: val
-                                  }));
-                                }}
-                                placeholder="Thay thế các placeholder [điền số liệu...] bằng con số thực tế..."
-                              />
-                              <span className="edit-area-hint">
-                                Chỉ ghi kinh nghiệm và số liệu có thật. Đổi thẻ hướng dẫn không tự áp dụng gợi ý vào CV.
-                              </span>
-                              <div className="empty-actions">
-                                <button type="button" className="optimizer-btn-secondary" onClick={() => setAcceptedBullets(prev => ({ ...prev, [proposal.originalBullet]: activeVariantObj.rewrittenText }))}>Tôi xác nhận và dùng gợi ý này</button>
-                                <button type="button" className="optimizer-text-btn" onClick={() => setAcceptedBullets(prev => { const next = { ...prev }; delete next[proposal.originalBullet]; return next; })}>Giữ nội dung gốc</button>
-                              </div>
-                            </div>
+                        <div className="optimizer-custom-edit-area">
+                          <label htmlFor={`optimizer-bullet-${pIdx}`} className="edit-area-label">
+                            <span>Chỉnh sửa nội dung:</span>
+                          </label>
+                          <textarea
+                            id={`optimizer-bullet-${pIdx}`} aria-label={`Chỉnh sửa bullet ${pIdx + 1}`} className="optimizer-custom-edit-input"
+                            rows={2}
+                            value={currentAcceptedText}
+                            onChange={e => {
+                              const val = e.target.value;
+                              setAcceptedBullets(prev => ({
+                                ...prev,
+                                [proposal.originalBullet]: val
+                              }));
+                            }}
+                            placeholder="Nhập nội dung bạn muốn dùng cho gạch đầu dòng này..."
+                          />
+                          <span className="edit-area-hint">
+                            Bản xem trước dùng đúng nội dung bạn nhập. Kiểm tra lại mọi thông tin trước khi lưu hoặc xuất.
+                          </span>
+                          <div className="empty-actions">
+                            <button type="button" className="optimizer-text-btn" onClick={() => setAcceptedBullets(prev => { const next = { ...prev }; delete next[proposal.originalBullet]; return next; })}>Giữ nội dung gốc</button>
                           </div>
-                        )}
+                        </div>
                       </div>
                     );
                   })}
@@ -964,19 +781,13 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
           {activeStep === 'preview' && (
             <div className="optimizer-preview-view">
               <div className="optimizer-preview-header">
-                <div className="preview-status-pill">
-                  <ShieldCheck className="w-4 h-4 mr-1 text-emerald-400" />
-                  <span>
-                    Độ khớp CV — JD: <strong>{liveAtsScore === null ? 'Chưa đủ dữ liệu' : `${liveAtsScore}%`}</strong>
-                    {activeAtsBreakdown ? ` (${activeAtsBreakdown.subScores.filter(s => s.score !== null).length}/${activeAtsBreakdown.subScores.length} thành phần)` : ''}
-                  </span>
-                </div>
+                <p className="optimizer-section-desc">Bản xem trước phản ánh nội dung CV gốc cùng các chỉnh sửa bạn đã nhập.</p>
                 <div className="preview-action-btns" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                   <button
                     className="optimizer-btn-primary"
                     style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', fontSize: '12px', background: 'var(--primary)' }}
                     onClick={handleDownloadDocx}
-                    title="Tải xuống tài liệu Microsoft Word chuẩn ATS"
+                    title="Tải xuống tài liệu Microsoft Word"
                   >
                     <FileText className="w-3.5 h-3.5" />
                     <span>Xuất Word (.docx)</span>

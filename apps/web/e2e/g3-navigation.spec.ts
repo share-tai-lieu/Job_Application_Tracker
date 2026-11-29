@@ -42,7 +42,7 @@ test.describe('G3 mobile and routes', () => {
 
     await expect(drawer.locator('.mobile-drawer-grid button')).toHaveText([
       'Mạng lưới kết nối', 'Hộp thư thông minh', 'So sánh cơ hội', 'Hồ sơ công ty',
-      'Thư viện CV', 'Tối ưu hóa ATS', 'Luyện phỏng vấn'
+      'Thư viện CV', 'Đối chiếu CV & JD', 'Luyện phỏng vấn'
     ]);
     await expect(drawer.getByRole('button', { name: 'Hồ sơ công khai', exact: true })).toHaveCount(0);
 

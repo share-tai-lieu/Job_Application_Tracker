@@ -55,26 +55,24 @@ async function enter(page: Page) {
 async function analyze(page: Page) {
   await page.getByLabel('Nội dung CV hiện tại', { exact: true }).fill(original);
   await page.getByLabel('Mô tả công việc', { exact: true }).fill(jd);
-  await page.getByRole('button', { name: /Bắt đầu Chẩn đoán/ }).click();
+  await page.getByRole('button', { name: 'Đối chiếu từ khóa', exact: true }).click();
   await expect(page.locator('.optimizer-score-banner')).toBeVisible();
 }
 
-test('unreviewed suggestions and JD keywords never enter the CV; preview never saves', async ({ page }) => {
+test('generated rewrites never enter the CV and manual edits preview without saving', async ({ page }) => {
   await enter(page);
   await analyze(page);
   await expect(page.getByLabel('Chỉnh sửa bullet 1', { exact: true })).toHaveValue('Checked 20 invoices per day.');
-  await page.getByRole('button', { name: /Lãnh đạo & Quy mô/ }).click();
-  await expect(page.getByLabel('Chỉnh sửa bullet 1', { exact: true })).toHaveValue('Checked 20 invoices per day.');
+  await expect(page.getByText(invented, { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Managed a team of 30 engineers.', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: /3\. Xem trước/ }).click();
   await expect(page.getByLabel('Bản CV xem trước')).toHaveValue(original);
   expect(await page.evaluate(() => (window as any).cvCalls.save)).toBe(0);
   await page.getByRole('button', { name: 'Quay lại chỉnh sửa', exact: true }).click();
-  await page.getByRole('button', { name: /Định lượng \(Metrics\)/ }).click();
-  await page.getByRole('button', { name: 'Tôi xác nhận và dùng gợi ý này' }).click();
-  await expect(page.getByLabel('Chỉnh sửa bullet 1', { exact: true })).toHaveValue(invented);
-  await page.getByRole('button', { name: 'Giữ nội dung gốc', exact: true }).click();
+  const userEdit = 'Checked 20 invoices per day and verified each against source records.';
+  await page.getByLabel('Chỉnh sửa bullet 1', { exact: true }).fill(userEdit);
   await page.locator('.resume-optimizer-footer').getByRole('button', { name: 'Xem trước & Xuất CV', exact: true }).click();
-  await expect(page.getByLabel('Bản CV xem trước')).toHaveValue(original);
+  await expect(page.getByLabel('Bản CV xem trước')).toHaveValue(original.replace('Checked 20 invoices per day.', userEdit));
   expect(await page.evaluate(() => (window as any).cvCalls.save)).toBe(0);
 });
 
@@ -115,14 +113,14 @@ test('late analysis does not replace changed input, and the latest input can be 
   await page.evaluate(() => { (window as any).cvDeferDiagnose = true; });
   await page.getByLabel('Nội dung CV hiện tại', { exact: true }).fill(original);
   await page.getByLabel('Mô tả công việc', { exact: true }).fill(jd);
-  await page.getByRole('button', { name: /Bắt đầu Chẩn đoán/ }).click();
+  await page.getByRole('button', { name: 'Đối chiếu từ khóa', exact: true }).click();
   await page.waitForFunction(() => typeof (window as any).cvFinishDiagnose === 'function');
   await page.getByLabel('Nội dung CV hiện tại', { exact: true }).fill(`${original}\nUpdated source.`);
   await page.evaluate(() => { (window as any).cvFinishDiagnose(); });
   await expect(page.getByRole('alert').filter({ hasText: 'Nguồn đã thay đổi' })).toBeVisible();
   await expect(page.locator('.optimizer-score-banner')).toHaveCount(0);
   await page.evaluate(() => { (window as any).cvDeferDiagnose = false; });
-  await page.getByRole('button', { name: /Bắt đầu Chẩn đoán/ }).click();
+  await page.getByRole('button', { name: 'Đối chiếu từ khóa', exact: true }).click();
   await page.getByRole('button', { name: /3\. Xem trước/ }).click();
   await expect(page.getByLabel('Bản CV xem trước')).toHaveValue(`${original}\nUpdated source.`);
 });
@@ -152,16 +150,16 @@ test('pending reanalysis blocks editing the old review and cancel preserves its 
   await page.getByLabel('Chỉnh sửa bullet 1', { exact: true }).fill('A factual candidate-authored draft.');
   await page.getByRole('button', { name: /1\. Nguồn CV/ }).click();
   page.once('dialog', dialog => dialog.dismiss());
-  await page.getByRole('button', { name: /Bắt đầu Chẩn đoán/ }).click();
+  await page.getByRole('button', { name: 'Đối chiếu từ khóa', exact: true }).click();
   expect(await page.evaluate(() => (window as any).cvCalls.diagnose)).toBe(1);
-  await page.getByRole('button', { name: /2\. Chẩn đoán/ }).click();
+  await page.getByRole('button', { name: /2\. Từ khóa/ }).click();
   await expect(page.getByLabel('Chỉnh sửa bullet 1', { exact: true })).toHaveValue('A factual candidate-authored draft.');
   await page.getByRole('button', { name: /1\. Nguồn CV/ }).click();
   await page.evaluate(() => { (window as any).cvDeferDiagnose = true; });
   page.once('dialog', dialog => dialog.accept());
-  await page.getByRole('button', { name: /Bắt đầu Chẩn đoán/ }).click();
+  await page.getByRole('button', { name: 'Đối chiếu từ khóa', exact: true }).click();
   await page.waitForFunction(() => typeof (window as any).cvFinishDiagnose === 'function');
-  await expect(page.getByRole('button', { name: /2\. Chẩn đoán/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /2\. Từ khóa/ })).toBeDisabled();
   await expect(page.getByRole('button', { name: /3\. Xem trước/ })).toBeDisabled();
   await page.evaluate(() => { (window as any).cvFinishDiagnose(); });
   await expect(page.getByLabel('Chỉnh sửa bullet 1', { exact: true })).toHaveValue('Checked 20 invoices per day.');
@@ -171,7 +169,7 @@ test('missing application cannot submit and recovers explicitly without inventin
   await enter(page);
   await page.evaluate(() => { location.hash = 'f/resumeOptimizer?appId=missing-cv-context'; });
   await expect(page.getByRole('alert').filter({ hasText: 'Không tìm thấy hồ sơ ứng tuyển' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Bắt đầu Chẩn đoán/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Đối chiếu từ khóa', exact: true })).toBeDisabled();
   expect(await page.evaluate(() => (window as any).cvCalls.diagnose)).toBe(0);
   await page.getByRole('button', { name: 'Tiếp tục nhập thủ công', exact: true }).click();
   await expect(page.getByLabel('Mô tả công việc', { exact: true })).toHaveValue('');

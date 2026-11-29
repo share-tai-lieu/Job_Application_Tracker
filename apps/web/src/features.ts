@@ -26,7 +26,7 @@ export const featureTitles: Record<FeatureKey, string> = {
   decision: 'So sánh cơ hội',
   company: 'Hồ sơ công ty',
   resume: 'Thư viện CV',
-  resumeOptimizer: 'Tối ưu hóa ATS',
+  resumeOptimizer: 'Đối chiếu CV & JD',
   simulation: 'Luyện phỏng vấn',
   dossier: 'Liên kết chia sẻ cũ'
 };
@@ -37,7 +37,7 @@ export const allFeatures: FeatureItem[] = [
   { label: 'So sánh cơ hội', icon: Scale, key: 'decision' },
   { label: 'Hồ sơ công ty', icon: Building2, key: 'company' },
   { label: 'Thư viện CV', icon: FileText, key: 'resume' },
-  { label: 'Tối ưu hóa ATS', icon: FileCheck, key: 'resumeOptimizer' },
+  { label: 'Đối chiếu CV & JD', icon: FileCheck, key: 'resumeOptimizer' },
   { label: 'Luyện phỏng vấn', icon: Cpu, key: 'simulation' },
 ];
 

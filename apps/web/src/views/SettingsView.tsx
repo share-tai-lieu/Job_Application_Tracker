@@ -1,8 +1,8 @@
 import './Settings.css';
 import { useEffect, useState } from 'react';
 import {
-  BellRing, Check, Crown, Database, Download, FileSpreadsheet, FileText, KeyRound, LoaderCircle,
-  Mail, Monitor, Moon, ShieldCheck, Sparkles, Sun, Trash2, UserCheck, Wand2
+  BellRing, Crown, Database, Download, FileSpreadsheet, KeyRound, LoaderCircle, LogOut,
+  Mail, Monitor, Moon, ShieldCheck, Sun, Trash2, UserCheck, Wand2
 } from 'lucide-react';
 import { demoMode, downloadApplicationsCsv, repository } from '../data';
 import type { ProStatusDTO } from '@jobtrack/contract';
@@ -10,7 +10,7 @@ import type { Application } from '../domain';
 import { Button } from '../components/ui';
 import { applyPreferences, readPreferences, savePreferences, type Preferences } from '../preferences';
 
-type TabId = 'profile' | 'security' | 'notifications' | 'appearance' | 'data' | 'advanced';
+type TabId = 'profile' | 'security' | 'notifications' | 'appearance' | 'data' | 'connections';
 
 const tabs: Array<{ id: TabId; label: string; icon: typeof UserCheck }> = [
   { id: 'profile', label: 'Hồ sơ', icon: UserCheck },
@@ -18,35 +18,13 @@ const tabs: Array<{ id: TabId; label: string; icon: typeof UserCheck }> = [
   { id: 'notifications', label: 'Thông báo', icon: BellRing },
   { id: 'appearance', label: 'Giao diện', icon: Monitor },
   { id: 'data', label: 'Dữ liệu', icon: Database },
-  { id: 'advanced', label: 'Nâng cao', icon: Wand2 }
+  { id: 'connections', label: 'Kết nối', icon: KeyRound }
 ];
-
-type Notifications = {
-  deadlineEmail: boolean;
-  interviewEmail: boolean;
-  weeklyDigest: boolean;
-  productNews: boolean;
+const tabFromId = (id: string): TabId => tabs.some(item => item.id === id) ? id as TabId : 'profile';
+const tabFromLocation = (): TabId => {
+  const id = location.hash.split('/')[1];
+  return tabFromId(id === 'advanced' ? 'data' : id);
 };
-
-const notificationKey = 'jobtrack.notifications.v1';
-
-const defaultNotifications: Notifications = {
-  deadlineEmail: true,
-  interviewEmail: true,
-  weeklyDigest: false,
-  productNews: false
-};
-
-function readNotifications(): Notifications {
-  try {
-    if (typeof localStorage === 'undefined') return defaultNotifications;
-    const raw = localStorage.getItem(notificationKey);
-    if (!raw) return defaultNotifications;
-    return { ...defaultNotifications, ...(JSON.parse(raw) as Partial<Notifications>) };
-  } catch {
-    return defaultNotifications;
-  }
-}
 
 function Toggle({ checked, onChange, label, help, disabled }: { checked: boolean; onChange: (next: boolean) => void; label: string; help: string; disabled?: boolean }) {
   return (
@@ -61,27 +39,29 @@ function Toggle({ checked, onChange, label, help, disabled }: { checked: boolean
 }
 
 export default function SettingsView({
-  apps, accountEmail, proStatus, notify, onProfile, onSecurity, onGrants, onTrash, onUpgrade, onResumes
+  apps, accountEmail, proStatus, initialTab, notify, onProfile, onSecurity, onGrants, onTrash, onUpgrade, onLogout, onResetDemo
 }: {
   apps: Application[];
   accountEmail: string;
   proStatus: ProStatusDTO | null;
+  initialTab: string;
   notify: (message: string, isError?: boolean) => void;
   onProfile: () => void;
   onSecurity: () => void;
   onGrants: () => void;
   onTrash: () => void;
   onUpgrade: () => void;
-  onResumes: () => void;
+  onLogout: () => void;
+  onResetDemo: () => void;
 }) {
-  const [tab, setTab] = useState<TabId>(() => { const id = location.hash.split('/')[1]; return tabs.some(item => item.id === id) ? id as TabId : 'profile'; });
+  const [tab, setTab] = useState<TabId>(() => tabFromId(initialTab));
   useEffect(() => {
-    const change = () => { const id = location.hash.split('/')[1]; setTab(tabs.some(item => item.id === id) ? id as TabId : 'profile'); };
+    const change = () => setTab(tabFromLocation());
     window.addEventListener('hashchange', change);
     return () => window.removeEventListener('hashchange', change);
   }, []);
+  useEffect(() => { setTab(tabFromId(initialTab)); }, [initialTab]);
   const [preferences, setPreferences] = useState<Preferences>(readPreferences);
-  const [notifications, setNotifications] = useState<Notifications>(readNotifications);
   const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
@@ -92,18 +72,6 @@ export default function SettingsView({
     setPreferences(current => {
       const next = { ...current, [key]: value };
       savePreferences(next);
-      return next;
-    });
-  }
-
-  function updateNotification<K extends keyof Notifications>(key: K, value: Notifications[K]) {
-    setNotifications(current => {
-      const next = { ...current, [key]: value };
-      try {
-        localStorage.setItem(notificationKey, JSON.stringify(next));
-      } catch {
-        notify('Không lưu được tuỳ chọn thông báo trên trình duyệt này.', true);
-      }
       return next;
     });
   }
@@ -143,7 +111,7 @@ export default function SettingsView({
       <div className="page-heading">
         <div>
           <h1 id="settings-title">Cài đặt</h1>
-          <p>Hồ sơ, bảo mật và dữ liệu của bạn ở một nơi.</p>
+          <p>Tài khoản, bảo mật và dữ liệu của bạn ở một nơi.</p>
         </div>
       </div>
 
@@ -184,14 +152,17 @@ export default function SettingsView({
             </dl>
             <div className="settings-actions">
               <Button kind="secondary" onClick={onProfile}><UserCheck size={16} />Hồ sơ ứng viên</Button>
-              <Button kind="secondary" onClick={onResumes}><FileText size={16} />Kho CV</Button>
               <Button kind="secondary" onClick={onUpgrade}><Crown size={16} className="text-amber-500" />{proStatus?.isPro ? 'Quản lý gói Pro' : 'Nâng cấp Pro'}</Button>
             </div>
           </section>
+        </div>
+      )}
 
+      {tab === 'connections' && (
+        <div className="settings-stack">
           <section className="settings-card">
             <header>
-              <h2>Tích hợp AI</h2>
+              <h2>Kết nối AI & MCP</h2>
               <p>Kết nối trợ lý AI bên ngoài với JobTrack qua Model Context Protocol.</p>
             </header>
             <div className="settings-actions">
@@ -210,18 +181,9 @@ export default function SettingsView({
             </header>
             <div className="settings-actions">
               <Button kind="secondary" onClick={onSecurity}><KeyRound size={16} />Mật khẩu & phiên đăng nhập</Button>
+              <Button kind="secondary" onClick={onLogout}><LogOut size={16} />Đăng xuất</Button>
             </div>
             {demoMode && <p className="settings-note">Bạn đang ở chế độ dữ liệu mẫu nên thao tác bảo mật bị tắt.</p>}
-          </section>
-          <section className="settings-card">
-            <header>
-              <h2>Nguyên tắc an toàn</h2>
-            </header>
-            <ul className="settings-list">
-              <li><Check size={15} />Mật khẩu 15–64 ký tự, không tái sử dụng với dịch vụ khác.</li>
-              <li><Check size={15} />Phiên đăng nhập dùng cookie HttpOnly, không lưu token trong trình duyệt.</li>
-              <li><Check size={15} />Đăng xuất thiết bị khác ngay khi nghi ngờ bị truy cập trái phép.</li>
-            </ul>
           </section>
         </div>
       )}
@@ -230,44 +192,10 @@ export default function SettingsView({
         <div className="settings-stack">
           <section className="settings-card">
             <header>
-              <h2>Nhắc việc qua email</h2>
-              <p>JobTrack nhắc trước hạn chót 7, 3 và 1 ngày, kèm nhắc đúng ngày.</p>
+              <h2>Nhắc deadline qua email</h2>
+              <p>JobTrack có dịch vụ nhắc deadline phía máy chủ; việc gửi phụ thuộc cấu hình vận hành. Trang này hiện không có công tắc tài khoản để bật hoặc tắt dịch vụ đó.</p>
             </header>
-            <div className="settings-toggles">
-              <Toggle
-                label="Hạn chót hồ sơ"
-                help="Gửi email khi hồ sơ có deadline sắp tới."
-                checked={notifications.deadlineEmail}
-                onChange={next => updateNotification('deadlineEmail', next)}
-              />
-              <Toggle
-                label="Lịch phỏng vấn"
-                help="Nhắc trước buổi phỏng vấn đã lên lịch."
-                checked={notifications.interviewEmail}
-                onChange={next => updateNotification('interviewEmail', next)}
-              />
-            </div>
-            <p className="settings-note"><Mail size={14} />Nhắc việc gửi tới {accountEmail || 'email đăng nhập'} qua máy chủ JobTrack.</p>
-          </section>
-          <section className="settings-card">
-            <header>
-              <h2>Bản tin</h2>
-              <p>Tuỳ chọn, có thể tắt bất cứ lúc nào.</p>
-            </header>
-            <div className="settings-toggles">
-              <Toggle
-                label="Tóm tắt tuần"
-                help="Báo cáo tiến độ pipeline mỗi thứ Hai."
-                checked={notifications.weeklyDigest}
-                onChange={next => updateNotification('weeklyDigest', next)}
-              />
-              <Toggle
-                label="Tính năng mới"
-                help="Thông báo khi có công cụ hoặc mẫu CV mới."
-                checked={notifications.productNews}
-                onChange={next => updateNotification('productNews', next)}
-              />
-            </div>
+            <p className="settings-note"><Mail size={14} />Các lựa chọn ở trang này không thay đổi việc gửi email. JobTrack chưa có email nhắc lịch phỏng vấn, bản tin tuần hoặc thông báo tính năng mới.</p>
           </section>
         </div>
       )}
@@ -328,7 +256,7 @@ export default function SettingsView({
           <section className="settings-card">
             <header>
               <h2>Xuất dữ liệu</h2>
-              <p>Tải bản dữ liệu do máy chủ cung cấp hoặc xuất danh sách hồ sơ ra CSV.</p>
+              <p>Tải bản dữ liệu ở chế độ hiện tại hoặc xuất danh sách hồ sơ ra CSV.</p>
             </header>
             <div className="settings-actions">
               <Button kind="secondary" disabled={exporting} onClick={() => void exportJson()}>
@@ -339,6 +267,21 @@ export default function SettingsView({
             </div>
             <p className="settings-note">{apps.length} hồ sơ sẽ được đưa vào bản xuất.</p>
           </section>
+          <section className="settings-card">
+            <header>
+              <h2>Lưu trữ</h2>
+              <p>{demoMode ? 'Dữ liệu mẫu được lưu trên trình duyệt này.' : 'Dữ liệu tài khoản được lưu trên máy chủ JobTrack.'}</p>
+            </header>
+          </section>
+          {demoMode && <section className="settings-card">
+            <header>
+              <h2>Dữ liệu mẫu</h2>
+              <p>Khôi phục sẽ thay các thay đổi trong bản dùng thử bằng dữ liệu mẫu ban đầu.</p>
+            </header>
+            <div className="settings-actions">
+              <Button kind="secondary" onClick={onResetDemo}><Wand2 size={16} />Khôi phục dữ liệu mẫu</Button>
+            </div>
+          </section>}
           <section className="settings-card">
             <header>
               <h2>Thùng rác</h2>
@@ -369,19 +312,6 @@ export default function SettingsView({
         </div>
       )}
 
-      {tab === 'advanced' && (
-        <div className="settings-stack">
-          <section className="settings-card">
-            <header>
-              <h2>Về JobTrack</h2>
-            </header>
-            <ul className="settings-list">
-              <li><Sparkles size={15} />Dữ liệu mẫu lưu trên trình duyệt này; dữ liệu thật lưu trên máy chủ JobTrack.</li>
-              <li><Database size={15} />Mọi thao tác đều kiểm tra phiên bản để tránh ghi đè khi mở nhiều thiết bị.</li>
-            </ul>
-          </section>
-        </div>
-      )}
     </section>
   );
 }

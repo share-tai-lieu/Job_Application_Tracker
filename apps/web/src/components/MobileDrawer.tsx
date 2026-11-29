@@ -1,12 +1,10 @@
-import { Settings, TrendingUp, Compass, Trash2, UserRound, X, type LucideIcon } from 'lucide-react';
+import { Settings, TrendingUp, Compass, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { allFeatures, type FeatureKey } from '../features';
 
 const pages: Array<{ href: string; label: string; icon: LucideIcon }> = [
   { href: '#analytics', label: 'Phân tích', icon: TrendingUp },
   { href: '#roadmap', label: 'Kế hoạch kỹ năng', icon: Compass },
-  { href: '#f/trash', label: 'Thùng rác', icon: Trash2 },
-  { href: '#account', label: 'Tài khoản', icon: UserRound },
 ];
 
 export default function MobileDrawer({

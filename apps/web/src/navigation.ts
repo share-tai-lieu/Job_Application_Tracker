@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-  LayoutDashboard, BriefcaseBusiness, CalendarDays, FileText, Settings,
+  LayoutDashboard, BriefcaseBusiness, CalendarDays, FileText,
 } from 'lucide-react';
 
 export type PrimaryKey = 'dashboard' | 'applications' | 'interviews' | 'resume';
@@ -18,17 +18,6 @@ export const primaryNavigation: PrimaryItem[] = [
   { key: 'applications', label: 'Ứng tuyển', href: '#applications', icon: BriefcaseBusiness, badgeKey: 'applications' },
   { key: 'resume', label: 'Kho CV', href: '#f/resume', icon: FileText },
   { key: 'interviews', label: 'Lịch phỏng vấn', href: '#interviews', icon: CalendarDays, badgeKey: 'interviews' },
-];
-
-export type AccountItem = {
-  key: 'settings';
-  label: string;
-  href: string;
-  icon: LucideIcon;
-};
-
-export const accountNavigation: AccountItem[] = [
-  { key: 'settings', label: 'Cài đặt', href: '#settings', icon: Settings },
 ];
 
 export const mobileNavigation: Array<{ key: PrimaryKey | 'add'; label: string }> = [

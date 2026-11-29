@@ -42,6 +42,32 @@ test('settings subsection survives refresh and browser back', async ({ page }) =
   await expect(page).toHaveURL(/#settings$/);
 });
 
+test('legacy account and advanced URLs open their settings destinations', async ({ page }) => {
+  await page.goto('/#account');
+  await expect(page).toHaveURL(/#settings\/profile$/);
+  await expect(page.locator('main h1')).toHaveText('Cài đặt');
+  await expect(page.getByRole('link', { name: 'Kết nối', exact: true })).toBeVisible();
+  await expect(page.locator('main').getByRole('button', { name: 'Kho CV', exact: true })).toHaveCount(0);
+
+  await page.goto('/#settings/advanced');
+  await expect(page).toHaveURL(/#settings\/data$/);
+  await expect(page.getByRole('heading', { name: 'Xuất dữ liệu', level: 2 })).toBeVisible();
+
+  await page.evaluate(() => { window.location.hash = 'settings/advanced'; });
+  await expect(page).toHaveURL(/#settings\/data$/);
+  await expect(page.getByRole('link', { name: 'Dữ liệu', exact: true })).toHaveAttribute('aria-current', 'page');
+});
+
+test('notification settings do not pretend browser-only switches control email delivery', async ({ page }) => {
+  const previousValue = '{"deadlineEmail":false,"interviewEmail":false,"weeklyDigest":true,"productNews":true}';
+  await page.addInitScript(value => localStorage.setItem('jobtrack.notifications.v1', value), previousValue);
+  await page.goto('/#settings/notifications');
+  await expect(page.getByRole('switch')).toHaveCount(0);
+  await expect(page.locator('main')).toContainText('hiện không có công tắc tài khoản');
+  await expect(page.locator('main')).toContainText('chưa có email nhắc lịch phỏng vấn');
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('jobtrack.notifications.v1'))).toBe(previousValue);
+});
+
 test('interview practice opens a real route without inventing an agenda item', async ({ page }) => {
   await page.goto('/#interviews');
   await expect(page.locator('.interviews-stats-grid')).toHaveCount(0);

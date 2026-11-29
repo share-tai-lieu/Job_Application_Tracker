@@ -69,25 +69,18 @@ test.describe('G3 mobile and routes', () => {
     expect(broken, 'sidebar links rendering an empty page: ' + broken.join(', ')).toEqual([]);
   });
 
-  test('settings retain legacy link controls and trash access', async ({ page }) => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await enterDemo(page);
+test('account settings and data retain account, sharing, and trash access', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await enterDemo(page);
 
-    for (const [label, expectText] of [
-      ['Cài đặt', /cài đặt|giao diện|bảo mật/i],
-      ['Thùng rác', /thùng rác|khôi phục|đã xoá/i],
-    ] as const) {
-      if (label === 'Cài đặt') {
-        await page.locator('.sidebar-account-menu a', { hasText: label }).click();
-      } else {
-        await page.locator('.sidebar-tools').click();
-        const drawer = page.locator('dialog.mobile-drawer');
-        await drawer.getByRole('link', { name: label, exact: true }).click();
-      }
-      await expect(page.locator('main'), label + ' opened an empty page').toContainText(expectText);
-    }
-    await page.goto('/#settings/data');
-    await page.getByRole('link', { name: 'Liên kết chia sẻ cũ', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Liên kết chia sẻ cũ', level: 1 })).toBeVisible();
+  await page.locator('.sidebar-account').click();
+  await expect(page.locator('main h1')).toHaveText('Cài đặt');
+  await expect(page.locator('main')).toContainText(/Hồ sơ, bảo mật|Tài khoản, bảo mật/i);
+  await page.goto('/#settings/data');
+  await page.getByRole('button', { name: 'Mở thùng rác', exact: true }).click();
+  await expect(page.locator('main')).toContainText(/thùng rác|khôi phục|đã xoá/i);
+  await page.goto('/#settings/data');
+  await page.getByRole('link', { name: 'Liên kết chia sẻ cũ', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Liên kết chia sẻ cũ', level: 1 })).toBeVisible();
   });
 });

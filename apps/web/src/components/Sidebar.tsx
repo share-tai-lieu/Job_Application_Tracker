@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Wrench } from 'lucide-react';
-import { primaryNavigation, accountNavigation } from '../navigation';
+import { primaryNavigation } from '../navigation';
 import { Logo } from './ui';
 
 type Props = {
@@ -60,25 +60,9 @@ export default function Sidebar({
         <button className="sidebar-link sidebar-tools" onClick={onTools} title={hint('Công cụ')} data-label="Công cụ" aria-haspopup="dialog">
           <Wrench size={15} /><span>Công cụ</span>
         </button>
-        {accountNavigation.map(item => {
-          const active = isActive(item.href);
-          return (
-            <a
-              key={item.key}
-              href={item.href}
-              className={`sidebar-link${active ? ' active' : ''}`}
-              title={hint(item.label)}
-              data-label={item.label}
-              aria-current={active ? 'page' : undefined}
-            >
-              <item.icon size={15} />
-              <span>{item.label}</span>
-            </a>
-          );
-        })}
       </div>
 
-      <button className="sidebar-account" onClick={onAccount} title={hint('Tài khoản')} data-label="Tài khoản">
+      <button className="sidebar-account" onClick={onAccount} title={hint('Tài khoản & cài đặt')} data-label="Tài khoản & cài đặt">
         <span className="avatar">{accountEmail ? accountEmail.slice(0, 2).toUpperCase() : 'TK'}</span>
         <span>
           <strong>{accountEmail ? accountEmail.split('@')[0] : 'Tài khoản'}</strong>

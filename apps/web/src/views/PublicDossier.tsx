@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Award, Compass, LoaderCircle, ShieldCheck, ShieldQuestion } from 'lucide-react';
+import { FileText, LoaderCircle, ShieldQuestion } from 'lucide-react';
 import type { PublicDossierViewDTO } from '@jobtrack/contract';
 import { portfolioRepository } from '../data';
 
@@ -64,13 +64,9 @@ export default function PublicDossier({ token }: Props) {
     <div className="public-dossier-shell">
       <article className="public-dossier-card">
         <header className="public-dossier-head">
-          <div className={`public-dossier-stamp${dossier.isVerified ? '' : ' unverified'}`}>
-            {dossier.isVerified ? <ShieldCheck size={18} /> : <ShieldQuestion size={18} />}
-            <span>
-              {dossier.isVerified
-                ? `HỒ SƠ CÔNG KHAI · CẬP NHẬT ${new Date(dossier.verifiedAt).toLocaleDateString('vi-VN')}`
-                : 'HỒ SƠ CHƯA CÓ NỘI DUNG'}
-            </span>
+          <div className="public-dossier-stamp">
+            <FileText size={18} />
+            <span>HỒ SƠ CÔNG KHAI</span>
           </div>
           <h1>{dossier.candidateName}</h1>
           <p className="public-dossier-title">{dossier.title}</p>
@@ -99,60 +95,12 @@ export default function PublicDossier({ token }: Props) {
           </section>
         )}
 
-        {dossier.simulationReadiness && (
-          <section className="public-dossier-section">
-            <h2>
-              <Award size={16} /> Mức độ sẵn sàng phỏng vấn
-            </h2>
-            <p className="public-dossier-readiness">
-              <strong>{dossier.simulationReadiness.score}/100</strong>
-              <span> · {dossier.simulationReadiness.grade}</span>
-            </p>
-          </section>
-        )}
-
-        {dossier.roadmapProgress && (
-          <section className="public-dossier-section">
-            <h2>
-              <Compass size={16} /> Tiến độ lộ trình kỹ năng
-            </h2>
-            <div className="public-dossier-progress" aria-label={`${dossier.roadmapProgress.progressPercent}%`}>
-              <div style={{ width: `${dossier.roadmapProgress.progressPercent}%` }} />
-            </div>
-            <p className="public-dossier-progress-label">
-              {dossier.roadmapProgress.completedMilestones}/{dossier.roadmapProgress.totalMilestones} cột mốc ·{' '}
-              {dossier.roadmapProgress.progressPercent}%
-            </p>
-          </section>
-        )}
-
         {dossier.salaryExpectation && (
           <section className="public-dossier-section">
             <h2>Mức lương mong muốn</h2>
             <p>{dossier.salaryExpectation}</p>
           </section>
         )}
-
-        {typeof dossier.activeInterviewsCount === 'number' && dossier.activeInterviewsCount > 0 && (
-          <p className="public-dossier-meta">
-            Đang có {dossier.activeInterviewsCount} buổi phỏng vấn đã lên lịch.
-          </p>
-        )}
-
-        <footer className="public-dossier-foot">
-          {dossier.isVerified ? (
-            <>
-              <p className="public-dossier-fingerprint">{dossier.verificationFingerprint}</p>
-              <p className="public-dossier-timestamp">
-                Cập nhật lần cuối {new Date(dossier.verifiedAt).toLocaleString('vi-VN')}
-              </p>
-            </>
-          ) : (
-            <p className="public-dossier-timestamp">
-              Ứng viên chưa có kỹ năng, lộ trình hay buổi phỏng vấn nào.
-            </p>
-          )}
-        </footer>
       </article>
     </div>
   );

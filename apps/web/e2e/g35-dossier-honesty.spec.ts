@@ -128,3 +128,41 @@ test('an existing synthetic public link still opens without the retired editor',
   await expect(page.locator('article.public-dossier-card h1')).toHaveText('Nhật Tân');
   await expect(page.locator('#dossier-title, #dossier-slug')).toHaveCount(0);
 });
+
+test('public dossier omits heuristic practice scores, roadmap progress, and interview counts', async ({ page }) => {
+  await page.goto('/#dashboard');
+  await page.locator('main h1').waitFor();
+  await page.evaluate(async () => {
+    const { portfolioRepository } = await import('/src/data.ts');
+    portfolioRepository.getPublicDossier = async () => ({
+      candidateName: 'Synthetic Candidate',
+      slug: 'synthetic-candidate',
+      title: 'Engineer',
+      bio: 'Synthetic profile fixture.',
+      location: 'Hanoi',
+      targetRoles: ['Software Engineer'],
+      topSkills: [{ category: 'technical', name: 'TypeScript' }],
+      roadmapProgress: { targetRole: 'Engineer', progressPercent: 100, completedMilestones: 8, totalMilestones: 8 },
+      simulationReadiness: { grade: 'Strong Contender', score: 99, track: 'technical' },
+      activeInterviewsCount: 12,
+      salaryExpectation: null,
+      verificationFingerprint: 'synthetic-fingerprint-must-not-be-rendered',
+      verifiedAt: '2026-01-01T00:00:00.000Z',
+      isVerified: true
+    });
+    location.hash = 'dossier/synthetic-candidate-token';
+  });
+
+  const card = page.locator('article.public-dossier-card');
+  await expect(card).toBeVisible();
+  await expect(card.getByRole('heading', { name: 'Synthetic Candidate', level: 1 })).toBeVisible();
+  await expect(card.getByRole('heading', { name: 'Kỹ năng', level: 2 })).toBeVisible();
+  await expect(card.getByText('HỒ SƠ CÔNG KHAI', { exact: true })).toBeVisible();
+  await expect(card).not.toContainText('99/100');
+  await expect(card).not.toContainText('Strong Contender');
+  await expect(card).not.toContainText('100%');
+  await expect(card).not.toContainText('8/8 cột mốc');
+  await expect(card).not.toContainText('12 buổi phỏng vấn');
+  await expect(card).not.toContainText('XÁC THỰC');
+  await expect(card).not.toContainText('synthetic-fingerprint-must-not-be-rendered');
+});

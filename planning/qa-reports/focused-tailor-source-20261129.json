@@ -1,0 +1,46 @@
+[
+    {
+        "path":  "apps/api/src/services/resume-service.ts",
+        "sha256":  "af7c9790ea4cb86e0ec425df05d3f0568dd5f69ad3cb4be1dcbaf50f2f657a21"
+    },
+    {
+        "path":  "apps/api/src/resume.test.ts",
+        "sha256":  "2b158128d8924de7d885e9ae67f0ec74e704e89d7fd032959cbe6914eee50f1a"
+    },
+    {
+        "path":  "apps/api/src/resume-tailor-honesty.test.ts",
+        "sha256":  "219047b72ddd390c6e92ef9ec7bbc32d138da69acdbe546a53344a61ff50e91a"
+    },
+    {
+        "path":  "apps/web/src/JobTrack.tsx",
+        "sha256":  "0ac1a2328b8d2e230524062a65687a57890d6f3e4e6f7f051e02f3e15d624e24"
+    },
+    {
+        "path":  "apps/web/src/views/Detail.tsx",
+        "sha256":  "31784bfc203abccaecda2106ca6d0e2bbabfe52bd9d332c3b1c86efc3470a4de"
+    },
+    {
+        "path":  "apps/web/src/components/ResumeTailorModal.tsx",
+        "sha256":  "c2e57132e44054a5043684ad744b39212aaaf9e06d10c20287338dba1080ec7f"
+    },
+    {
+        "path":  "apps/web/src/repositories/resume.ts",
+        "sha256":  "0b0adecd3fff122bb381e18f15dd37d3a43880198f944731c13a62adb2560b3d"
+    },
+    {
+        "path":  "apps/web/src/views/TailorPage.tsx",
+        "sha256":  "0c0f277a78650405e7f7c4a8b010f3ff671bdac37f1d8d08cddb1290c5cf8c31"
+    },
+    {
+        "path":  "apps/web/src/views/ContextTools.css",
+        "sha256":  "349346fed4442cfa2663d632052183e10a12d6e12962be916867494219802f2e"
+    },
+    {
+        "path":  "apps/web/src/resume.test.ts",
+        "sha256":  "ab7fff8ec0e743faa5489c5388ab223682be9dd167ac7a8d4e992c6f65c043fa"
+    },
+    {
+        "path":  "apps/web/e2e/tailor-workspace.spec.ts",
+        "sha256":  "365c73e268693f01ec84cccb1420ba51308ed256d2190953e59c075a22ec5131"
+    }
+]

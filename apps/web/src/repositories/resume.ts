@@ -338,16 +338,15 @@ export const DEFAULT_DEMO_RESUME: ResumeVariantDTO = {
 export function loadDemoResumes(): ResumeVariantDTO[] {
   if (typeof localStorage === 'undefined') return [DEFAULT_DEMO_RESUME];
   const stored = localStorage.getItem(RESUMES_STORAGE_KEY);
-  if (!stored) {
+  if (stored === null) {
     localStorage.setItem(RESUMES_STORAGE_KEY, JSON.stringify([DEFAULT_DEMO_RESUME]));
     return [DEFAULT_DEMO_RESUME];
   }
   try {
     const parsed = JSON.parse(stored);
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    if (Array.isArray(parsed) && parsed.every(item => item && typeof item.id === 'string' && item.id.trim() && validateResumeInput({ name: item.name, targetRole: item.targetRole, summary: item.summary, experiences: item.experiences, skillGroups: item.skillGroups, isMaster: item.isMaster }).ok)) return parsed;
   } catch {}
-  localStorage.setItem(RESUMES_STORAGE_KEY, JSON.stringify([DEFAULT_DEMO_RESUME]));
-  return [DEFAULT_DEMO_RESUME];
+  throw new ApiError('Không đọc được thư viện CV đã lưu. Dữ liệu gốc được giữ nguyên; hãy kiểm tra hoặc khôi phục từ bản xuất của bạn.', 422);
 }
 
 export function saveDemoResumes(items: ResumeVariantDTO[]): void {
@@ -453,27 +452,27 @@ export const resumeRepository = {
       throw new ApiError(val.message || 'Yêu cầu may đo CV chưa hợp lệ.', 422);
     }
     if (demoMode) {
-      const items = loadDemoResumes();
       let base: ResumeVariantDTO | undefined;
-      if (input.resumeId) {
-        base = items.find(r => r.id === input.resumeId);
-      } else if (input.baseResume && input.baseResume.name) {
+      if (val.data.resumeId) {
+        base = loadDemoResumes().find(r => r.id === val.data.resumeId);
+        if (!base) throw new ApiError('Không tìm thấy phiên bản CV.', 404);
+      } else if (val.data.baseResume && val.data.baseResume.name) {
         base = {
           id: 'temp-base',
-          name: input.baseResume.name,
-          targetRole: input.baseResume.targetRole,
-          summary: input.baseResume.summary || '',
-          experiences: input.baseResume.experiences || [],
-          skillGroups: input.baseResume.skillGroups || [],
+          name: val.data.baseResume.name,
+          targetRole: val.data.baseResume.targetRole,
+          summary: val.data.baseResume.summary || '',
+          experiences: val.data.baseResume.experiences || [],
+          skillGroups: val.data.baseResume.skillGroups || [],
           isMaster: false,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString()
         };
       } else {
-        base = items.find(r => r.isMaster) || items[0] || DEFAULT_DEMO_RESUME;
+        base = loadDemoResumes().filter(r => r.isMaster).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
       }
-      if (!base) base = DEFAULT_DEMO_RESUME;
-      return tailorResumeForJob(base, input.jobDetails);
+      if (!base) throw new ApiError('Chưa có CV nguồn để may đo. Hãy chọn một phiên bản CV hoặc cung cấp nội dung CV của bạn.', 422);
+      return tailorResumeForJob(base, val.data.jobDetails);
     }
     return request<ResumeTailorResultDTO>('/resumes/tailor', {
       method: 'POST',

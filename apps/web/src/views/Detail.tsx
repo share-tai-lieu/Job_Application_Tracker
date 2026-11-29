@@ -8,7 +8,7 @@ import { interviewLabels } from '../components/forms';
 import { Deadline } from './Dashboard';
 import AiAssistantPanel from '../components/AiAssistantPanel';
 import ActivityTimeline from '../components/ActivityTimeline';
-import { ResumeTailorModal } from '../components/ResumeTailorModal';
+
 import { FollowUpSequencerModal } from '../components/FollowUpSequencerModal';
 
 export default function Detail({
@@ -39,10 +39,10 @@ export default function Detail({
   onDeleteInterview: (round: Interview) => void;
   onStatus: (status: Status) => void;
   notify?: (message: string, isError?: boolean) => void;
-  onTool: (tool: 'company' | 'contacts' | 'offer') => void;
+  onTool: (tool: 'company' | 'contacts' | 'offer' | 'tailor') => void;
   onReady: () => void;
 }) {
-  const [showTailorModal, setShowTailorModal] = useState(false);
+
   const [showFollowUpModal, setShowFollowUpModal] = useState(false);
   const tabs: ('info' | 'interviews' | 'ai')[] = ['info', 'interviews', 'ai'];
   useEffect(() => { onReady(); }, [app.id, tab]);
@@ -69,7 +69,7 @@ export default function Detail({
         <Button kind="secondary" id={`tool-company-${app.id}`} className="company-intelligence-btn" onClick={() => onTool('company')}>
           <Building2 size={16} />Hồ sơ công ty
         </Button>
-        <Button kind="secondary" className="tailor-resume-btn" onClick={() => setShowTailorModal(true)}>
+        <Button kind="secondary" id={`tool-tailor-${app.id}`} className="tailor-resume-btn" onClick={() => onTool('tailor')}>
           <FileText size={16} />May đo CV theo JD
         </Button>
         </div></details>
@@ -277,18 +277,7 @@ export default function Detail({
         <AiAssistantPanel app={app} notify={notify} />
       )}
 
-      {showTailorModal && (
-        <ResumeTailorModal
-          isOpen={showTailorModal}
-          company={app.company}
-          position={app.position}
-          jobDescription={app.jobDescription || app.notes || ''}
-          onClose={() => setShowTailorModal(false)}
-          onSavedVariant={(variant) => {
-            if (notify) notify(`Đã lưu phiên bản CV "${variant.name}" thành công!`);
-          }}
-        />
-      )}
+
 
 
       {showFollowUpModal && (

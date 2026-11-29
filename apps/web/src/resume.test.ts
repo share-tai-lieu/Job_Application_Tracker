@@ -86,6 +86,7 @@ describe('Resume Repository (demoMode)', () => {
     const originals = await resumeRepository.list();
     const original = originals.find(item => item.isMaster) || originals[0];
     const result = await resumeRepository.tailor({
+      resumeId: original.id,
       jobDetails: {
         company: 'VNG Corporation',
         position: 'Senior React Developer',
@@ -120,5 +121,48 @@ describe('Resume Repository (demoMode)', () => {
     list = await resumeRepository.list();
     expect(list.length).toBe(countBefore - 1);
     expect(list.find(r => r.id === created.id)).toBeUndefined();
+  });
+
+  it('preserves an intentionally empty library and never revives samples after deleting the last CV', async () => {
+    const initial = await resumeRepository.list();
+    for (const item of initial) await resumeRepository.delete(item.id);
+    expect(await resumeRepository.list()).toEqual([]);
+    expect(storageMap.get('jobtrack.resumes.v1')).toBe('[]');
+    await expect(resumeRepository.tailor({ jobDetails: { company: 'Target', position: 'Engineer' } })).rejects.toMatchObject({ status: 422 });
+    expect(storageMap.get('jobtrack.resumes.v1')).toBe('[]');
+  });
+
+  it('rejects malformed stored CV data without overwriting the original bytes', async () => {
+    for (const stored of ['{', '', '[null]', '{}']) {
+      storageMap.set('jobtrack.resumes.v1', stored);
+      await expect(resumeRepository.list()).rejects.toMatchObject({ status: 422 });
+      expect(storageMap.get('jobtrack.resumes.v1')).toBe(stored);
+    }
+  });
+
+  it('never substitutes the master for an explicitly missing CV', async () => {
+    await resumeRepository.list();
+    const before = storageMap.get('jobtrack.resumes.v1');
+    await expect(resumeRepository.tailor({ resumeId: 'missing-cv', jobDetails: { company: 'Target', position: 'Engineer' } })).rejects.toMatchObject({ status: 404 });
+    expect(storageMap.get('jobtrack.resumes.v1')).toBe(before);
+  });
+
+  it('requires explicit selection when only a nonmaster CV exists', async () => {
+    const [base] = await resumeRepository.list();
+    storageMap.set('jobtrack.resumes.v1', JSON.stringify([{ ...base, isMaster: false }]));
+    const jobDetails = { company: 'Target', position: 'Engineer', description: 'Rust and Kubernetes' };
+    await expect(resumeRepository.tailor({ jobDetails })).rejects.toMatchObject({ status: 422 });
+    const result = await resumeRepository.tailor({ resumeId: base.id, jobDetails });
+    expect(result.tailoredResume.experiences).toEqual(base.experiences);
+    expect(result.tailoredResume.skillGroups).toEqual(base.skillGroups);
+  });
+
+  it('uses explicit inline facts without seeding or repairing an unrelated library', async () => {
+    storageMap.set('jobtrack.resumes.v1', '{broken');
+    const result = await resumeRepository.tailor({ baseResume: { name: 'My empty CV', summary: '', experiences: [], skillGroups: [] }, jobDetails: { company: 'Target', position: 'Engineer', description: 'Rust and Kubernetes' } });
+    expect(result.tailoredResume.summary).toBe('');
+    expect(result.tailoredResume.experiences).toEqual([]);
+    expect(result.tailoredResume.skillGroups).toEqual([]);
+    expect(storageMap.get('jobtrack.resumes.v1')).toBe('{broken');
   });
 });

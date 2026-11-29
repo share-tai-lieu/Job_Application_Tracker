@@ -409,6 +409,8 @@ export default function Applications({
               <MoreHorizontal size={18} />
             </summary>
             <div className="page-heading-more-menu">
+              <a className="button button-secondary" href="#analytics">Phân tích ứng tuyển</a>
+              <a className="button button-secondary" href="#f/trash">Thùng rác</a>
               <Button kind="secondary" aria-label="Nhập từ file CSV" onClick={() => setShowCsvModal(true)}>
                 <UploadCloud size={18} />
                 <span>Nhập CSV</span>

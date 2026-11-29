@@ -1,10 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-  LayoutDashboard, BriefcaseBusiness, CalendarDays, TrendingUp,
-  ShieldCheck, Settings, Trash2, Crown,
+  LayoutDashboard, BriefcaseBusiness, CalendarDays, FileText, Settings,
 } from 'lucide-react';
 
-export type PrimaryKey = 'dashboard' | 'applications' | 'interviews' | 'analytics';
+export type PrimaryKey = 'dashboard' | 'applications' | 'interviews' | 'resume';
 
 export type PrimaryItem = {
   key: PrimaryKey;
@@ -15,30 +14,27 @@ export type PrimaryItem = {
 };
 
 export const primaryNavigation: PrimaryItem[] = [
-  { key: 'dashboard', label: 'Tổng quan', href: '#dashboard', icon: LayoutDashboard },
+  { key: 'dashboard', label: 'Việc cần làm', href: '#dashboard', icon: LayoutDashboard },
   { key: 'applications', label: 'Ứng tuyển', href: '#applications', icon: BriefcaseBusiness, badgeKey: 'applications' },
+  { key: 'resume', label: 'Kho CV', href: '#f/resume', icon: FileText },
   { key: 'interviews', label: 'Lịch phỏng vấn', href: '#interviews', icon: CalendarDays, badgeKey: 'interviews' },
-  { key: 'analytics', label: 'Phân tích', href: '#analytics', icon: TrendingUp },
 ];
 
 export type AccountItem = {
-  key: 'dossier' | 'settings' | 'trash' | 'pro';
+  key: 'settings';
   label: string;
   href: string;
   icon: LucideIcon;
 };
 
 export const accountNavigation: AccountItem[] = [
-  { key: 'dossier', label: 'Hồ sơ công khai', href: '#f/dossier', icon: ShieldCheck },
   { key: 'settings', label: 'Cài đặt', href: '#settings', icon: Settings },
-  { key: 'trash', label: 'Thùng rác', href: '#f/trash', icon: Trash2 },
-  { key: 'pro', label: 'Gói Pro', href: '#f/pro', icon: Crown },
 ];
 
-export const mobileNavigation: Array<{ key: PrimaryKey | 'add' | 'more'; label: string }> = [
-  { key: 'dashboard', label: 'Tổng quan' },
+export const mobileNavigation: Array<{ key: PrimaryKey | 'add'; label: string }> = [
+  { key: 'dashboard', label: 'Việc cần làm' },
   { key: 'applications', label: 'Ứng tuyển' },
   { key: 'add', label: 'Thêm mới' },
+  { key: 'resume', label: 'Kho CV' },
   { key: 'interviews', label: 'Lịch' },
-  { key: 'more', label: 'Thêm' },
 ];

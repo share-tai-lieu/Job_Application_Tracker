@@ -34,7 +34,7 @@ test.describe('G3 mobile and routes', () => {
     const targets = await bottomNav.locator('a, button').count();
     expect(targets, 'bottom nav lost a target').toBe(5);
 
-    await bottomNav.getByRole('button', { name: 'Thêm', exact: true }).click();
+    await page.getByRole('button', { name: 'Mở công cụ và tài khoản', exact: true }).click();
     await page.waitForTimeout(600);
 
     const drawer = page.locator('dialog.mobile-drawer');
@@ -66,7 +66,7 @@ test.describe('G3 mobile and routes', () => {
     expect(broken, 'sidebar links rendering an empty page: ' + broken.join(', ')).toEqual([]);
   });
 
-  test('account menu opens settings, trash and pro', async ({ page }) => {
+  test('relocated tools retain dossier, settings and trash access', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await enterDemo(page);
 
@@ -75,7 +75,14 @@ test.describe('G3 mobile and routes', () => {
       ['Cài đặt', /cài đặt|giao diện|bảo mật/i],
       ['Thùng rác', /thùng rác|khôi phục|đã xoá/i],
     ] as const) {
-      await page.locator('.sidebar-account-menu a', { hasText: label }).click();
+      if (label === 'Cài đặt') {
+        await page.locator('.sidebar-account-menu a', { hasText: label }).click();
+      } else {
+        await page.locator('.sidebar-tools').click();
+        const drawer = page.locator('dialog.mobile-drawer');
+        if (label === 'Hồ sơ công khai') await drawer.getByRole('button', { name: label, exact: true }).click();
+        else await drawer.getByRole('link', { name: label, exact: true }).click();
+      }
       await expect(page.locator('main'), label + ' opened an empty page').toContainText(expectText);
     }
   });

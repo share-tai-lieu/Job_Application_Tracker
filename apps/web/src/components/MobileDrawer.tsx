@@ -1,10 +1,12 @@
-import { Settings, TrendingUp, Compass, X, type LucideIcon } from 'lucide-react';
+import { Settings, TrendingUp, Compass, Trash2, UserRound, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { allFeatures, type FeatureKey } from '../features';
 
 const pages: Array<{ href: string; label: string; icon: LucideIcon }> = [
   { href: '#analytics', label: 'Phân tích', icon: TrendingUp },
   { href: '#roadmap', label: 'Kế hoạch kỹ năng', icon: Compass },
+  { href: '#f/trash', label: 'Thùng rác', icon: Trash2 },
+  { href: '#account', label: 'Tài khoản', icon: UserRound },
 ];
 
 export default function MobileDrawer({
@@ -28,13 +30,13 @@ export default function MobileDrawer({
     <dialog
       ref={ref}
       className="mobile-drawer"
-      aria-label="Tất cả tính năng"
+      aria-label="Công cụ và tài khoản"
       onCancel={event => { event.preventDefault(); onClose(); }}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}
     >
       <div className="mobile-drawer-panel">
         <header className="mobile-drawer-head">
-          <h2>Tất cả tính năng</h2>
+          <h2>Công cụ và tài khoản</h2>
           <button className="icon-button" aria-label="Đóng" onClick={onClose}><X size={20} /></button>
         </header>
         <div className="mobile-drawer-body">

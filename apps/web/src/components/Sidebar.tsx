@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Wrench } from 'lucide-react';
 import { primaryNavigation, accountNavigation } from '../navigation';
 import { Logo } from './ui';
 
@@ -8,14 +8,13 @@ type Props = {
   routePage: string;
   routeId: string;
   accountEmail: string;
-  isPro: boolean;
   badges: { applications: number; interviews: number };
-  onNavigate: (href: string) => void;
+  onTools: () => void;
   onAccount: () => void;
 };
 
 export default function Sidebar({
-  collapsed, onToggle, routePage, routeId, accountEmail, isPro, badges, onNavigate, onAccount
+  collapsed, onToggle, routePage, routeId, accountEmail, badges, onTools, onAccount
 }: Props) {
   const hint = (label: string) => (collapsed ? label : undefined);
   const isActive = (href: string) => `#${routePage === 'f' ? `f/${routeId}` : routePage}` === href;
@@ -58,7 +57,9 @@ export default function Sidebar({
       </nav>
 
       <div className="sidebar-account-menu">
-        <span className="sidebar-group-label">Tài khoản</span>
+        <button className="sidebar-link sidebar-tools" onClick={onTools} title={hint('Công cụ')} data-label="Công cụ" aria-haspopup="dialog">
+          <Wrench size={15} /><span>Công cụ</span>
+        </button>
         {accountNavigation.map(item => {
           const active = isActive(item.href);
           return (
@@ -72,7 +73,6 @@ export default function Sidebar({
             >
               <item.icon size={15} />
               <span>{item.label}</span>
-              {item.key === 'pro' && isPro && <span className="pro-pill-badge">PRO</span>}
             </a>
           );
         })}

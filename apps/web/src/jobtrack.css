@@ -2794,3 +2794,5 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .feature-route .dossier-nav-tabs{display:grid;grid-template-columns:minmax(0,1fr);padding:8px}
 .feature-route .dossier-tab-btn{justify-content:flex-start}
 }
+
+.sidebar-tools{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;min-height:44px;background:transparent;color:var(--muted);text-align:left;border-radius:8px;font-size:13px}.sidebar-tools:hover{background:var(--canvas)}.sidebar-tools:focus-visible{outline:2px solid var(--primary);outline-offset:2px}@media(min-width:1001px){.mobile-drawer{width:min(680px,calc(100vw - 48px));margin:auto;border-radius:var(--radius)}}

@@ -221,6 +221,7 @@ export function ResumeManagerModal({
             <span className="badge badge-accent">Resume Repository</span>
             <h2 className="modal-title">Thư viện CV · bản gốc và bản theo vị trí</h2>
           </div>
+          {page && <a className="button button-secondary" href="#f/dossier">Chia sẻ hồ sơ</a>}
           {!page && (<button type="button" className="btn-icon close-manager-btn" onClick={onClose} aria-label="Đóng">✕</button>)}
         </div>
 

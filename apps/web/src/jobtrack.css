@@ -1648,6 +1648,26 @@ h1,h2,h3,.dialog-header h2,.page-heading h1,.auth-form h2,.focus-panel h3,.sched
 .changes-summary-box h5{margin:0;font-size:12px;font-weight:700;color:var(--ink)}
 .changes-summary-box ul{margin:0;padding-left:18px;font-size:12px;color:var(--muted);line-height:1.4}
 .proposal-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.email-ingest-container{min-width:0;padding-bottom:96px}
+.email-source-fields{display:flex;flex-direction:column;gap:18px;min-width:0;border:0;margin:0;padding:0}
+.email-ingest-container .form-group{display:flex;flex-direction:column;gap:6px;min-width:0}
+.email-ingest-container .proposal-title-box{min-width:0;align-items:flex-start;color:var(--primary)}
+.email-ingest-container .proposal-title-box h2{font-size:17px;color:var(--ink);overflow-wrap:anywhere}
+.email-ingest-container .confidence-pill{color:var(--muted)}
+.email-ingest-container .action-badge.no_op{background:var(--soft);color:var(--ink)}
+.email-ingest-container .entity-item>div{min-width:0;overflow-wrap:anywhere}
+.email-ingest-container .changes-summary-box h3{font-size:14px}
+.email-state-message{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:16px;border:1px solid var(--line);border-radius:8px;background:var(--surface);overflow-wrap:anywhere}
+.email-state-message h3{display:flex;align-items:center;gap:8px}
+.email-state-message p,.email-review-note{font-size:13px;line-height:1.6;color:var(--muted)}
+.email-receipt{border-color:var(--success)}
+.email-recovery-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.email-recovery-actions a{display:inline-flex;align-items:center;min-height:44px;color:var(--primary)}
+.email-ingest-container .email-recovery-actions .button{white-space:normal;text-align:left}
+.email-ingest-container .meeting-link-box{flex-wrap:wrap;min-width:0}
+.email-ingest-container .meeting-url{min-width:0;overflow-wrap:anywhere;word-break:break-all}
+.email-ingest-container .proposal-actions{justify-content:flex-start;flex-wrap:wrap}
+@media(max-width:600px){.email-inputs-grid{grid-template-columns:minmax(0,1fr)}.email-ingest-container .extracted-entities-grid{grid-template-columns:minmax(0,1fr)}.email-ingest-container .proposal-actions .button,.email-ingest-container .parse-action-row .button{white-space:normal;text-align:left}.email-ingest-container .ingest-proposal-card{padding:14px}.email-ingest-container .action-badge{white-space:normal;overflow-wrap:anywhere}}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:12px}
 .badge-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 @media (max-width: 800px){.outreach-work-split{grid-template-columns:1fr}}

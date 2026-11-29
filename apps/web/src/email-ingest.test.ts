@@ -23,6 +23,7 @@ describe('Smart Email Ingestion', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
 
@@ -51,7 +52,7 @@ SĐT: 0987654321`;
     });
 
     it('proposes create_application when pipeline does not have matching company', () => {
-      const extracted = parseEmailContent('Cảm ơn bạn đã nộp hồ sơ tại VinGroup vị trí AI Engineer');
+      const extracted = parseEmailContent('Chúng tôi đã nhận được hồ sơ tại VinGroup vị trí AI Engineer.');
       const existingApps = [
         { id: '1', company: 'FPT Software', position: 'Developer', status: 'Applied' }
       ];
@@ -63,8 +64,8 @@ SĐT: 0987654321`;
       expect(proposal.proposedApplication?.position).toBe('AI Engineer');
     });
 
-    it('proposes schedule_interview when pipeline already has matching company', () => {
-      const extracted = parseEmailContent('Thư mời phỏng vấn tại FPT Software ngày 14:00 ngày 25/12/2026 qua https://meet.google.com/xyz-123');
+    it('proposes schedule_interview only when the company and full role match', () => {
+      const extracted = parseEmailContent('Thư mời phỏng vấn tại FPT Software vị trí Senior React Developer. 14:00 ngày 25/12/2026 qua https://meet.google.com/xyz-123');
       const existingApps = [
         { id: 'fpt-app-1', company: 'FPT Software', position: 'Senior React Developer', status: 'Applied' }
       ];
@@ -79,16 +80,94 @@ SĐT: 0987654321`;
   });
 
   describe('Web Repository Integration (Demo Mode)', () => {
-    it('parseEmail generates proposal from demo fixture pipeline', async () => {
+    it('analysis and unresolved proposals leave storage unchanged and never invoke a mutation', async () => {
+      const before = Array.from(storageMap.entries());
+      const proposal = await emailIngestRepository.parseEmail('Thư mời phỏng vấn tại Shopee. https://meet.google.com/fixture');
+      expect(proposal.actionType).toBe('no_op');
+      expect(Array.from(storageMap.entries())).toEqual(before);
+      const list = vi.spyOn(repository, 'list');
+      const save = vi.spyOn(repository, 'save');
+      const interview = vi.spyOn(repository, 'interview');
+      await expect(emailIngestRepository.applyProposal(proposal)).rejects.toThrow(/xác nhận/);
+      expect(list).not.toHaveBeenCalled();
+      expect(save).not.toHaveBeenCalled();
+      expect(interview).not.toHaveBeenCalled();
+      expect(Array.from(storageMap.entries())).toEqual(before);
+    });
+
+    it('invalid calendar dates reject before reading or mutating the demo pipeline', async () => {
+      const proposal = generateIngestionProposal(parseEmailContent('Interview invitation at Shopee for position Backend Developer. 2026-12-05 at 14:00.'), []);
+      proposal.proposedInterview!.at = '2026-02-30T14:00:00Z';
+      const list = vi.spyOn(repository, 'list');
+      const save = vi.spyOn(repository, 'save');
+      await expect(emailIngestRepository.applyProposal(proposal)).rejects.toThrow(/Ngày giờ/);
+      expect(list).not.toHaveBeenCalled();
+      expect(save).not.toHaveBeenCalled();
+      expect(storageMap.size).toBe(0);
+    });
+
+    it('a renamed company or full role requires fresh analysis without writing', async () => {
+      const target = (await repository.list())[0];
+      const proposal: EmailIngestProposalDTO = {
+        actionType: 'update_status', confidenceScore: 80, matchedApplicationId: target.id,
+        proposedApplication: { company: target.company, position: target.position, status: 'Applied' },
+        summary: 'Fixture update', changesSummary: []
+      };
+      for (const changed of [{ company: 'Renamed company' }, { position: `${target.position} I` }]) {
+        await repository.save({ ...target, ...changed }, target.id);
+        const before = Array.from(storageMap.entries());
+        const save = vi.spyOn(repository, 'save');
+        await expect(emailIngestRepository.applyProposal(proposal)).rejects.toMatchObject({ status: 409 });
+        expect(save).not.toHaveBeenCalled();
+        expect(Array.from(storageMap.entries())).toEqual(before);
+        save.mockRestore();
+      }
+    });
+
+    it('email acknowledgement cannot demote an Offer or revive a Rejected application', async () => {
+      const target = (await repository.list())[0];
+      for (const status of ['Offer', 'Rejected'] as const) {
+        await repository.save({ ...target, status }, target.id);
+        const proposal: EmailIngestProposalDTO = {
+          actionType: 'update_status', confidenceScore: 80, matchedApplicationId: target.id,
+          proposedApplication: { company: target.company, position: target.position, status: 'Applied' },
+          summary: 'Fixture acknowledgement', changesSummary: []
+        };
+        await emailIngestRepository.applyProposal(proposal);
+        expect((await repository.list()).find(app => app.id === target.id)?.status).toBe(status);
+      }
+    });
+
+    it('an explicitly confirmed interview retains terminal status and supplied timezone', async () => {
+      const target = (await repository.list())[0];
+      await repository.save({ ...target, status: 'Rejected' }, target.id);
+      const proposal: EmailIngestProposalDTO = {
+        actionType: 'schedule_interview', confidenceScore: 80, matchedApplicationId: target.id,
+        proposedApplication: { company: target.company, position: target.position, status: 'Interview' },
+        summary: 'Fixture interview', changesSummary: [], proposedInterview: {
+          title: 'Confirmed interview fixture', at: '2026-12-05T09:00:00+09:00', timezone: 'Asia/Tokyo', format: 'Online', location: 'Confirmed room'
+        }
+      };
+      await emailIngestRepository.applyProposal(proposal);
+      const updated = (await repository.list()).find(app => app.id === target.id)!;
+      expect(updated.status).toBe('Rejected');
+      expect(updated.interviews.find(round => round.title === 'Confirmed interview fixture')).toMatchObject({ at: proposal.proposedInterview!.at, timezone: 'Asia/Tokyo' });
+    });
+
+    it('parseEmail reports a nonmatching full role without selecting another role at that company', async () => {
       const email = `Chào bạn,
 Chúng tôi gửi lời mời phỏng vấn vị trí Senior Fullstack Engineer tại VNG Corporation.
 Thời gian: 10:00 ngày 20/12/2026.
 Phòng họp trực tuyến Zoom: https://zoom.us/j/123456789`;
 
-      const proposal = await emailIngestRepository.parseEmail(email, 'Mời phỏng vấn VNG');
+      const proposal = await emailIngestRepository.parseEmail(email, 'Thư mời phỏng vấn VNG');
       expect(proposal).toBeDefined();
-      expect(proposal.proposedApplication?.company).toBe('VNG');
-      expect(proposal.confidenceScore).toBeGreaterThanOrEqual(80);
+      expect(proposal.proposedApplication?.company).toBe('VNG Corporation');
+      expect(proposal.proposedApplication?.position).toBe('Senior Fullstack Engineer');
+      expect(proposal.actionType).toBe('no_op');
+      expect(proposal.matchedApplicationId).toBeNull();
+      expect(proposal.confidenceScore).toBe(0);
+      expect(proposal.changesSummary.join(' ')).toMatch(/không khớp đúng vị trí/);
     });
 
     it('applyProposal creates a new application in demoMode', async () => {

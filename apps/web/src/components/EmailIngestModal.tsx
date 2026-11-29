@@ -1,13 +1,11 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Mail,
-  Sparkles,
   Calendar,
   Building2,
   Briefcase,
   CheckCircle2,
   Video,
-  User,
   ArrowRight,
   ExternalLink,
   AlertCircle,
@@ -20,9 +18,12 @@ import type {
   EmailIngestProposalDTO,
   EmailIngestApplyResultDTO
 } from '@jobtrack/contract';
+import { validateEmailApplyInput, isValidIsoInstant, isValidIanaTimezone } from '@jobtrack/contract';
 import { emailIngestRepository } from '../data';
+import { labels } from '../domain';
 import { Button, Dialog } from './ui';
 import { SubscriptionsModal } from './SubscriptionsModal';
+import { useWorkspaceGuard, type RegisterWorkspaceGuard } from './useWorkspaceGuard';
 
 interface Props {
   isOpen?: boolean;
@@ -31,6 +32,7 @@ interface Props {
   onSuccess: () => void;
   notify: (msg: string, error?: boolean) => void;
   initialTab?: 'email' | 'radar';
+  registerGuard?: RegisterWorkspaceGuard;
 }
 
 const EMAIL_PRESETS = [
@@ -80,65 +82,119 @@ Trân trọng cảm ơn sự quan tâm của bạn đối với Viettel.`
   }
 ];
 
-export function EmailIngestModal({ isOpen = true, page = false, onClose, onSuccess, notify, initialTab = 'email' }: Props) {
+export function EmailIngestModal({ isOpen = true, page = false, onClose, onSuccess, notify, initialTab = 'email', registerGuard }: Props) {
   const [subject, setSubject] = useState('');
   const [sender, setSender] = useState('');
   const [emailContent, setEmailContent] = useState('');
   const [parsing, setParsing] = useState(false);
   const parseRequest = useRef(0);
+  const sourceRevision = useRef(0);
+  const pendingParse = useRef(false);
+  const pendingApply = useRef(false);
+  const consumed = useRef(false);
+  const mounted = useRef(true);
+  const contentField = useRef<HTMLTextAreaElement>(null);
   const [proposal, setProposal] = useState<EmailIngestProposalDTO | null>(null);
   const [applying, setApplying] = useState(false);
+  const [parseError, setParseError] = useState('');
+  const [applyError, setApplyError] = useState('');
+  const [receipt, setReceipt] = useState<EmailIngestApplyResultDTO | null>(null);
   const [activeTab, setActiveTab] = useState<'email' | 'radar'>(initialTab);
+  const validation = proposal ? validateEmailApplyInput(proposal) : null;
+  const canApply = validation?.ok === true;
+  const dirty = Boolean(subject || sender || emailContent) && !receipt;
+  const canDiscard = useWorkspaceGuard(isOpen && dirty, isOpen && (parsing || applying), registerGuard);
+  const close = () => { if (!pendingParse.current && !pendingApply.current && canDiscard()) onClose(); };
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; parseRequest.current += 1; };
+  }, []);
 
   if (!isOpen) return null;
 
   function invalidateProposal() {
-    parseRequest.current += 1;
+    sourceRevision.current += 1;
+    consumed.current = false;
     setProposal(null);
-    setParsing(false);
+    setParseError('');
+    setApplyError('');
+    setReceipt(null);
   }
 
   async function handleParse() {
+    if (pendingParse.current || pendingApply.current || consumed.current) return;
     if (!emailContent.trim()) {
-      notify('Vui lòng nhập nội dung email tuyển dụng.', true);
+      setParseError('Vui lòng nhập nội dung email tuyển dụng.');
       return;
     }
     const requestId = ++parseRequest.current;
+    const revision = sourceRevision.current;
+    pendingParse.current = true;
     setProposal(null);
+    setParseError('');
+    setApplyError('');
     setParsing(true);
     try {
       const prop = await emailIngestRepository.parseEmail(emailContent, subject, sender);
-      if (requestId !== parseRequest.current) return;
+      if (!mounted.current || requestId !== parseRequest.current || revision !== sourceRevision.current) return;
       setProposal(prop);
-      notify('Đã bóc tách thành công thông tin từ email.');
     } catch (err) {
-      if (requestId !== parseRequest.current) return;
-      notify((err as Error).message || 'Không thể phân tích email.', true);
+      if (!mounted.current || requestId !== parseRequest.current || revision !== sourceRevision.current) return;
+      setParseError((err as Error).message || 'Không thể phân tích email.');
     } finally {
-      if (requestId === parseRequest.current) setParsing(false);
+      if (mounted.current && requestId === parseRequest.current) {
+        pendingParse.current = false;
+        setParsing(false);
+      }
     }
   }
 
   async function handleApply() {
-    if (!proposal || applying || parsing) return;
+    if (!proposal || !canApply || pendingApply.current || pendingParse.current || consumed.current) return;
+    pendingApply.current = true;
+    setApplyError('');
     setApplying(true);
     try {
       const res = await emailIngestRepository.applyProposal(proposal);
-      notify(res.message);
-      onSuccess();
-      onClose();
+      if (!res.success) throw new Error(res.message || 'Máy chủ chưa xác nhận đã áp dụng đề xuất.');
+      if (!mounted.current) return;
+      consumed.current = true;
+      setReceipt(res);
+      setProposal(null);
     } catch (err) {
-      notify((err as Error).message || 'Không thể áp dụng đề xuất.', true);
+      if (mounted.current) setApplyError((err as Error).message || 'Chưa nhận được xác nhận áp dụng đề xuất.');
     } finally {
-      setApplying(false);
+      pendingApply.current = false;
+      if (mounted.current) setApplying(false);
+    }
+    if (consumed.current && mounted.current) {
+      notify('Đã nhận kết quả áp dụng email.');
+      onSuccess();
     }
   }
 
   function applyPreset(p: typeof EMAIL_PRESETS[number]) {
+    if (pendingApply.current || pendingParse.current) return;
     setSubject(p.subject);
     setSender(p.sender);
     setEmailContent(p.content);
     invalidateProposal();
+  }
+
+  function resetEmail() {
+    if (pendingApply.current || pendingParse.current) return;
+    setSubject('');
+    setSender('');
+    setEmailContent('');
+    invalidateProposal();
+    requestAnimationFrame(() => contentField.current?.focus());
+  }
+
+  function interviewTime(): string {
+    const interview = proposal?.proposedInterview;
+    if (!interview || !isValidIsoInstant(interview.at) || !isValidIanaTimezone(interview.timezone)) return 'Chưa xác định ngày giờ hoặc múi giờ hợp lệ';
+    return `${new Intl.DateTimeFormat('vi-VN', { timeZone: interview.timezone, dateStyle: 'short', timeStyle: 'short', hour12: false }).format(new Date(interview.at))} · ${interview.timezone} · ${interview.format}`;
   }
 
   function getCategoryLabel(cat: EmailCategory): string {
@@ -164,22 +220,24 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
       case 'create_application':
         return 'Tạo mới hồ sơ ứng tuyển';
       case 'schedule_interview':
-        return 'Tự động lên lịch phỏng vấn';
+        return 'Đề xuất thêm lịch phỏng vấn';
       case 'record_offer':
         return 'Ghi nhận kết quả Offer';
       case 'update_status':
-      default:
         return 'Cập nhật trạng thái hồ sơ';
+      default:
+        return 'Cần xác nhận thông tin';
     }
   }
 
   return (
-    <Dialog title="Hộp thư thông minh (Smart Email Ingestion)" onClose={onClose} inline page={page}>
+    <Dialog title="Phân tích email tuyển dụng" onClose={close} busy={parsing || applying} inline page={page}>
       <div className="feature-tabs" role="tablist" aria-label="Nội dung hộp thư">
         <button
           role="tab"
           aria-selected={activeTab === 'email'}
           className={`feature-tab ${activeTab === 'email' ? 'active' : ''}`}
+          disabled={applying}
           onClick={() => setActiveTab('email')}
         >
           <Mail size={15} />
@@ -189,6 +247,7 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
           role="tab"
           aria-selected={activeTab === 'radar'}
           className={`feature-tab ${activeTab === 'radar' ? 'active' : ''}`}
+          disabled={applying || parsing}
           onClick={() => setActiveTab('radar')}
         >
           <Radar size={15} />
@@ -197,14 +256,26 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
       </div>
 
       {activeTab === 'radar' ? (
-        <SubscriptionsModal isOpen onClose={onClose} onScanCompleted={onSuccess} embedded />
+        <SubscriptionsModal isOpen onClose={close} onScanCompleted={onSuccess} embedded />
       ) : (
       <div className="email-ingest-container">
         <div className="ingest-intro">
           <p>
-            Dán nội dung email nhận được từ nhà tuyển dụng để AI tự động trích xuất công ty, chức danh, link họp Google Meet/Zoom, ngày giờ phỏng vấn và tự động cập nhật JobTrack.
+            Dán email tuyển dụng để đối chiếu công ty, vị trí và lịch hẹn theo quy tắc nhận diện. Kiểm tra lại từng thông tin; JobTrack chỉ cập nhật khi bạn xác nhận áp dụng. Thư thiếu hoặc mơ hồ cần được bổ sung thông tin đã kiểm chứng rồi phân tích lại.
           </p>
         </div>
+
+        {receipt && <section className="email-state-message email-receipt" role="status" aria-label="Kết quả áp dụng email">
+          <h2>Đã áp dụng email</h2>
+          <p>{receipt.message}</p>
+          <div className="email-recovery-actions">
+            <a href={`#application/${encodeURIComponent(receipt.applicationId)}`}>Mở hồ sơ vừa cập nhật</a>
+            <Button kind="secondary" onClick={resetEmail}>Xử lý email khác</Button>
+          </div>
+        </section>}
+
+        <fieldset className="email-source-fields" disabled={applying || Boolean(receipt)}>
+        <legend className="sr-only">Nội dung email cần đối chiếu</legend>
 
         <div className="preset-selector-row">
           <span className="preset-label">Mẫu thử nhanh:</span>
@@ -252,6 +323,7 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
         <div className="form-group">
           <label htmlFor="email-content-textarea">Nội dung thư tuyển dụng:</label>
           <textarea
+            ref={contentField}
             id="email-content-textarea"
             className="input email-content-area"
             rows={7}
@@ -263,17 +335,25 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
             placeholder="Dán toàn bộ nội dung email nhận được tại đây..."
           />
         </div>
+        </fieldset>
+
+        {parseError && <div className="email-state-message" role="alert">
+          <h2>Chưa phân tích được email</h2>
+          <p>{parseError}</p>
+          <Button kind="secondary" onClick={handleParse} disabled={parsing || applying}><RotateCcw size={16} aria-hidden="true" />Thử phân tích lại</Button>
+        </div>}
 
         <div className="parse-action-row">
           <Button
             kind="primary"
             onClick={handleParse}
-            disabled={parsing || applying || !emailContent.trim()}
+            disabled={parsing || applying || Boolean(receipt) || !emailContent.trim()}
           >
-            <Sparkles size={16} />
-            <span>{parsing ? 'Đang bóc tách thực thể…' : 'Phân tích & Lập đề xuất'}</span>
+            <Mail size={16} aria-hidden="true" />
+            <span>{parsing ? 'Đang phân tích email…' : 'Phân tích & Lập đề xuất'}</span>
           </Button>
         </div>
+        {parsing && <p role="status">Đang đối chiếu email. Nếu bạn sửa nội dung, kết quả cũ sẽ được bỏ qua.</p>}
 
         {proposal && (
           <div className="ingest-proposal-card">
@@ -281,9 +361,9 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
               <div className="proposal-title-box">
                 <FileCheck size={20} className="text-blue-600" />
                 <div>
-                  <h4>{proposal.summary}</h4>
+                  <h2>{proposal.summary}</h2>
                   <span className="confidence-pill">
-                    Độ tin cậy: {proposal.confidenceScore}%
+                    Nhận diện theo quy tắc · Cần bạn kiểm tra
                   </span>
                 </div>
               </div>
@@ -297,7 +377,7 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
                 <Building2 size={16} />
                 <div>
                   <small>Công ty</small>
-                  <strong>{proposal.proposedApplication?.company || 'N/A'}</strong>
+                  <strong>{proposal.proposedApplication?.company || 'Chưa xác định'}</strong>
                 </div>
               </div>
 
@@ -305,16 +385,16 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
                 <Briefcase size={16} />
                 <div>
                   <small>Vị trí</small>
-                  <strong>{proposal.proposedApplication?.position || 'N/A'}</strong>
+                  <strong>{proposal.proposedApplication?.position || 'Chưa xác định'}</strong>
                 </div>
               </div>
 
               <div className="entity-item">
                 <CheckCircle2 size={16} />
                 <div>
-                  <small>Trạng thái</small>
+                  <small>Trạng thái đề xuất</small>
                   <strong className="status-highlight">
-                    {proposal.proposedApplication?.status}
+                    {proposal.proposedApplication?.status ? labels[proposal.proposedApplication.status] : 'Chưa xác định'}
                   </strong>
                 </div>
               </div>
@@ -325,7 +405,7 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
                   <div>
                     <small>Lịch phỏng vấn</small>
                     <strong>
-                      {new Date(proposal.proposedInterview.at).toLocaleString('vi-VN')} ({proposal.proposedInterview.format})
+                      {interviewTime()}
                     </strong>
                   </div>
                 </div>
@@ -349,7 +429,7 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
             )}
 
             <div className="changes-summary-box">
-              <h5>Hành động sẽ thực hiện:</h5>
+              <h3>{canApply ? 'Đề xuất sau khi bạn xác nhận:' : 'Thông tin cần xác nhận:'}</h3>
               <ul>
                 {proposal.changesSummary.map((c, idx) => (
                   <li key={idx}>{c}</li>
@@ -357,21 +437,43 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
               </ul>
             </div>
 
+            {!canApply && <div className="email-state-message" role="alert">
+              <h3><AlertCircle size={18} aria-hidden="true" />Cần xác nhận trước khi áp dụng</h3>
+              <p>{validation && !validation.ok ? validation.message : 'Đề xuất chưa hợp lệ.'}</p>
+              <p>Bổ sung công ty, tên vị trí đầy đủ và ngày giờ đã kiểm chứng vào nội dung thư rồi phân tích lại. Với giờ không có múi giờ, quy tắc hiện tại hiểu là giờ Việt Nam (Asia/Ho_Chi_Minh); hãy kiểm tra lại với nhà tuyển dụng. Bạn cũng có thể mở danh sách để chọn đúng hồ sơ và cập nhật thủ công.</p>
+              <div className="email-recovery-actions">
+                <Button kind="secondary" onClick={() => contentField.current?.focus()}>Bổ sung thông tin và phân tích lại</Button>
+                <a href="#applications" target="_blank" rel="noopener noreferrer">Mở danh sách ứng tuyển (tab mới)</a>
+              </div>
+            </div>}
+
+            {canApply && <p className="email-review-note">Chỉ xác nhận khi công ty, vị trí, ngày giờ và múi giờ khớp thư gốc. Trạng thái đã đi xa hơn hoặc đã đóng không được tự chuyển lùi bởi email này.</p>}
+
+            {applyError && <div className="email-state-message" role="alert">
+              <h3>Chưa xác nhận được kết quả áp dụng</h3>
+              <p>{applyError}</p>
+              <p>Nội dung và đề xuất được giữ lại. Nếu mất kết nối khi đang lưu, hãy kiểm tra hồ sơ trước khi thử lại để tránh thêm lịch trùng.</p>
+              <div className="email-recovery-actions">
+                <Button kind="secondary" onClick={handleParse} disabled={parsing || applying}>Phân tích lại email</Button>
+                <a href={proposal.matchedApplicationId ? `#application/${encodeURIComponent(proposal.matchedApplicationId)}` : '#applications'} target="_blank" rel="noopener noreferrer">Kiểm tra hồ sơ (tab mới)</a>
+              </div>
+            </div>}
+
             <div className="proposal-actions">
               <Button
                 kind="secondary"
                 onClick={() => setProposal(null)}
-                disabled={applying}
+                disabled={applying || parsing}
               >
                 Hủy đề xuất
               </Button>
               <Button
                 kind="primary"
                 onClick={handleApply}
-                disabled={applying}
+                disabled={!canApply || applying || parsing}
               >
                 <ArrowRight size={16} />
-                <span>{applying ? 'Đang áp dụng vào hệ thống…' : 'Áp dụng vào JobTrack ngay'}</span>
+                <span>{applying ? 'Đang áp dụng…' : applyError ? 'Tôi đã kiểm tra, thử áp dụng lại' : 'Xác nhận áp dụng'}</span>
               </Button>
             </div>
           </div>

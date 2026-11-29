@@ -1,0 +1,46 @@
+﻿[
+    {
+        "path":  "packages/jobtrack-contract/src/email-ingest.ts",
+        "sha256":  "4162c73ddfa0597bdbd970f0bf371d3b224d40376fb6af7315dd8ab70c55beb1"
+    },
+    {
+        "path":  "packages/jobtrack-contract/src/email-ingest-truth.test.ts",
+        "sha256":  "64a241b3076d078320b7ea4d8eec242e94b9f1c2516a1806f350669f7de3b758"
+    },
+    {
+        "path":  "apps/api/src/services/email-ingest-service.ts",
+        "sha256":  "0eb1db29c1eefd98ff8332c346d2a9484f96c449914de0f486d0cfc2b2b4b6b2"
+    },
+    {
+        "path":  "apps/api/src/email-ingest.test.ts",
+        "sha256":  "5496908fa0c53155cbe13fceb5d79fa1378fbc14fa973437ce4b09ae61c59417"
+    },
+    {
+        "path":  "apps/api/src/email-ingest-honesty.test.ts",
+        "sha256":  "bd00a2cc562f552ed8c6919c7843bff4be3c6a8c39d6bb5b68673a5118b08e13"
+    },
+    {
+        "path":  "apps/web/src/components/EmailIngestModal.tsx",
+        "sha256":  "7ba6cc5c73ad1171226e57fc2cc3381a48fe18cbceeef68a0a75c9870a18253b"
+    },
+    {
+        "path":  "apps/web/src/repositories/email-ingest.ts",
+        "sha256":  "3df24a1554b3833c14bf68c2d9bc1951bd586f99cd11650b7c98a712417999f6"
+    },
+    {
+        "path":  "apps/web/src/views/FeaturePage.tsx",
+        "sha256":  "64cf4424bb39d86f9117817ae4e1c804b7e2b2b3f79fdb74d1337d05823a0a9d"
+    },
+    {
+        "path":  "apps/web/src/email-ingest.test.ts",
+        "sha256":  "9a9de45a7ae8dac55a5212f79da5f9a7b3fcd79f3370b1ad46c361572ebfb0d1"
+    },
+    {
+        "path":  "apps/web/src/jobtrack.css",
+        "sha256":  "3a0c113d6529e0944339dc3a569c5b689f2b941ca8a65108cf7f018f4e951655"
+    },
+    {
+        "path":  "apps/web/e2e/email-ingest-honesty.spec.ts",
+        "sha256":  "6032fad34ea9562751db2a22a6c01417fc3864abb2cfb496f4f6d59898f32fe5"
+    }
+]

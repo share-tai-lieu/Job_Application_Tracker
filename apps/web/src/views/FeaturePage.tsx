@@ -50,7 +50,7 @@ export default function FeaturePage({
       {contextual && contextualApp && <p className="workspace-context">{contextualApp.position} · {contextualApp.company}{featureKey === 'contacts' && <> · Chỉ hiển thị liên hệ gắn với hồ sơ này. <a href="#f/contacts">Mở toàn bộ danh bạ</a></>}</p>}
       <Suspense fallback={<p role="status">Đang tải tính năng…</p>}>
       {featureKey === 'contacts' && <NetworkingContactsModal page onClose={onBack} applications={contextualApp ? [contextualApp] : apps} initialApplicationId={initialApplicationId} applicationScopeId={contextualApp?.id} notify={notify} registerGuard={registerGuard} />}
-      {featureKey === 'email' && <EmailIngestModal page onClose={onBack} onSuccess={onRefresh} notify={notify} />}
+      {featureKey === 'email' && <EmailIngestModal page onClose={onBack} onSuccess={onRefresh} notify={notify} registerGuard={registerGuard} />}
       {featureKey === 'decision' && <DecisionMatrixModal page onClose={onBack} applications={apps} onRefreshApps={onRefresh} notify={notify} />}
       {featureKey === 'company' && <CompanyIntelligenceModal page companyName={companyName} onClose={onBack} availableCompanies={Array.from(new Set(apps.map(a => a.company).filter(Boolean)))} registerGuard={registerGuard} />}
       {featureKey === 'resume' && <ResumeManagerModal page onClose={onBack} />}

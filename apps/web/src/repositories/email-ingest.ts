@@ -144,6 +144,8 @@ import {
   type EmailIngestApplyResultDTO,
   parseEmailContent,
   generateIngestionProposal,
+  validateEmailApplyInput,
+  TERMINAL_STATUSES,
   type CampaignObjective,
   type OutreachTargetType,
   type OutreachChannel,
@@ -308,6 +310,8 @@ export const emailIngestRepository = {
   },
 
   async applyProposal(proposal: EmailIngestProposalDTO): Promise<EmailIngestApplyResultDTO> {
+    const validation = validateEmailApplyInput(proposal);
+    if (!validation.ok) throw new Error(validation.message);
     if (demoMode) {
       if (proposal.actionType === 'create_application') {
         const appData = proposal.proposedApplication!;
@@ -350,8 +354,16 @@ export const emailIngestRepository = {
       if (!current) {
         throw new Error('Không tìm thấy hồ sơ để cập nhật.');
       }
+      const appData = proposal.proposedApplication!;
+      const normalizeIdentity = (value: string) => value.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+      if (normalizeIdentity(current.company) !== normalizeIdentity(appData.company) || normalizeIdentity(current.position) !== normalizeIdentity(appData.position)) {
+        throw new ApiError('Công ty hoặc vị trí của hồ sơ đã thay đổi. Hãy phân tích lại email trước khi áp dụng.', 409, 'conflict');
+      }
 
-      const updatedStatus = proposal.proposedApplication?.status || 'Interview';
+      const statusRank: Record<string, number> = { Saved: 0, Applied: 1, Screening: 2, Interview: 3, Offer: 4, Rejected: 5, Withdrawn: 5 };
+      const requestedStatus = appData.status;
+      const advances = !(TERMINAL_STATUSES.has(current.status) && !TERMINAL_STATUSES.has(requestedStatus)) && statusRank[requestedStatus] > statusRank[current.status];
+      const updatedStatus = advances ? requestedStatus : current.status;
       const updatedApp = await repository.save({
         ...current,
         status: updatedStatus,
@@ -379,7 +391,7 @@ export const emailIngestRepository = {
         actionTaken: proposal.actionType,
         applicationId: targetId,
         interviewId,
-        message: `Đã cập nhật trạng thái hồ sơ thành "${updatedStatus}".`
+        message: advances ? `Đã cập nhật trạng thái hồ sơ thành "${updatedStatus}".` : `Hồ sơ đang ở "${current.status}", email này không làm lùi trạng thái.`
       };
     }
 

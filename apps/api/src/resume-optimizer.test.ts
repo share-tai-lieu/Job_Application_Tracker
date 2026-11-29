@@ -189,7 +189,7 @@ We are looking for a Senior Fullstack Engineer proficient in:
   assert.equal(getResB.status, 404);
 
   const originalBullet = dataA.proposals[0].originalBullet;
-  const rewrittenBullet = dataA.proposals[0].variants[0].rewrittenText;
+  const rewrittenBullet = `${originalBullet} Confirmed contribution reviewed by the candidate.`;
 
   const applyRes = await fetch(`${base}/api/resume/optimizations/${dataA.id}/apply`, {
     method: 'POST',
@@ -209,7 +209,7 @@ We are looking for a Senior Fullstack Engineer proficient in:
   assert.equal(applyRes.status, 200);
   const updatedA = await applyRes.json() as OptimizedResumeVariantDTO;
   assert.ok(updatedA.synthesizedResume.includes(rewrittenBullet));
-  assert.ok(updatedA.synthesizedResume.includes('Kubernetes'));
+  assert.equal(updatedA.synthesizedResume, dataA.originalResume.replace(originalBullet, () => rewrittenBullet));
 
   const delResB = await fetch(`${base}/api/resume/optimizations/${dataA.id}`, {
     method: 'DELETE',

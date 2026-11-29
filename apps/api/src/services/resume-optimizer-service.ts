@@ -51,24 +51,6 @@ export class ResumeOptimizerService {
   ): Promise<OptimizedResumeVariantDTO> {
     await initResumeOptimizationTable(this.pool);
 
-    const defaultAccepted: Record<string, string> = {};
-    for (const proposal of analysis.proposals) {
-      if (proposal.variants.length > 0) {
-        defaultAccepted[proposal.originalBullet] = proposal.variants[0].rewrittenText;
-      }
-    }
-
-    const missingCritical = analysis.diagnostic.keywordGaps
-      .filter(item => !item.matched)
-      .slice(0, 6)
-      .map(item => item.keyword);
-
-    const synthesizedResume = synthesizeOptimizedResume(
-      input.resumeText,
-      defaultAccepted,
-      missingCritical
-    );
-
     const id = crypto.randomUUID();
     const now = new Date();
 
@@ -89,7 +71,7 @@ export class ResumeOptimizerService {
         input.jobDescription,
         JSON.stringify(analysis.diagnostic),
         JSON.stringify(analysis.proposals),
-        synthesizedResume,
+        input.resumeText,
         now
       ]
     );
@@ -114,19 +96,6 @@ export class ResumeOptimizerService {
 
     const proposals = rewriteBulletPointsXyz(bullets, missingCritical);
 
-    const defaultAccepted: Record<string, string> = {};
-    for (const p of proposals) {
-      if (p.variants.length > 0) {
-        defaultAccepted[p.originalBullet] = p.variants[0].rewrittenText;
-      }
-    }
-
-    const synthesizedResume = synthesizeOptimizedResume(
-      input.resumeText,
-      defaultAccepted,
-      missingCritical
-    );
-
     const id = crypto.randomUUID();
     const now = new Date();
 
@@ -147,7 +116,7 @@ export class ResumeOptimizerService {
         input.jobDescription,
         JSON.stringify(diagnostic),
         JSON.stringify(proposals),
-        synthesizedResume,
+        input.resumeText,
         now
       ]
     );

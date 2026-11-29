@@ -1,3 +1,5 @@
+import { isValidIsoInstant, isValidIanaTimezone } from './time.ts';
+
 export type EmailCategory =
   | 'interview_invitation'
   | 'application_ack'
@@ -33,7 +35,8 @@ export type IngestionActionType =
   | 'create_application'
   | 'update_status'
   | 'schedule_interview'
-  | 'record_offer';
+  | 'record_offer'
+  | 'no_op';
 
 export interface EmailIngestProposalDTO {
   actionType: IngestionActionType;
@@ -121,10 +124,7 @@ export function detectEmailCategory(text: string, subject = ''): { category: Ema
     combined.includes('interview invitation') ||
     combined.includes('lịch phỏng vấn') ||
     combined.includes('trao đổi chuyên môn') ||
-    combined.includes('phỏng vấn kỹ thuật') ||
-    combined.includes('zoom.us') ||
-    combined.includes('meet.google.com') ||
-    combined.includes('teams.microsoft.com')
+    combined.includes('phỏng vấn kỹ thuật')
   ) {
     return { category: 'interview_invitation', confidence: 90 };
   }
@@ -142,7 +142,9 @@ export function detectEmailCategory(text: string, subject = ''): { category: Ema
 
   if (
     combined.includes('đã nhận được hồ sơ') ||
+    combined.includes('xác nhận hồ sơ') ||
     combined.includes('xác nhận ứng tuyển') ||
+    combined.includes('hồ sơ của bạn đã được chuyển') ||
     combined.includes('thank you for applying') ||
     combined.includes('application received') ||
     combined.includes('chuyển hồ sơ đến bộ phận')
@@ -181,57 +183,42 @@ export function extractMeetingLink(text: string): { url: string; platform: strin
   return null;
 }
 
-export function extractCompany(text: string, subject = '', sender = ''): string {
-  const combined = `${subject} ${sender} ${text}`;
+export function extractCompany(text: string, subject = '', _sender = ''): string {
+  const combined = `${subject} ${text}`;
+  const knownMatches: string[] = [];
 
   for (const c of KNOWN_COMPANIES) {
     const regex = new RegExp(`\\b${c.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}\\b`, 'i');
     if (regex.test(combined)) {
-      return c;
+      knownMatches.push(c);
     }
   }
-
-  const atCompanyMatch = combined.match(/(?:tại|công ty|tập đoàn|at|from)\s+([A-Z0-9][A-Za-z0-9\s&.-]{2,30})/);
-  if (atCompanyMatch && atCompanyMatch[1]) {
-    const candidate = atCompanyMatch[1].trim().split(/[\n,.]/)[0];
-    if (candidate.length > 2 && candidate.length < 35) {
-      return candidate;
-    }
-  }
-
-  if (sender) {
-    const domainMatch = sender.match(/@([a-zA-Z0-9-]+)\./);
-    if (domainMatch && domainMatch[1] && !['gmail', 'yahoo', 'outlook', 'hotmail'].includes(domainMatch[1])) {
-      return domainMatch[1].charAt(0).toUpperCase() + domainMatch[1].slice(1);
-    }
-  }
-
-  return 'Công ty tiềm năng';
+  const explicitMatches = Array.from(combined.matchAll(/(?:^|[^\p{L}\p{N}_])(?:tại|công ty|tập đoàn|at|from)\s+([\p{L}][^\n,.;!?]{1,99})/giu))
+    .map(match => match[1].replace(/\s+(?:vị trí|chức danh|position|role|for|mời|trân trọng|đã|ngày)(?=\s|:|$)[\s\S]*$/iu, '').trim())
+    .filter(candidate => candidate.length > 2 && candidate.length < 80);
+  const candidates = new Map<string, string>();
+  for (const candidate of [...knownMatches, ...explicitMatches]) candidates.set(candidate.normalize('NFC').replace(/\s+/g, ' ').toLowerCase(), candidate);
+  return candidates.size === 1 ? Array.from(candidates.values())[0] : '';
 }
 
 export function extractPosition(text: string, subject = ''): string {
   const combined = `${subject} ${text}`;
+  const knownMatches: string[] = [];
 
   for (const r of KNOWN_ROLES) {
     const regex = new RegExp(`\\b${r.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&')}\\b`, 'i');
     if (regex.test(combined)) {
-      return r;
+      knownMatches.push(r);
     }
   }
-
-  const roleMatch = combined.match(/(?:vị trí|chức danh|role|position)[:\s]+([^\n]{3,60})/i);
-  if (roleMatch && roleMatch[1]) {
-    const candidate = roleMatch[1]
+  if (knownMatches.length > 1) return '';
+  const roleMatches = Array.from(combined.matchAll(/(?:vị trí|chức danh|\brole\b|\bposition\b)[:\s]+([^\n.;]{3,100})/gi));
+  const candidates = roleMatches.map(match => match[1]
       .split(/[\n,.]/)[0]
       .replace(/\s+(?:tại|at|của|for|thuộc)\s+.*$/i, '')
-      .replace(/\s+[A-Za-z]$/, '')
-      .trim();
-    if (candidate.length > 2 && candidate.length < 40) {
-      return candidate;
-    }
-  }
-
-  return 'Software Engineer';
+      .trim()).filter(candidate => candidate.length > 2 && candidate.length < 80);
+  const unique = new Map(candidates.map(candidate => [candidate.normalize('NFC').toLowerCase(), candidate]));
+  return unique.size === 1 ? Array.from(unique.values())[0] : '';
 }
 
 export function extractRecruiter(text: string, sender = ''): { name?: string; email?: string; phone?: string } | null {
@@ -280,6 +267,8 @@ function localInterviewInstant(
 }
 
 export function extractInterviewDateTime(text: string): string | null {
+  const withoutUrls = text.replace(/https?:\/\/\S+/gi, '');
+  if (/\b(?:UTC|GMT|PST|PDT|EST|EDT|CST|CDT|JST|KST|CET|CEST|SGT|HKT|ICT|VNT|IST|SAST|NZST|NZDT|AEST|AEDT|AWST)\b|(?:Africa|America|Asia|Atlantic|Australia|Europe|Indian|Pacific)\/[A-Za-z_]+|[+-]\d{2}:?\d{2}\b|\b(?:AM|PM)\b/i.test(withoutUrls)) return null;
   const match1 = text.match(/(\d{1,2})[h:](\d{2})?\s*(?:ngày|on)?\s*(\d{1,2})[/-](\d{1,2})[/-](\d{4})/i);
   if (match1) {
     const hours = match1[1].padStart(2, '0');
@@ -321,10 +310,9 @@ export function parseEmailContent(text: string, subject = '', sender = ''): Extr
   else if (category === 'recruiter_outreach') targetStatus = 'Screening';
 
   let interviewSchedule: ExtractedEmailEntityDTO['interviewSchedule'] = null;
-  if (interviewTime || meeting) {
-    const defaultDate = interviewTime || new Date(Date.now() + 86400000 * 2).toISOString();
+  if (interviewTime) {
     interviewSchedule = {
-      date: defaultDate,
+      date: interviewTime,
       timezone: 'Asia/Ho_Chi_Minh',
       format: meeting ? meeting.platform : 'Online Meeting',
       meetingUrl: meeting ? meeting.url : undefined
@@ -335,7 +323,7 @@ export function parseEmailContent(text: string, subject = '', sender = ''): Extr
   const compensationSnippet = salaryMatch ? salaryMatch[1].trim() : null;
 
   let nextAction: string | null = null;
-  if (category === 'interview_invitation') nextAction = 'Chuẩn bị phỏng vấn kỹ thuật và kiểm tra đường truyền';
+  if (category === 'interview_invitation') nextAction = interviewTime ? 'Xác nhận ngày giờ, múi giờ và hình thức phỏng vấn với nhà tuyển dụng' : 'Cần xác nhận ngày giờ và múi giờ phỏng vấn trước khi thêm lịch';
   else if (category === 'offer') nextAction = 'Xem xét điều khoản đãi ngộ và phản hồi hợp đồng';
   else if (category === 'rejection') nextAction = 'Lưu trữ thông tin và kết nối mở rộng cơ hội khác';
   else if (category === 'application_ack') nextAction = 'Theo dõi phản hồi vòng hồ sơ trong 5 ngày làm việc';
@@ -351,7 +339,7 @@ export function parseEmailContent(text: string, subject = '', sender = ''): Extr
     compensationSnippet,
     nextAction,
     deadline: null,
-    extractedNotes: `Trích xuất từ email tự động (${category}). Người liên hệ: ${recruiter?.name || 'Tuyển dụng'} (${recruiter?.email || 'N/A'}).`
+    extractedNotes: `Trích xuất theo quy tắc từ email (${category}). Người liên hệ: ${recruiter?.name || 'Chưa rõ'} (${recruiter?.email || 'Chưa rõ'}).${meeting ? ` Link họp được tìm thấy: ${meeting.url}` : ''}`
   };
 }
 
@@ -359,17 +347,36 @@ export function generateIngestionProposal(
   extracted: ExtractedEmailEntityDTO,
   existingApplications: Array<{ id: string; company: string; position: string; status: string }> = []
 ): EmailIngestProposalDTO {
-  const normCompany = extracted.company.trim().toLowerCase();
-  const matched = existingApplications.find(a => {
-    const aComp = a.company.trim().toLowerCase();
-    return aComp === normCompany || aComp.includes(normCompany) || normCompany.includes(aComp);
+  const normalize = (value: string) => value.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+  const normCompany = normalize(extracted.company);
+  const normPosition = normalize(extracted.position);
+  const exactCompanies = existingApplications.filter(app => normalize(app.company) === normCompany && normCompany !== '');
+  const companyCandidates = exactCompanies.length > 0 ? exactCompanies : existingApplications.filter(app => {
+    const company = normalize(app.company);
+    return company !== '' && normCompany !== '' && (company.startsWith(`${normCompany} `) || normCompany.startsWith(`${company} `));
   });
+  const matches = companyCandidates.filter(app => normalize(app.position) === normPosition && normPosition !== '');
+  const reasons: string[] = [];
+  if (!normCompany) reasons.push('Chưa xác định được công ty từ nội dung email.');
+  if (!normPosition) reasons.push('Chưa xác định được một vị trí ứng tuyển duy nhất.');
+  if (matches.length > 1) reasons.push('Có nhiều hồ sơ trùng công ty và vị trí; cần chọn đúng hồ sơ thủ công.');
+  if (companyCandidates.length > 0 && matches.length === 0 && normPosition) reasons.push('Có hồ sơ cùng công ty nhưng không khớp đúng vị trí; cần chọn hồ sơ thủ công.');
+  const schedule = extracted.interviewSchedule;
+  if (extracted.category === 'interview_invitation' && (!schedule || !isValidIsoInstant(schedule.date) || !isValidIanaTimezone(schedule.timezone))) reasons.push('Email chưa có ngày giờ phỏng vấn đầy đủ và múi giờ được hỗ trợ. Không tự tạo lịch thay thế.');
+  if (extracted.category === 'general') reasons.push('Chưa xác định được đây là thông báo tuyển dụng cần cập nhật hồ sơ.');
+  if (reasons.length > 0) return {
+    actionType: 'no_op', confidenceScore: 0, matchedApplicationId: null, matchedCompany: null, matchedPosition: null,
+    summary: 'Cần xác nhận thông tin trước khi áp dụng email.',
+    proposedApplication: { company: extracted.company, position: extracted.position, status: extracted.targetStatus, notes: extracted.extractedNotes },
+    proposedInterview: null, changesSummary: reasons
+  };
+  const matched = matches[0];
 
   const changesSummary: string[] = [];
 
   if (matched) {
     if (extracted.category === 'interview_invitation') {
-      const interviewTime = extracted.interviewSchedule?.date || new Date(Date.now() + 86400000 * 2).toISOString();
+      const interviewTime = extracted.interviewSchedule!.date;
       const format = extracted.interviewSchedule?.format || 'Online';
       const location = extracted.interviewSchedule?.meetingUrl || 'Trực tuyến';
 
@@ -383,7 +390,7 @@ export function generateIngestionProposal(
         matchedApplicationId: matched.id,
         matchedCompany: matched.company,
         matchedPosition: matched.position,
-        summary: `Tự động lên lịch phỏng vấn tại ${matched.company}`,
+        summary: `Đề xuất thêm lịch phỏng vấn tại ${matched.company}`,
         proposedApplication: {
           company: matched.company,
           position: matched.position,
@@ -394,7 +401,7 @@ export function generateIngestionProposal(
         proposedInterview: {
           title: `Phỏng vấn chuyên môn - ${matched.company}`,
           at: interviewTime,
-          timezone: 'Asia/Ho_Chi_Minh',
+          timezone: extracted.interviewSchedule!.timezone,
           format,
           location,
           preparation: 'Xem lại dự án nổi bật và chuẩn bị câu hỏi cho nhà tuyển dụng',
@@ -484,13 +491,13 @@ export function generateIngestionProposal(
     proposedInterview = {
       title: `Phỏng vấn - ${extracted.company}`,
       at: extracted.interviewSchedule.date,
-      timezone: 'Asia/Ho_Chi_Minh',
+      timezone: extracted.interviewSchedule.timezone,
       format: extracted.interviewSchedule.format,
       location: extracted.interviewSchedule.meetingUrl || 'Trực tuyến',
       preparation: 'Xem lại hồ sơ và mô tả công việc',
       notes: extracted.interviewSchedule.meetingUrl ? `Link họp: ${extracted.interviewSchedule.meetingUrl}` : ''
     };
-    changesSummary.push(`Tự động tạo lịch phỏng vấn lúc ${new Date(extracted.interviewSchedule.date).toLocaleDateString('vi-VN')}`);
+    changesSummary.push(`Đề xuất tạo lịch phỏng vấn: ${extracted.interviewSchedule.date} (${extracted.interviewSchedule.timezone})`);
   }
 
   return {
@@ -546,6 +553,7 @@ export function validateEmailApplyInput(input: unknown): EmailApplyValidationRes
   }
 
   const body = input as Record<string, unknown>;
+  if (body.actionType === 'no_op') return { ok: false, message: 'Cần xác nhận thông tin còn thiếu hoặc chọn đúng hồ sơ trước khi áp dụng email.' };
   const validActionTypes: IngestionActionType[] = [
     'create_application',
     'update_status',
@@ -557,8 +565,19 @@ export function validateEmailApplyInput(input: unknown): EmailApplyValidationRes
     return { ok: false, message: 'Hành động áp dụng (actionType) không hợp lệ.' };
   }
 
-  if (!body.proposedApplication || typeof body.proposedApplication !== 'object') {
+  if (!body.proposedApplication || typeof body.proposedApplication !== 'object' || Array.isArray(body.proposedApplication)) {
     return { ok: false, message: 'Thiếu thông tin hồ sơ ứng tuyển đề xuất (proposedApplication).' };
+  }
+  const application = body.proposedApplication as Record<string, unknown>;
+  if (typeof application.company !== 'string' || !application.company.trim() || typeof application.position !== 'string' || !application.position.trim()) return { ok: false, message: 'Cần xác nhận công ty và vị trí ứng tuyển.' };
+  if (typeof application.status !== 'string' || !['Applied', 'Screening', 'Interview', 'Offer', 'Rejected'].includes(application.status)) return { ok: false, message: 'Trạng thái đề xuất không hợp lệ.' };
+  if (body.actionType !== 'create_application' && (typeof body.matchedApplicationId !== 'string' || !body.matchedApplicationId.trim())) return { ok: false, message: 'Cần chọn đúng hồ sơ ứng tuyển mục tiêu.' };
+  if (body.actionType === 'schedule_interview' && !body.proposedInterview) return { ok: false, message: 'Cần xác nhận ngày giờ phỏng vấn trước khi thêm lịch.' };
+  if (body.proposedInterview !== undefined && body.proposedInterview !== null) {
+    if (typeof body.proposedInterview !== 'object' || Array.isArray(body.proposedInterview)) return { ok: false, message: 'Thông tin phỏng vấn không hợp lệ.' };
+    const interview = body.proposedInterview as Record<string, unknown>;
+    if (typeof interview.at !== 'string' || !isValidIsoInstant(interview.at) || typeof interview.timezone !== 'string' || !isValidIanaTimezone(interview.timezone)) return { ok: false, message: 'Ngày giờ hoặc múi giờ phỏng vấn chưa hợp lệ.' };
+    if (typeof interview.title !== 'string' || !interview.title.trim() || typeof interview.format !== 'string' || !interview.format.trim() || typeof interview.location !== 'string') return { ok: false, message: 'Thiếu tiêu đề, hình thức hoặc địa điểm phỏng vấn.' };
   }
 
   return {

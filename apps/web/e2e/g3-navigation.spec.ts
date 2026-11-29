@@ -40,8 +40,11 @@ test.describe('G3 mobile and routes', () => {
     const drawer = page.locator('dialog.mobile-drawer');
     await expect(drawer).toBeVisible();
 
-    const featureButtons = await drawer.locator('.mobile-drawer-grid button').count();
-    expect(featureButtons, 'drawer does not list all features').toBeGreaterThanOrEqual(8);
+    await expect(drawer.locator('.mobile-drawer-grid button')).toHaveText([
+      'Mạng lưới kết nối', 'Hộp thư thông minh', 'So sánh cơ hội', 'Hồ sơ công ty',
+      'Thư viện CV', 'Tối ưu hóa ATS', 'Luyện phỏng vấn'
+    ]);
+    await expect(drawer.getByRole('button', { name: 'Hồ sơ công khai', exact: true })).toHaveCount(0);
 
     if (!existsSync(OUT)) mkdirSync(OUT, { recursive: true });
     await page.screenshot({ path: resolve(OUT, 'mobile-drawer.png'), animations: 'disabled' });
@@ -66,12 +69,11 @@ test.describe('G3 mobile and routes', () => {
     expect(broken, 'sidebar links rendering an empty page: ' + broken.join(', ')).toEqual([]);
   });
 
-  test('relocated tools retain dossier, settings and trash access', async ({ page }) => {
+  test('settings retain legacy link controls and trash access', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await enterDemo(page);
 
     for (const [label, expectText] of [
-      ['Hồ sơ công khai', /hồ sơ|dossier|chia sẻ/i],
       ['Cài đặt', /cài đặt|giao diện|bảo mật/i],
       ['Thùng rác', /thùng rác|khôi phục|đã xoá/i],
     ] as const) {
@@ -80,10 +82,12 @@ test.describe('G3 mobile and routes', () => {
       } else {
         await page.locator('.sidebar-tools').click();
         const drawer = page.locator('dialog.mobile-drawer');
-        if (label === 'Hồ sơ công khai') await drawer.getByRole('button', { name: label, exact: true }).click();
-        else await drawer.getByRole('link', { name: label, exact: true }).click();
+        await drawer.getByRole('link', { name: label, exact: true }).click();
       }
       await expect(page.locator('main'), label + ' opened an empty page').toContainText(expectText);
     }
+    await page.goto('/#settings/data');
+    await page.getByRole('link', { name: 'Liên kết chia sẻ cũ', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Liên kết chia sẻ cũ', level: 1 })).toBeVisible();
   });
 });

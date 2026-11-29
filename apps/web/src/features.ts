@@ -1,5 +1,5 @@
 import {
-  Building2, Cpu, FileCheck, FileText, Mail, Scale, ShieldCheck,
+  Building2, Cpu, FileCheck, FileText, Mail, Scale,
   Users, type LucideIcon
 } from 'lucide-react';
 
@@ -28,7 +28,7 @@ export const featureTitles: Record<FeatureKey, string> = {
   resume: 'Thư viện CV',
   resumeOptimizer: 'Tối ưu hóa ATS',
   simulation: 'Luyện phỏng vấn',
-  dossier: 'Hồ sơ công khai'
+  dossier: 'Liên kết chia sẻ cũ'
 };
 
 export const allFeatures: FeatureItem[] = [
@@ -39,10 +39,10 @@ export const allFeatures: FeatureItem[] = [
   { label: 'Thư viện CV', icon: FileText, key: 'resume' },
   { label: 'Tối ưu hóa ATS', icon: FileCheck, key: 'resumeOptimizer' },
   { label: 'Luyện phỏng vấn', icon: Cpu, key: 'simulation' },
-  { label: 'Hồ sơ công khai', icon: ShieldCheck, key: 'dossier' },
 ];
 
 export function featureFromHash(id: string): FeatureKey | null {
+  if (id === 'dossier') return 'dossier';
   return allFeatures.find(item => item.key === id)?.key ?? null;
 }
 

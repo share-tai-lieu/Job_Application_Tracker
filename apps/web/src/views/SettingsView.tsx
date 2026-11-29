@@ -348,6 +348,15 @@ export default function SettingsView({
               <Button kind="secondary" onClick={onTrash}><Trash2 size={16} />Mở thùng rác</Button>
             </div>
           </section>
+          <section className="settings-card">
+            <header>
+              <h2>Liên kết đã chia sẻ</h2>
+              <p>Kiểm tra trạng thái hoặc thu hồi liên kết Hồ sơ công khai đã tạo trước đây.</p>
+            </header>
+            <div className="settings-actions">
+              <a className="button button-secondary" href="#f/dossier">Liên kết chia sẻ cũ</a>
+            </div>
+          </section>
           <section className="settings-card settings-danger">
             <header>
               <h2>Xoá tài khoản</h2>

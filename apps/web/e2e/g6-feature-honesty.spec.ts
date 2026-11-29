@@ -112,7 +112,8 @@ for (const feature of [
     const error = region.getByRole('alert').filter({ hasText: 'G6 injected load failure' });
     await expect(error).toBeVisible();
     if (feature.key === 'dossier') {
-      await expect(region.getByRole('button', { name: 'Lưu Cấu Hình' })).toBeDisabled();
+      await expect(region.getByRole('button', { name: 'Hủy liên kết chia sẻ' })).toHaveCount(0);
+      await expect(region.getByRole('button', { name: 'Sao chép liên kết cũ' })).toHaveCount(0);
     }
     if (feature.key === 'pro') {
       await expect(region.getByRole('button', { name: 'Tiến hành đăng ký' })).toBeDisabled();

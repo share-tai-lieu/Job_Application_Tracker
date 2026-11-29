@@ -17,9 +17,16 @@ for (const width of [390, 768, 1440]) {
       await nav.getByRole('link', { name: 'Kho CV', exact: true }).click();
     }
     await expect(page).toHaveURL(/#f\/resume$/);
-    await page.getByRole('link', { name: 'Chia sẻ hồ sơ', exact: true }).click();
+    await expect(page.getByRole('link', { name: 'Chia sẻ hồ sơ', exact: true })).toHaveCount(0);
+    await page.goto('/#settings/data');
+    await page.mouse.move(width - 20, 200);
+    await page.getByRole('link', { name: 'Liên kết chia sẻ cũ', exact: true }).click();
     await expect(page).toHaveURL(/#f\/dossier$/);
-    await expect(page.locator('main h1')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Liên kết chia sẻ cũ', level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Quay lại', exact: true }).click();
+    await expect(page).toHaveURL(/#settings\/data$/);
+    await page.mouse.move(width - 20, 200);
+    await page.getByRole('link', { name: 'Liên kết chia sẻ cũ', exact: true }).click();
     await page.getByRole('button', { name: 'Mở công cụ và tài khoản', exact: true }).click();
     const tools = page.getByRole('dialog', { name: 'Công cụ và tài khoản', exact: true });
     await expect(tools).toBeVisible();

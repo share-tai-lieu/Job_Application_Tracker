@@ -83,7 +83,9 @@ for (const width of [390, 768, 1440]) {
         expect(buttons.every(button => button.left >= 0 && button.right <= 390)).toBe(true);
       }
       if (route === 'f/dossier' && width === 390) {
-        expect((await page.locator('#dossier-slug').boundingBox())!.width).toBeGreaterThan(140);
+        const link = await page.locator('.legacy-sharing-url').boundingBox();
+        expect(link).not.toBeNull();
+        expect(link!.x + link!.width).toBeLessThanOrEqual(390);
       }
     }
     await page.goto('/#applications');
@@ -114,10 +116,9 @@ test('G7 expanded forms remain accessible', async ({ page }) => {
   await page.getByRole('button', { name: 'Phiên Mới' }).click();
   results.push(await audit(page, 'simulation-setup', 1440));
   await page.goto('/#f/dossier');
-  await page.getByRole('button', { name: 'Quyền Riêng Tư & Ẩn Danh' }).click();
-  results.push(await audit(page, 'dossier-privacy', 1440));
-  await page.getByRole('button', { name: 'Liên Kết Chia Sẻ & Kiểm Toán' }).click();
-  results.push(await audit(page, 'dossier-sharing', 1440));
+  await expect(page.getByRole('button', { name: 'Hủy liên kết chia sẻ', exact: true })).toBeVisible();
+  await expect(page.locator('#dossier-slug')).toHaveCount(0);
+  results.push(await audit(page, 'legacy-sharing', 1440));
   await page.goto('/#f/decision');
   await page.getByRole('button', { name: 'Trọng số ưu tiên cá nhân' }).click();
   results.push(await audit(page, 'decision-weights', 1440));

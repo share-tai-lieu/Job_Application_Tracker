@@ -64,7 +64,7 @@ export default function FeaturePage({
         />
       )}
       {featureKey === 'simulation' && <InterviewSimulationModal page onClose={onBack} />}
-      {featureKey === 'dossier' && <DossierConfigModal page onClose={onBack} />}
+      {featureKey === 'dossier' && <DossierConfigModal page onClose={onBack} registerGuard={registerGuard} />}
       </Suspense>
       </>}
     </section>

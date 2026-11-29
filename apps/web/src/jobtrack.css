@@ -2342,6 +2342,7 @@ h1,h2,h3,.dialog-header h2,.page-heading h1,.auth-form h2,.focus-panel h3,.sched
 .settings-tabs>a.active{color:var(--primary);border-bottom-color:var(--primary)}
 .settings-tabs>a>svg{flex-shrink:0}
 .settings-stack{display:flex;flex-direction:column;gap:16px;max-width:840px}
+.legacy-sharing-url{overflow-wrap:anywhere;color:var(--ink);margin-top:16px}
 .settings-card{padding:22px 24px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
 .settings-card>header{margin-bottom:16px}
 .settings-card>header h2{font-size:15px;font-weight:600;letter-spacing:-.2px}

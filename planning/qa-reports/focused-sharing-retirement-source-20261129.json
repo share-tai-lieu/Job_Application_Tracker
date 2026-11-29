@@ -1,0 +1,13 @@
+{
+  "apps/web/src/features.ts": "d61fefb401016d1d76679900b2c1cc270367b40f8757bae093128bd5699cda57",
+  "apps/web/src/components/DossierConfigModal.tsx": "8766ade59af8c9df7f366623bb1b531f30cf7d2429c8a53549efed6fb85c6e3c",
+  "apps/web/src/components/ResumeManagerModal.tsx": "ec9544a0190fc01189513ddb02668ddc71ec21a80ab17cd6cf6cad4aa688109b",
+  "apps/web/src/views/FeaturePage.tsx": "c31c506757df6425e4e9b4b6bf6f134c0f890794957b112aaba5a18393587f49",
+  "apps/web/src/views/SettingsView.tsx": "27b7875ab2f2bde15d35eda0537740f0055a47ad5410270b28687174c0d0d5b7",
+  "apps/web/src/jobtrack.css": "880a367a9d4898adbb8fb96c175bacfc2e4f7ae8a1834e701e16b6f257ea156b",
+  "apps/web/e2e/focused-navigation.spec.ts": "8545cfdbe6d504360caaedcefac5f07f5f3f79e9b47c6a49f4f298aff7a048a5",
+  "apps/web/e2e/g3-navigation.spec.ts": "e21c45a7999e320c7a267b75995823750496c3f41ac197c6378f109971f7aee9",
+  "apps/web/e2e/g35-dossier-honesty.spec.ts": "f2bdc2322523071dee16256ce7d3e84b9d1a4289d742cdb57dd275e6c1f4659b",
+  "apps/web/e2e/g6-feature-honesty.spec.ts": "f37f1460e4e4fc9fcab75dbfed245a6aac276225f9d7d103f3275ec3177084f0",
+  "apps/web/e2e/g7-quality-gates.spec.ts": "65cb42fa137f6454de073d280cc124e3bdbb22ba6d710290a18f76c85e706612"
+}

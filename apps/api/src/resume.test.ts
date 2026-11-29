@@ -283,7 +283,7 @@ test('resume: deletes variant and prevents subsequent access', async () => {
   assert.equal(getRes.status, 404);
 });
 
-test('resume: tailors resume for job description and returns ATS score boost', async () => {
+test('resume: tailors target metadata while preserving source facts', async () => {
   const user = await registerUser();
   const createRes = await fetch(`${base}/api/resumes`, {
     method: 'POST',
@@ -337,6 +337,9 @@ test('resume: tailors resume for job description and returns ATS score boost', a
   assert.ok(result.tailoredResume);
   assert.ok(result.tailoredScore >= result.originalScore);
   assert.ok(Array.isArray(result.keywordCoverage));
-  assert.ok(result.diffs.length > 0);
+  assert.equal(result.diffs.length, 0);
+  assert.equal(result.tailoredResume.summary, created.summary);
+  assert.deepEqual(result.tailoredResume.experiences, created.experiences);
+  assert.deepEqual(result.tailoredResume.skillGroups, created.skillGroups);
   assert.ok(result.tailoredResume.targetRole?.includes('React'));
 });

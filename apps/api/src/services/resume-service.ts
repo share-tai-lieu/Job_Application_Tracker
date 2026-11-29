@@ -284,34 +284,12 @@ export class ResumeService {
     }
 
     if (!base) {
-      base = {
-        id: randomUUID(),
-        name: 'Bản CV Tiêu Chuẩn',
-        targetRole: val.data.jobDetails.position,
-        summary: 'Kỹ sư phần mềm giàu kinh nghiệm phát triển các hệ thống hiện đại, hướng tới giải pháp tối ưu và hiệu quả cao.',
-        experiences: [
-          {
-            id: 'exp-1',
-            company: 'Công ty Công nghệ',
-            role: val.data.jobDetails.position,
-            period: '2023 - Nay',
-            bulletPoints: [
-              'Phát triển và triển khai các tính năng quan trọng phục vụ người dùng cuối',
-              'Tham gia tối ưu hóa quy trình kiểm thử và chất lượng mã nguồn'
-            ],
-            technologies: ['TypeScript', 'React', 'Node.js']
-          }
-        ],
-        skillGroups: [
-          {
-            category: 'Kỹ năng chuyên môn',
-            skills: ['TypeScript', 'JavaScript', 'React', 'Node.js', 'SQL', 'Git']
-          }
-        ],
-        isMaster: true,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      };
+      fail(
+        422,
+        'Chưa có CV nguồn để may đo. Hãy chọn một phiên bản CV hoặc cung cấp nội dung CV của bạn.',
+        'invalid_request',
+        { resumeId: 'Cần chọn CV nguồn hoặc cung cấp baseResume hợp lệ.' }
+      );
     }
 
     return tailorResumeForJob(base, val.data.jobDetails);

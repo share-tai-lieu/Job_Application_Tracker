@@ -1,6 +1,6 @@
 import { canTransition } from '@jobtrack/contract';
 import './Detail.css';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { ArrowLeft, ArrowUpRight, Award, CalendarDays, ExternalLink, Pencil, Plus, Trash2, Sparkles, FileText, Building2, Send, Users } from 'lucide-react';
 import { deviceTimezone, formatDate, formatTime, labels, statuses, type Application, type Interview, type Status } from '../domain';
 import { Button, Empty, Monogram, StatusBadge } from '../components/ui';
@@ -9,7 +9,6 @@ import { Deadline } from './Dashboard';
 import AiAssistantPanel from '../components/AiAssistantPanel';
 import ActivityTimeline from '../components/ActivityTimeline';
 
-import { FollowUpSequencerModal } from '../components/FollowUpSequencerModal';
 
 export default function Detail({
   app,
@@ -39,11 +38,10 @@ export default function Detail({
   onDeleteInterview: (round: Interview) => void;
   onStatus: (status: Status) => void;
   notify?: (message: string, isError?: boolean) => void;
-  onTool: (tool: 'company' | 'contacts' | 'offer' | 'tailor') => void;
+  onTool: (tool: 'company' | 'contacts' | 'offer' | 'tailor' | 'follow-up') => void;
   onReady: () => void;
 }) {
 
-  const [showFollowUpModal, setShowFollowUpModal] = useState(false);
   const tabs: ('info' | 'interviews' | 'ai')[] = ['info', 'interviews', 'ai'];
   useEffect(() => { onReady(); }, [app.id, tab]);
 
@@ -63,8 +61,8 @@ export default function Detail({
         <Button kind="secondary" id={`tool-contacts-${app.id}`} className="networking-contacts-btn" onClick={() => onTool('contacts')}>
           <Users size={16} />Liên hệ & CRM
         </Button>
-        <Button kind="secondary" className="follow-up-sequencer-btn" onClick={() => setShowFollowUpModal(true)}>
-          <Send size={16} />Gửi Follow-up
+        <Button kind="secondary" id={`tool-follow-up-${app.id}`} className="follow-up-sequencer-btn" onClick={() => onTool('follow-up')}>
+          <Send size={16} />Soạn Follow-up
         </Button>
         <Button kind="secondary" id={`tool-company-${app.id}`} className="company-intelligence-btn" onClick={() => onTool('company')}>
           <Building2 size={16} />Hồ sơ công ty
@@ -280,14 +278,7 @@ export default function Detail({
 
 
 
-      {showFollowUpModal && (
-        <FollowUpSequencerModal
-          isOpen={showFollowUpModal}
-          app={app}
-          onClose={() => setShowFollowUpModal(false)}
-          notify={notify}
-        />
-      )}
+
 
     </section>
   );

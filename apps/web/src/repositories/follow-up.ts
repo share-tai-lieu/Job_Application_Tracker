@@ -313,11 +313,16 @@ export function saveDemoFollowUpEvents(value: Record<string, FollowUpEventDTO[]>
 export function loadDemoFollowUpLogs(): Record<string, FollowUpLogDTO[]> {
   if (typeof localStorage === 'undefined') return {};
   const stored = localStorage.getItem(FOLLOW_UP_STORAGE_KEY);
-  if (!stored) return {};
+  if (stored === null) return {};
   try {
-    return JSON.parse(stored);
+    const parsed: unknown = JSON.parse(stored);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid log map');
+    for (const [appId, logs] of Object.entries(parsed)) {
+      if (!Array.isArray(logs) || logs.some(log => !log || typeof log !== 'object' || typeof log.id !== 'string' || !log.id.trim() || log.applicationId !== appId || typeof log.sentAt !== 'string' || !Number.isFinite(Date.parse(log.sentAt)) || !['Saved', 'Applied', 'Screening', 'Interview', 'Offer', 'Rejected', 'Withdrawn'].includes(log.stage) || !['polite_check_in', 'value_add', 'urgent_inquiry', 'post_interview_thank_you', 'offer_follow_up'].includes(log.tone) || (log.notes !== undefined && typeof log.notes !== 'string') || (log.recipientEmail !== undefined && typeof log.recipientEmail !== 'string') || !validateFollowUpLogInput(log).ok)) throw new Error('invalid log entry');
+    }
+    return parsed as Record<string, FollowUpLogDTO[]>;
   } catch {
-    return {};
+    throw new ApiError('Nhật ký demo không đọc được. Dữ liệu đã lưu được giữ nguyên; hãy kiểm tra bản dữ liệu trước khi thử lại.', 422);
   }
 }
 
@@ -331,7 +336,7 @@ export const followUpRepository = {
   async getFollowUps(appId: string): Promise<{ cadence: FollowUpCadenceStatusDTO | null; templates: FollowUpTemplateDTO[]; logs: FollowUpLogDTO[] }> {
     if (demoMode) {
       const apps = load();
-      const app = apps.find(a => a.id === appId);
+      const app = apps.find(a => a.id === appId && !a.deletedAt);
       if (!app) throw new ApiError('Hồ sơ không tồn tại hoặc đã bị xóa.', 404);
       const allLogs = loadDemoFollowUpLogs();
       const logs = allLogs[appId] || [];
@@ -351,14 +356,14 @@ export const followUpRepository = {
   async generateDraft(appId: string, input: Partial<GenerateFollowUpInput>): Promise<GeneratedFollowUpDraftDTO> {
     if (demoMode) {
       const apps = load();
-      const app = apps.find(a => a.id === appId);
+      const app = apps.find(a => a.id === appId && !a.deletedAt);
       if (!app) throw new ApiError('Hồ sơ không tồn tại hoặc đã bị xóa.', 404);
       const fullInput: GenerateFollowUpInput = {
         company: app.company,
         position: app.position,
         stage: (input.stage || app.status) as any,
         tone: input.tone || 'polite_check_in',
-        candidateName: input.candidateName || 'Ứng viên',
+        candidateName: input.candidateName,
         recruiterName: input.recruiterName,
         interviewRound: input.interviewRound,
         discussionHighlight: input.discussionHighlight,
@@ -391,6 +396,7 @@ export const followUpRepository = {
       throw new ApiError(val.message || 'Dữ liệu nhật ký follow-up chưa hợp lệ.', 422);
     }
     if (demoMode) {
+      if (!load().some(app => app.id === appId && !app.deletedAt)) throw new ApiError('Hồ sơ không tồn tại hoặc đã bị xóa.', 404);
       const allLogs = loadDemoFollowUpLogs();
       const existing = allLogs[appId] || [];
       const newLog: FollowUpLogDTO = {

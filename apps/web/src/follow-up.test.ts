@@ -65,7 +65,9 @@ describe('Follow-up Repository (demoMode)', () => {
     expect(draft.subject).toContain('Trần Thị B');
     expect(draft.body).toContain('Anh Tuấn');
     expect(draft.recommendedWaitDays).toBe(1);
-    expect(draft.keySuggestions[0]).toContain('24 giờ');
+    expect(draft.keySuggestions).toContain('Chỉ giữ các thông tin đúng với tình huống thực tế và nội dung bạn đã cung cấp.');
+    expect(draft.body).toContain('Technical Round 2');
+    expect(draft.body).not.toContain('hôm nay');
   });
 
   it('validates and rejects invalid log payload with short body or missing fields', async () => {
@@ -106,5 +108,26 @@ describe('Follow-up Repository (demoMode)', () => {
       expect(['due', 'overdue']).toContain(item.urgency);
       expect(item.daysSinceLastInteraction).toBeGreaterThanOrEqual(item.recommendedWaitDays);
     }
+  });
+
+  it('keeps absent candidate details absent rather than injecting a demo name', async () => {
+    const draft = await followUpRepository.generateDraft('demo-0', { tone: 'polite_check_in' });
+    expect(draft.body).not.toContain('Ứng viên');
+    expect(draft.body).not.toContain('Kỹ thuật');
+    expect(draft.body).not.toContain('onboarding');
+  });
+
+  it('does not overwrite corrupt or invalid demo logs when reading or recording', async () => {
+    for (const corrupt of ['', '{', '[]', 'null', '{"demo-0":[{}]}', '{"demo-0":[{"id":"bad","applicationId":"other"}]}']) {
+      storageMap.set('jobtrack.follow_ups.v1', corrupt);
+      await expect(followUpRepository.getFollowUps('demo-0')).rejects.toThrow(ApiError);
+      await expect(followUpRepository.createLog('demo-0', { stage: 'Applied', tone: 'polite_check_in', subject: 'Subject', body: 'An exact verified draft.' })).rejects.toThrow(ApiError);
+      expect(storageMap.get('jobtrack.follow_ups.v1')).toBe(corrupt);
+    }
+  });
+
+  it('cannot record a follow-up for a missing application', async () => {
+    await expect(followUpRepository.createLog('missing', { stage: 'Applied', tone: 'polite_check_in', subject: 'Subject', body: 'An exact verified draft.' })).rejects.toThrow(ApiError);
+    expect(storageMap.has('jobtrack.follow_ups.v1')).toBe(false);
   });
 });

@@ -16,4 +16,10 @@
 .context-workspace ul{padding-left:22px;margin:0;overflow-wrap:anywhere}
 .context-workspace ul.context-result{padding-left:36px}
 .context-workspace p,.context-workspace h2,.context-workspace h3{overflow-wrap:anywhere}
+.context-workspace .context-fields{border:0;padding:0;margin:0;min-width:0}
+.context-workspace .context-confirm{display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:10px 0}
+.context-workspace .context-confirm input{flex:0 0 auto;width:20px;height:20px}
+.context-workspace .context-mail-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.context-workspace details.context-result{display:block}
+.context-workspace summary{cursor:pointer;min-height:44px;font-weight:600;overflow-wrap:anywhere}
 @media(max-width:700px){.context-form-grid{grid-template-columns:minmax(0,1fr)}.context-result,.context-notice{padding:16px}.context-panel-nav button{flex:1 1 100px}}

@@ -17,7 +17,8 @@ import {
   ChevronRight,
   Scale,
   MoreHorizontal,
-  Sparkles
+  Sparkles,
+  MessageCircle
 } from 'lucide-react';
 import {
   filtered,
@@ -119,6 +120,7 @@ export default function Applications({
   onAdd,
   onImport,
   onDecisionMatrix,
+  onChat,
   onRefresh,
   notify
 }: {
@@ -129,6 +131,7 @@ export default function Applications({
   onAdd: () => void;
   onImport?: () => void;
   onDecisionMatrix?: () => void;
+  onChat?: () => void;
   onRefresh?: () => Promise<void> | void;
   notify?: (message: string, isError?: boolean) => void;
 }) {
@@ -423,6 +426,12 @@ export default function Applications({
                 <Button kind="secondary" aria-label="So sánh cơ hội" onClick={onDecisionMatrix}>
                   <Scale size={18} />
                   <span>So sánh cơ hội</span>
+                </Button>
+              )}
+              {onChat && (
+                <Button kind="secondary" aria-label="Mở trợ lý JobTrack" onClick={onChat}>
+                  <MessageCircle size={18} />
+                  <span>Hỏi trợ lý</span>
                 </Button>
               )}
               {onImport && (

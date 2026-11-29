@@ -1,7 +1,7 @@
 import { canTransition } from '@jobtrack/contract';
 import './Detail.css';
 import { useEffect } from 'react';
-import { ArrowLeft, ArrowUpRight, Award, CalendarDays, ExternalLink, Pencil, Plus, Trash2, Sparkles, FileText, Building2, Send, Users } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Award, CalendarDays, ExternalLink, Pencil, Plus, Trash2, Sparkles, FileText, Building2, Send, Users, MessageCircle } from 'lucide-react';
 import { deviceTimezone, formatDate, formatTime, labels, statuses, type Application, type Interview, type Status } from '../domain';
 import { Button, Empty, Monogram, StatusBadge } from '../components/ui';
 import { interviewLabels } from '../components/forms';
@@ -23,6 +23,7 @@ export default function Detail({
   onDeleteInterview,
   onStatus,
   notify,
+  onChat,
   onTool,
   onReady
 }: {
@@ -38,6 +39,7 @@ export default function Detail({
   onDeleteInterview: (round: Interview) => void;
   onStatus: (status: Status) => void;
   notify?: (message: string, isError?: boolean) => void;
+  onChat: () => void;
   onTool: (tool: 'company' | 'contacts' | 'offer' | 'tailor' | 'follow-up') => void;
   onReady: () => void;
 }) {
@@ -69,6 +71,9 @@ export default function Detail({
         </Button>
         <Button kind="secondary" id={`tool-tailor-${app.id}`} className="tailor-resume-btn" onClick={() => onTool('tailor')}>
           <FileText size={16} />May đo CV theo JD
+        </Button>
+        <Button kind="secondary" id={`tool-chat-${app.id}`} onClick={onChat}>
+          <MessageCircle size={16} />Mở trợ lý JobTrack
         </Button>
         </div></details>
         <Button kind="secondary" onClick={onEdit}>

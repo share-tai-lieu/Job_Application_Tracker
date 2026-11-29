@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Bot, X, Send, Sparkles, LoaderCircle, RefreshCw, Calendar, CheckSquare, Clock, FileText, CheckCircle2 } from 'lucide-react';
+import { Bot, X, Send, LoaderCircle, RefreshCw, Calendar, CheckSquare, Clock, FileText, CheckCircle2 } from 'lucide-react';
 import { chatRepository, type ChatActionReceiptDTO, type ChatMessageDTO } from '../data';
 import { parseChatMarkdown, DEFAULT_SUGGESTED_CHAT_PROMPTS } from '../domain';
 
@@ -13,8 +13,8 @@ interface ChatMessageItem {
 }
 
 interface ChatWidgetProps {
-  onNavigate?: (hash: string) => void;
-  onRefreshApps?: () => void;
+  open: boolean;
+  onClose: () => void;
 }
 
 function renderInlineFormatting(text: string) {
@@ -87,15 +87,14 @@ function renderMessageContent(text: string) {
   );
 }
 
-export default function ChatWidget({ onRefreshApps }: ChatWidgetProps) {
-  const [open, setOpen] = useState(false);
+export default function ChatWidget({ open, onClose }: ChatWidgetProps) {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMessageItem[]>([
     {
       id: 'welcome',
       sender: 'assistant',
-      text: 'Xin chào! Tôi là trợ lý JobTrack AI với quyền Full Control. Tôi có thể giúp bạn theo dõi deadline, lên lịch phỏng vấn, tóm tắt công việc hôm nay hoặc quản lý hồ sơ.',
+      text: 'Tôi có thể trả lời câu hỏi và tóm tắt dữ liệu ứng tuyển hiện có. Tôi không thay đổi hồ sơ hoặc đặt lịch thay bạn.',
       timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
       provenance: 'local_fallback'
     }
@@ -179,9 +178,6 @@ export default function ChatWidget({ onRefreshApps }: ChatWidgetProps) {
       if (response.suggestedPrompts && response.suggestedPrompts.length > 0) {
         setSuggestedPrompts(response.suggestedPrompts);
       }
-      if (onRefreshApps) {
-        onRefreshApps();
-      }
     } catch (err) {
       const errorMsg: ChatMessageItem = {
         id: crypto.randomUUID(),
@@ -203,20 +199,11 @@ export default function ChatWidget({ onRefreshApps }: ChatWidgetProps) {
     { label: 'Nháp thư follow-up', icon: FileText, prompt: 'Viết nháp một email follow-up lịch sự hỏi về kết quả phỏng vấn.' }
   ];
 
+  if (!open) return null;
+
   return (
     <aside aria-label="Khung trò chuyện với trợ lý JobTrack AI" className="chat-widget-root">
-      {!open ? (
-        <button
-          className="chat-fab-button"
-          onClick={() => setOpen(true)}
-          aria-label="Mở trợ lý JobTrack AI"
-          title="Trợ lý JobTrack AI"
-        >
-          <Sparkles size={22} />
-          <span>Trợ lý AI</span>
-        </button>
-      ) : (
-        <div className="chat-drawer" role="dialog" aria-label="Hộp thoại trợ lý AI">
+        <div className="chat-drawer" role="dialog" aria-label="Trợ lý JobTrack">
           <header className="chat-header">
             <div className="chat-header-info">
               <div className="chat-avatar">
@@ -224,7 +211,7 @@ export default function ChatWidget({ onRefreshApps }: ChatWidgetProps) {
               </div>
               <div>
                 <strong>JobTrack AI</strong>
-                <span className="chat-badge">Full Control</span>
+                <span className="chat-badge">Tra cứu &amp; gợi ý</span>
               </div>
             </div>
             <div className="chat-header-actions">
@@ -240,7 +227,7 @@ export default function ChatWidget({ onRefreshApps }: ChatWidgetProps) {
                 className="icon-button"
                 aria-label="Đóng trợ lý AI"
                 title="Đóng"
-                onClick={() => setOpen(false)}
+                onClick={onClose}
               >
                 <X size={18} />
               </button>
@@ -315,7 +302,7 @@ export default function ChatWidget({ onRefreshApps }: ChatWidgetProps) {
           >
             <input
               type="text"
-              placeholder="Hỏi AI hoặc giao việc: 'Xem deadline', 'Sửa ghi chú'…"
+              placeholder="Hỏi về hồ sơ, deadline hoặc lịch phỏng vấn…"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               disabled={loading}
@@ -331,7 +318,6 @@ export default function ChatWidget({ onRefreshApps }: ChatWidgetProps) {
             </button>
           </form>
         </div>
-      )}
     </aside>
   );
 }

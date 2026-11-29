@@ -1,4 +1,4 @@
-import { Settings, TrendingUp, Compass, X, type LucideIcon } from 'lucide-react';
+import { Settings, TrendingUp, Compass, MessageCircle, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { allFeatures, type FeatureKey } from '../features';
 
@@ -8,12 +8,13 @@ const pages: Array<{ href: string; label: string; icon: LucideIcon }> = [
 ];
 
 export default function MobileDrawer({
-  open, onClose, onFeature, onSettings
+  open, onClose, onFeature, onSettings, onChat
 }: {
   open: boolean;
   onClose: () => void;
   onFeature: (key: FeatureKey) => void;
   onSettings: () => void;
+  onChat: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
 
@@ -61,6 +62,10 @@ export default function MobileDrawer({
               ))}
             </div>
           </section>
+
+          <button className="mobile-drawer-settings" onClick={() => { onChat(); onClose(); }}>
+            <MessageCircle size={16} /> Mở trợ lý JobTrack
+          </button>
 
           <button className="mobile-drawer-settings" onClick={() => { onSettings(); onClose(); }}>
             <Settings size={16} /> Tài khoản &amp; cài đặt

@@ -240,7 +240,7 @@ test('email-ingest: POST /api/ingest/email/apply creates application and intervi
     },
     body: JSON.stringify({
       emailContent: 'Mời phỏng vấn tại Shopee ngày 15:00 ngày 30/11/2026 qua https://meet.google.com/shp-meet-123 vị trí DevOps Engineer.',
-      subject: 'Interview Shopee'
+      subject: 'Interview invitation Shopee'
     })
   });
   const proposal = await parseRes.json() as EmailIngestProposalDTO;

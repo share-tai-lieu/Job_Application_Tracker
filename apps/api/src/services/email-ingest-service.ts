@@ -5,6 +5,7 @@ import {
   type EmailIngestApplyResultDTO,
   parseEmailContent,
   generateIngestionProposal,
+  validateEmailApplyInput,
   TERMINAL_STATUSES
 } from '@jobtrack/contract';
 
@@ -59,6 +60,8 @@ export class EmailIngestService {
     userId: string,
     proposal: EmailIngestProposalDTO
   ): Promise<EmailIngestApplyResultDTO> {
+    const validation = validateEmailApplyInput(proposal);
+    if (!validation.ok) fail(422, validation.message, 'invalid_request');
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
@@ -161,8 +164,8 @@ export class EmailIngestService {
         fail(422, 'Không xác định được hồ sơ ứng tuyển mục tiêu để cập nhật.', 'invalid_request');
       }
 
-      const existingApp = await client.query<{ id: string; version: number; status: string }>(
-        `SELECT id, version, status FROM applications WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL FOR UPDATE`,
+      const existingApp = await client.query<{ id: string; version: number; status: string; company: string; position: string }>(
+        `SELECT id, version, status, company, position FROM applications WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL FOR UPDATE`,
         [targetAppId, userId]
       );
 
@@ -171,6 +174,11 @@ export class EmailIngestService {
       }
 
       const appData = proposal.proposedApplication;
+      const normalizeIdentity = (value: string) => value.normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();
+      const lockedApp = existingApp.rows[0];
+      if (normalizeIdentity(lockedApp.company) !== normalizeIdentity(appData!.company) || normalizeIdentity(lockedApp.position) !== normalizeIdentity(appData!.position)) {
+        fail(409, 'Công ty hoặc vị trí của hồ sơ đã thay đổi. Hãy phân tích lại email trước khi áp dụng.', 'conflict');
+      }
       const currentStatus = existingApp.rows[0].status;
       const requestedStatus = appData?.status || 'Interview';
       const targetStatus = shouldAdvanceStatus(currentStatus, requestedStatus) ? requestedStatus : currentStatus;

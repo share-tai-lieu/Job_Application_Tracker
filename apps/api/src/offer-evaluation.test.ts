@@ -110,6 +110,7 @@ test('Offer Evaluation: computes TC breakdown, weighted score, and pros/cons', a
   const input: OfferEvaluationInput = {
     company: 'VNG Games',
     position: 'Principal Game Server Engineer',
+    compensationSatisfaction: 8,
     compensation: {
       baseSalaryMonthly: 65000000,
       currency: 'VND',
@@ -143,7 +144,7 @@ test('Offer Evaluation: computes TC breakdown, weighted score, and pros/cons', a
 
   assert.equal(data.company, 'VNG Games');
   assert.equal(data.position, 'Principal Game Server Engineer');
-  assert.ok(data.weightedScore >= 75);
+  assert.equal(data.weightedScore, 82.5);
   assert.ok(['Xuất sắc', 'Tốt'].includes(data.grade));
 
   const expectedBase = 65000000 * 12;
@@ -163,26 +164,42 @@ test('Offer Comparison: ranks multiple offers and computes winner metrics', asyn
       applicationId: 'app-shopee',
       company: 'Shopee',
       position: 'Senior Backend Engineer',
+      compensationSatisfaction: 8,
       compensation: {
         baseSalaryMonthly: 70000000,
-        bonusMonthsPerYear: 1
+        currency: 'VND',
+        bonusMonthsPerYear: 1,
+        annualBonusCash: 0,
+        stockOptionsOrEquityAnnual: 0,
+        allowanceMonthly: 0
       },
       workplaceFactors: {
         workLifeBalance: 5,
-        careerGrowth: 8
+        careerGrowth: 8,
+        teamAndCulture: 7,
+        remoteFlexibility: 6,
+        healthAndBenefits: 7
       }
     },
     {
       applicationId: 'app-remote',
       company: 'GitLab',
       position: 'Senior Backend Engineer',
+      compensationSatisfaction: 8,
       compensation: {
         baseSalaryMonthly: 55000000,
-        bonusMonthsPerYear: 2
+        currency: 'VND',
+        bonusMonthsPerYear: 2,
+        annualBonusCash: 0,
+        stockOptionsOrEquityAnnual: 0,
+        allowanceMonthly: 0
       },
       workplaceFactors: {
         workLifeBalance: 9,
-        remoteFlexibility: 10
+        remoteFlexibility: 10,
+        careerGrowth: 8,
+        teamAndCulture: 8,
+        healthAndBenefits: 8
       }
     }
   ];
@@ -206,6 +223,8 @@ test('Offer Comparison: ranks multiple offers and computes winner metrics', asyn
   assert.equal(matrix.rankedOffers[0]?.deltaScore, 0);
   assert.equal(matrix.bestCompensationOfferId, 'app-shopee');
   assert.equal(matrix.bestWorkLifeBalanceOfferId, 'app-remote');
+  assert.equal(matrix.bestOverallOfferId, 'app-remote');
+  assert.deepEqual(matrix.rankedOffers.map(row => row.offer.weightedScore), [83.5, 72]);
   assert.ok(matrix.recommendationSummary.length > 20);
 });
 
@@ -256,6 +275,8 @@ test('Counter Offer Generator: generates negotiation letter and call script', as
   assert.ok(script.emailBody.includes('60.000.000 VND'));
   assert.ok(script.shortScriptForCall.includes('60.000.000 VND'));
   assert.ok(script.talkingPoints.length >= 2);
-  assert.ok(script.leverageItems.length >= 2);
+  assert.deepEqual(script.leverageItems, []);
+  assert.ok(script.talkingPoints.some(text => text.includes('Kubernetes')));
+  assert.doesNotMatch(script.emailBody, /mặt bằng thị trường|ký xác nhận nhận việc|ngay lập tức/);
   assert.ok(script.walkAwayAdvice.length > 10);
 });

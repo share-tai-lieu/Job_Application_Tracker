@@ -24,6 +24,9 @@ import {
   evaluateOfferDetails,
   compareOffers,
   generateCounterOfferScript,
+  validateOfferEvaluationInput,
+  validateOfferComparisonInput,
+  validateCounterOfferInput,
   type OfferEvaluationInput,
   type OfferComparisonInput,
   type CounterOfferNegotiationInput,
@@ -690,22 +693,12 @@ export class AiProService {
     userId: string,
     input: OfferEvaluationInput
   ): Promise<OfferEvaluationDTO> {
-    const comp = calculateAnnualTotalCompensation({
-      baseSalaryMonthly: input.compensation.baseSalaryMonthly,
-      currency: input.compensation.currency || 'VND',
-      bonusMonthsPerYear: input.compensation.bonusMonthsPerYear,
-      annualBonusCash: input.compensation.annualBonusCash,
-      stockOptionsOrEquityAnnual: input.compensation.stockOptionsOrEquityAnnual,
-      allowanceMonthly: input.compensation.allowanceMonthly
-    });
-
+    const validation = validateOfferEvaluationInput(input);
+    if (!validation.ok) fail(422, validation.message, 'invalid_request', validation.errors);
+    const data = validation.data;
     return evaluateOfferDetails({
-      applicationId: input.applicationId,
-      company: input.company,
-      position: input.position,
-      compensation: comp,
-      workplaceFactors: input.workplaceFactors,
-      weights: input.weights
+      ...data,
+      compensation: calculateAnnualTotalCompensation(data.compensation)
     });
   }
 
@@ -713,8 +706,10 @@ export class AiProService {
     userId: string,
     input: OfferComparisonInput
   ): Promise<OfferComparisonMatrixDTO> {
+    const validation = validateOfferComparisonInput(input);
+    if (!validation.ok) fail(422, validation.message, 'invalid_request', validation.errors);
     const evaluated: OfferEvaluationDTO[] = [];
-    for (const item of input.offers) {
+    for (const item of validation.data.offers) {
       evaluated.push(await this.evaluateOffer(userId, item));
     }
     return compareOffers(evaluated);
@@ -724,6 +719,8 @@ export class AiProService {
     userId: string,
     input: CounterOfferNegotiationInput
   ): Promise<CounterOfferScriptDTO> {
-    return generateCounterOfferScript(input);
+    const validation = validateCounterOfferInput(input);
+    if (!validation.ok) fail(422, validation.message, 'invalid_request', validation.errors);
+    return generateCounterOfferScript(validation.data);
   }
 }

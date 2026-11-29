@@ -1,0 +1,70 @@
+﻿{
+    "date":  "2026-11-29",
+    "contractsCommit":  "a7da8bd",
+    "apiCommit":  "7fc605f",
+    "webBaseline":  "7fc605f",
+    "reviewer":  "cv_contract_review",
+    "review":  "PASS",
+    "sources":  [
+                    {
+                        "path":  "packages/jobtrack-contract/src/resume.ts",
+                        "sha256":  "5995db1e2d61d3ea50146e93b64a9c9f14b43d2a5f023dc86fa98b5a686782eb"
+                    },
+                    {
+                        "path":  "packages/jobtrack-contract/src/resume-optimizer.ts",
+                        "sha256":  "5b6a20ef4605a10066b4990fc08ba2dd548d6468a58d2112dae8c7608bfe98f8"
+                    },
+                    {
+                        "path":  "packages/jobtrack-contract/src/contract.test.ts",
+                        "sha256":  "2b5fa6c5664fd66f06097f435d1fd0933ae4670e8ad3e2429fa4b40d55adf0a1"
+                    },
+                    {
+                        "path":  "packages/jobtrack-contract/src/resume-facts.test.ts",
+                        "sha256":  "7f846417e5fce449e643c6624fc3d1c8ed6dd06d3040aef8fcb3dea52e3b8371"
+                    },
+                    {
+                        "path":  "apps/api/src/services/resume-optimizer-service.ts",
+                        "sha256":  "4d05491231081b9b9c6b46b3132035d7c01dfe85d520a528d02ce1f9f3460085"
+                    },
+                    {
+                        "path":  "apps/api/src/resume-optimizer.test.ts",
+                        "sha256":  "1b2be852fd13702bdcc6ffd776bb91fd8367c79da37f748c337e28dcce3eebe2"
+                    },
+                    {
+                        "path":  "apps/api/src/resume-optimizer-honesty.test.ts",
+                        "sha256":  "305a5422dbb847db5ac7f66a6dfc684fbf2b47af001ff6de91185e9184fe9879"
+                    },
+                    {
+                        "path":  "apps/web/src/components/ResumeOptimizerModal.tsx",
+                        "sha256":  "93180341868d6a00fe4c3beb7cda1859701a948f69c283d567ed05006b3c257a"
+                    },
+                    {
+                        "path":  "apps/web/src/repositories/resume.ts",
+                        "sha256":  "b47869ada38729b599a299ddd56e80f3fc0470c675cf2a5d17b8c352b7f9bb1c"
+                    },
+                    {
+                        "path":  "apps/web/src/views/FeaturePage.tsx",
+                        "sha256":  "5b4fcfda5794abca9d4ab330db150e863fa8e83537323a28b91a430ad9d3211d"
+                    },
+                    {
+                        "path":  "apps/web/src/resume-optimizer.test.ts",
+                        "sha256":  "d55d65121768b9ac36c11b36dd1eea23f59558e339be83d3c5546ff83c074de1"
+                    },
+                    {
+                        "path":  "apps/web/src/resume.test.ts",
+                        "sha256":  "ff686328ad7ed394ee901f5cfa46e4b9acc58ee74c8f612940b68d33d1118d83"
+                    },
+                    {
+                        "path":  "apps/web/src/jobtrack.css",
+                        "sha256":  "70ab0c83f4f162e6be58c6720178814613acf200b0fdabbbe34b092e280175a7"
+                    },
+                    {
+                        "path":  "apps/web/e2e/g7-quality-gates.spec.ts",
+                        "sha256":  "6d73c20f95e9d93e376ad604a5a3845a438629ee56b78a8ccf80a27f9f2d7b5d"
+                    },
+                    {
+                        "path":  "apps/web/e2e/cv-facts-workspace.spec.ts",
+                        "sha256":  "25d093eaeb1b5a9ac4dd98b1f04a71979df9f22684ff9fa550a57e9d336afd06"
+                    }
+                ]
+}

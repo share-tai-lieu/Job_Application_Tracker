@@ -495,9 +495,7 @@ export function loadDemoOptimizations(): OptimizedResumeVariantDTO[] {
 }
 
 export function saveDemoOptimizations(list: OptimizedResumeVariantDTO[]): void {
-  try {
-    localStorage.setItem(RESUME_OPTIMIZER_KEY, JSON.stringify(list));
-  } catch {}
+  localStorage.setItem(RESUME_OPTIMIZER_KEY, JSON.stringify(list));
 }
 
 export const resumeOptimizerRepository = {
@@ -542,19 +540,6 @@ export const resumeOptimizerRepository = {
         .map(k => k.keyword);
       const proposals = rewriteBulletPointsXyz(bullets, missingCritical);
 
-      const defaultAccepted: Record<string, string> = {};
-      for (const p of proposals) {
-        if (p.variants.length > 0) {
-          defaultAccepted[p.originalBullet] = p.variants[0].rewrittenText;
-        }
-      }
-
-      const synthesizedResume = synthesizeOptimizedResume(
-        input.resumeText,
-        defaultAccepted,
-        missingCritical
-      );
-
       const now = new Date().toISOString();
       const variant: OptimizedResumeVariantDTO = {
         id: `opt-${Date.now()}`,
@@ -565,7 +550,7 @@ export const resumeOptimizerRepository = {
         targetJobText: input.jobDescription,
         diagnosticResult: diagnostic,
         proposals,
-        synthesizedResume,
+        synthesizedResume: input.resumeText,
         createdAt: now,
         updatedAt: now
       };

@@ -82,7 +82,9 @@ describe('Resume Repository (demoMode)', () => {
     expect(fetched.name).toBe('Updated Master CV');
   });
 
-  it('tailors resume for job description and increases ATS score', async () => {
+  it('tailors target metadata while preserving factual CV sections', async () => {
+    const originals = await resumeRepository.list();
+    const original = originals.find(item => item.isMaster) || originals[0];
     const result = await resumeRepository.tailor({
       jobDetails: {
         company: 'VNG Corporation',
@@ -94,7 +96,9 @@ describe('Resume Repository (demoMode)', () => {
     expect(result.tailoredResume).toBeTruthy();
     expect(result.tailoredScore).toBeGreaterThanOrEqual(result.originalScore);
     expect(result.scoreDelta).toBeGreaterThanOrEqual(0);
-    expect(result.diffs.length).toBeGreaterThan(0);
+    expect(result.tailoredResume.summary).toBe(original.summary);
+    expect(result.tailoredResume.experiences).toEqual(original.experiences);
+    expect(result.tailoredResume.skillGroups).toEqual(original.skillGroups);
     expect(result.keywordCoverage.length).toBeGreaterThan(0);
     expect(result.tailoringNotes.length).toBeGreaterThan(0);
   });

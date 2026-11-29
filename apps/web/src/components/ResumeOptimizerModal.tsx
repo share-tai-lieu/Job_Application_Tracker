@@ -38,6 +38,7 @@ import {
   synthesizeOptimizedResume
 } from '../domain.ts';
 import { resumeOptimizerRepository } from '../data.ts';
+import { useWorkspaceGuard, type RegisterWorkspaceGuard } from './useWorkspaceGuard';
 
 const ATS_COMPONENT_META: Record<AtsComponentKey, { title: string; desc: string }> = {
   keyword_match: {
@@ -81,6 +82,7 @@ interface ResumeOptimizerModalProps {
   applications?: Application[];
   initialApplicationId?: string;
   notify?: (message: string, isError?: boolean) => void;
+  registerGuard?: RegisterWorkspaceGuard;
 }
 
 const DEFAULT_SAMPLE_RESUME = `# Nguyen Van A - Senior Fullstack Engineer
@@ -116,7 +118,8 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
   onClose,
   applications = [],
   initialApplicationId,
-  notify
+  notify,
+  registerGuard
 }) => {
   const [selectedAppId, setSelectedAppId] = useState<string>(initialApplicationId || '');
   const [jobTitle, setJobTitle] = useState('');
@@ -130,31 +133,72 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
 
   const [selectedVariantTypes, setSelectedVariantTypes] = useState<Record<string, BulletVariantType>>({});
   const [acceptedBullets, setAcceptedBullets] = useState<Record<string, string>>({});
-  const [injectedKeywords, setInjectedKeywords] = useState<string[]>([]);
+  const [isSaving, setIsSaving] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const [saveMessage, setSaveMessage] = useState('');
+  const [savedEdits, setSavedEdits] = useState('{}');
+  const [analyzedSource, setAnalyzedSource] = useState('');
   const [copied, setCopied] = useState(false);
   const [keywordFilter, setKeywordFilter] = useState<'all' | 'missing' | 'matched'>('all');
   const [isDragging, setIsDragging] = useState(false);
   const [isParsingFile, setIsParsingFile] = useState(false);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
+  const pendingSave = React.useRef(false);
+  const pendingAnalysis = React.useRef(false);
+  const pendingParse = React.useRef(false);
+  const lastFile = React.useRef<File | null>(null);
+  const fileRequest = React.useRef(0);
+  const analysisRequest = React.useRef(0);
+  const mounted = React.useRef(true);
+  const sourceKey = JSON.stringify([selectedAppId, jobTitle, company, resumeText, jobDescription]);
+  const currentSource = React.useRef(sourceKey);
+  currentSource.current = sourceKey;
+  const sourceChanged = Boolean(optimization && analyzedSource !== sourceKey);
+  const missingContext = Boolean(selectedAppId && !applications.some(app => app.id === selectedAppId));
+  const editKey = JSON.stringify(acceptedBullets);
+  const currentEdits = React.useRef(editKey);
+  currentEdits.current = editKey;
+  const dirty = optimization ? sourceChanged || editKey !== savedEdits : Boolean(resumeText || jobDescription || jobTitle || company);
+  const canDiscard = useWorkspaceGuard(dirty, isSaving || isAnalyzing || isParsingFile, registerGuard);
+  const close = () => { if (canDiscard()) onClose(); };
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; fileRequest.current += 1; analysisRequest.current += 1; };
+  }, []);
 
   const handleFileUpload = async (file: File) => {
+    if (pendingSave.current || pendingAnalysis.current || pendingParse.current) return;
     const ext = file.name.split('.').pop()?.toLowerCase();
     if (!['pdf', 'docx', 'doc', 'txt', 'md'].includes(ext || '')) {
       notify?.('Chỉ hỗ trợ file .pdf, .docx, .md hoặc .txt.', true);
       return;
     }
+    const requestId = ++fileRequest.current;
+    pendingParse.current = true;
+    lastFile.current = file;
+    const requestedSource = currentSource.current;
     setIsParsingFile(true);
+    setActionError('');
     try {
       const text = await resumeOptimizerRepository.parseFile(file);
+      if (!mounted.current || requestId !== fileRequest.current) return;
+      if (currentSource.current !== requestedSource) {
+        setActionError('Nguồn đã thay đổi. Nội dung file đến muộn không được ghi đè bản nháp; chọn lại file nếu cần.');
+        return;
+      }
       if (!text || text.trim().length === 0) {
         throw new Error('Không trích xuất được chữ từ file.');
       }
       setResumeText(text.trim());
       notify?.(`Đã tải & đọc thành công file: ${file.name}`);
     } catch (err) {
-      notify?.('Không thể đọc file: ' + (err as Error).message, true);
+      if (mounted.current && requestId === fileRequest.current && currentSource.current === requestedSource) setActionError('Không thể đọc file: ' + (err as Error).message);
     } finally {
-      setIsParsingFile(false);
+      if (requestId === fileRequest.current) {
+        pendingParse.current = false;
+        if (mounted.current) setIsParsingFile(false);
+      }
     }
   };
 
@@ -178,21 +222,28 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
     if (app) {
       setJobTitle(app.position);
       setCompany(app.company);
-      const jdContent = `${app.position} tại ${app.company}.\n${app.notes || ''}\n${app.url ? `Nguồn tuyển dụng: ${app.url}` : ''}`;
-      setJobDescription(jdContent.trim());
+      setJobDescription(app.jobDescription || '');
     } else {
       setJobTitle('');
       setCompany('');
       setJobDescription('');
     }
-  }, [selectedAppId, applications]);
+  }, [selectedAppId]);
 
   const handleStartDiagnose = async () => {
+    if (pendingAnalysis.current || pendingSave.current || pendingParse.current || missingContext) return;
+    if (optimization && editKey !== savedEdits && !window.confirm('Phân tích lại sẽ thay bản nháp đang chỉnh sửa. Tiếp tục?')) return;
     if (!resumeText.trim() || !jobDescription.trim()) {
       notify?.('Vui lòng nhập đầy đủ CV và JD tuyển dụng.', true);
       return;
     }
+    pendingAnalysis.current = true;
+    const requestId = ++analysisRequest.current;
+    const requestedSource = currentSource.current;
+    const requestedEdits = currentEdits.current;
     setIsAnalyzing(true);
+    setActionError('');
+    setSaveMessage('');
     try {
       const res = await resumeOptimizerRepository.diagnose({
         applicationId: selectedAppId || undefined,
@@ -201,55 +252,40 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
         resumeText,
         jobDescription
       });
-      setOptimization(res);
-
-      const initialSelected: Record<string, BulletVariantType> = {};
-      const initialAccepted: Record<string, string> = {};
-      for (const p of res.proposals) {
-        initialSelected[p.id] = 'metric_driven';
-        if (p.variants.length > 0) {
-          initialAccepted[p.originalBullet] = p.variants[0].rewrittenText;
-        }
+      if (!mounted.current || requestId !== analysisRequest.current) return;
+      if (currentSource.current !== requestedSource || currentEdits.current !== requestedEdits) {
+        setActionError('Nguồn đã thay đổi. Bản nháp được giữ nguyên; hãy phân tích lại để dùng nội dung mới.');
+        return;
       }
-      setSelectedVariantTypes(initialSelected);
-      setAcceptedBullets(initialAccepted);
-
-      const missing = res.diagnosticResult.keywordGaps
-        .filter(k => !k.matched && (k.importance === 'critical' || k.importance === 'recommended'))
-        .slice(0, 5)
-        .map(k => k.keyword);
-      setInjectedKeywords(missing);
+      setOptimization(res);
+      setAnalyzedSource(requestedSource);
+      setSelectedVariantTypes({});
+      setAcceptedBullets({});
+      setSavedEdits('{}');
 
       setActiveStep('studio');
-      notify?.('Chẩn đoán ATS hoàn tất! Hãy tinh chỉnh các gạch đầu dòng theo công thức Google X-Y-Z.');
+      notify?.('Đã đối chiếu CV và JD. Nội dung CV gốc được giữ nguyên cho tới khi bạn sửa hoặc xác nhận gợi ý.');
     } catch (err) {
-      notify?.((err as Error).message || 'Lỗi khi chẩn đoán CV.', true);
+      if (mounted.current && requestId === analysisRequest.current && currentSource.current === requestedSource) setActionError((err as Error).message || 'Lỗi khi chẩn đoán CV.');
     } finally {
-      setIsAnalyzing(false);
+      if (requestId === analysisRequest.current) {
+        pendingAnalysis.current = false;
+        if (mounted.current) setIsAnalyzing(false);
+      }
     }
   };
 
-  const handleSelectVariant = (proposalId: string, originalBullet: string, variant: BulletVariantType, rewrittenText: string) => {
+  const handleSelectVariant = (proposalId: string, variant: BulletVariantType) => {
     setSelectedVariantTypes(prev => ({
       ...prev,
       [proposalId]: variant
     }));
-    setAcceptedBullets(prev => ({
-      ...prev,
-      [originalBullet]: rewrittenText
-    }));
-  };
-
-  const handleToggleKeywordInjection = (kw: string) => {
-    setInjectedKeywords(prev =>
-      prev.includes(kw) ? prev.filter(k => k !== kw) : [...prev, kw]
-    );
   };
 
   const synthesizedPreview = useMemo(() => {
     if (!optimization) return resumeText;
-    return synthesizeOptimizedResume(optimization.originalResume, acceptedBullets, injectedKeywords);
-  }, [optimization, acceptedBullets, injectedKeywords, resumeText]);
+    return synthesizeOptimizedResume(optimization.originalResume, acceptedBullets);
+  }, [optimization, acceptedBullets, resumeText]);
 
   const liveAtsDiagnostic = useMemo(() => {
     if (!optimization) return null;
@@ -273,11 +309,16 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
     return liveAtsDiagnostic ? liveAtsDiagnostic.atsScore : optimization.diagnosticResult.atsScore;
   }, [optimization, activeAtsBreakdown, liveAtsDiagnostic]);
 
-  const handleCopySynthesized = () => {
-    navigator.clipboard.writeText(synthesizedPreview);
-    setCopied(true);
-    notify?.('Đã sao chép nội dung CV tối ưu vào clipboard!');
-    setTimeout(() => setCopied(false), 2500);
+  const handleCopySynthesized = async () => {
+    try {
+      await navigator.clipboard.writeText(synthesizedPreview);
+      if (!mounted.current) return;
+      setCopied(true);
+      notify?.('Đã sao chép nội dung CV vào clipboard.');
+      setTimeout(() => { if (mounted.current) setCopied(false); }, 2500);
+    } catch {
+      if (mounted.current) setActionError('Không thể sao chép. Bạn có thể chọn nội dung bản xem trước để sao chép thủ công.');
+    }
   };
 
   const handleDownloadFile = (ext: 'md' | 'txt') => {
@@ -489,23 +530,34 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
   };
 
   const handleSaveOptimization = async () => {
-    if (!optimization) return;
+    if (!optimization || sourceChanged || missingContext || pendingSave.current || pendingAnalysis.current || pendingParse.current) return;
+    pendingSave.current = true;
+    setIsSaving(true);
+    setActionError('');
+    setSaveMessage('');
     try {
       await resumeOptimizerRepository.applyRewrites(optimization.id, {
-        acceptedBullets,
-        injectedKeywords
+        acceptedBullets
       });
+      if (!mounted.current) return;
+      setSavedEdits(editKey);
+      setSaveMessage('Đã lưu thay đổi CV.');
       notify?.('Đã lưu bản tối ưu hóa CV thành công!');
-    } catch {
-      notify?.('Đã lưu cấu hình tối ưu trên bộ nhớ cục bộ.');
+    } catch (err) {
+      if (mounted.current) setActionError(`Chưa lưu được CV. ${(err as Error).message || 'Vui lòng thử lại.'} Bản nháp vẫn được giữ trên màn hình.`);
+    } finally {
+      pendingSave.current = false;
+      if (mounted.current) setIsSaving(false);
     }
   };
 
   if (!isOpen) return null;
 
   return (
-    <FeatureSurface page={page} backdropClassName="resume-optimizer-modal-overlay" onClose={onClose}>
+    <FeatureSurface page={page} backdropClassName="resume-optimizer-modal-overlay" onClose={close}>
       <div className="resume-optimizer-modal-container" onClick={e => e.stopPropagation()}>
+        {missingContext && <div role="alert" className="notice notice-conflict"><p>Không tìm thấy hồ sơ ứng tuyển đã liên kết. Bản nháp vẫn được giữ; hãy chọn hồ sơ khác hoặc tiếp tục nhập thủ công.</p><button type="button" className="optimizer-btn-secondary" disabled={isSaving || isAnalyzing || isParsingFile} onClick={() => setSelectedAppId('')}>Tiếp tục nhập thủ công</button></div>}
+        <fieldset disabled={isSaving || missingContext} className="optimizer-controls" aria-label="Chỉnh sửa và xem trước CV">
         <div className="resume-optimizer-header">
           <div className="resume-optimizer-title-area">
             <div className="resume-optimizer-icon-wrapper">
@@ -516,10 +568,13 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
               <p className="resume-optimizer-subtitle">Resume ATS Optimizer & Google X-Y-Z Impact Rewriter</p>
             </div>
           </div>
-          {!page && (<button className="resume-optimizer-close-btn" onClick={onClose} aria-label="Đóng modal">
+          {!page && (<button className="resume-optimizer-close-btn" onClick={close} aria-label="Đóng modal">
             <X className="w-5 h-5" />
           </button>)}
         </div>
+        {actionError && <div role="alert" className="notice notice-conflict"><p>{actionError}</p>{actionError.startsWith('Không thể đọc file:') && lastFile.current && <button type="button" className="optimizer-btn-secondary" onClick={() => { if (lastFile.current) void handleFileUpload(lastFile.current); }}>Thử đọc lại file</button>}</div>}
+        {saveMessage && editKey === savedEdits && <p role="status">{saveMessage}</p>}
+        {sourceChanged && <p role="status">CV hoặc JD đã thay đổi. Phân tích lại ở bước 1 trước khi xem trước hay lưu bản mới.</p>}
 
         <div className="resume-optimizer-nav-steps">
           <button
@@ -531,16 +586,16 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
           <button
             className={`optimizer-step-btn ${activeStep === 'studio' ? 'active' : ''}`}
             onClick={() => optimization && setActiveStep('studio')}
-            disabled={!optimization}
+            disabled={!optimization || sourceChanged || isAnalyzing || isParsingFile}
           >
             <span>2. Chẩn đoán ATS & X-Y-Z Studio</span>
           </button>
           <button
             className={`optimizer-step-btn ${activeStep === 'preview' ? 'active' : ''}`}
             onClick={() => optimization && setActiveStep('preview')}
-            disabled={!optimization}
+            disabled={!optimization || sourceChanged || isAnalyzing || isParsingFile}
           >
-            <span>3. Xem trước & Xuất bản CV</span>
+            <span>3. Xem trước & Xuất CV</span>
           </button>
         </div>
 
@@ -606,11 +661,11 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                     onDrop={handleDrop}
                     onClick={() => fileInputRef.current?.click()}
                     style={{
-                      border: isDragging ? '2px dashed #2563eb' : '1.5px dashed #94a3b8',
+                      border: isDragging ? '2px dashed var(--primary)' : '1.5px dashed var(--line)',
                       borderRadius: '8px',
                       padding: '10px 14px',
                       textAlign: 'center',
-                      background: isDragging ? '#eff6ff' : 'rgba(241, 245, 249, 0.6)',
+                      background: isDragging ? 'var(--soft)' : 'var(--surface)',
                       cursor: 'pointer',
                       marginBottom: '10px',
                       transition: 'all 0.15s ease'
@@ -624,12 +679,13 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                       onChange={e => {
                         if (e.target.files && e.target.files.length > 0) {
                           void handleFileUpload(e.target.files[0]);
+                          e.target.value = '';
                         }
                       }}
                     />
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
                       <UploadCloud className="w-5 h-5 text-blue-600" />
-                      <span style={{ fontSize: '13px', fontWeight: 600, color: '#1e40af' }}>
+                      <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--primary)' }}>
                         {isParsingFile ? 'Đang trích xuất nội dung file CV...' : 'Tải file CV (.pdf, .docx, .md, .txt)'}
                       </span>
                     </div>
@@ -671,7 +727,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                 <button
                   className="optimizer-btn-primary optimizer-diagnose-btn"
                   onClick={handleStartDiagnose}
-                  disabled={isAnalyzing}
+                  disabled={isAnalyzing || isParsingFile}
                 >
                   <Sparkles className="w-4 h-4 mr-2" />
                   {isAnalyzing ? 'Đang phân tích ATS...' : 'Bắt đầu Chẩn đoán & Tối ưu hóa ATS'}
@@ -786,13 +842,11 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                       return true;
                     })
                     .map(k => {
-                      const isSelectedForInjection = injectedKeywords.includes(k.keyword);
                       return (
                         <div
                           key={k.keyword}
-                          className={`optimizer-keyword-pill ${k.matched ? 'matched' : 'missing'} ${isSelectedForInjection ? 'selected' : ''}`}
-                          onClick={() => !k.matched && handleToggleKeywordInjection(k.keyword)}
-                          title={k.matched ? 'Đã tìm thấy trong CV' : 'Nhấn để bổ sung vào mục Kỹ năng'}
+                          className={`optimizer-keyword-pill ${k.matched ? 'matched' : 'missing'}`}
+                          title={k.matched ? 'Đã tìm thấy trong CV' : 'Chưa tìm thấy trong CV; không tự thêm vào kỹ năng'}
                         >
                           <span className="keyword-text">{k.keyword}</span>
                           <span className={`importance-tag ${k.importance}`}>
@@ -800,7 +854,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                           </span>
                           {!k.matched && (
                             <span className="injection-check">
-                              {isSelectedForInjection ? '✓ Đã chọn chèn' : '+ Chèn'}
+                              Chưa có trong CV
                             </span>
                           )}
                         </div>
@@ -820,8 +874,8 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                 <div className="optimizer-proposals-list">
                   {optimization.proposals.map((proposal, pIdx) => {
                     const currentVariantType = selectedVariantTypes[proposal.id] || 'metric_driven';
-                    const activeVariantObj = proposal.variants.find(v => v.variantType === currentVariantType) || proposal.variants[0];
-                    const currentAcceptedText = acceptedBullets[proposal.originalBullet] ?? activeVariantObj.rewrittenText;
+                    const activeVariantObj = proposal.variants.find(v => v.variantType === currentVariantType) || proposal.variants[0] || { rewrittenText: proposal.originalBullet, xyzBreakdown: { accomplishmentX: 'Mô tả kết quả thực tế.', metricY: 'Chỉ thêm số liệu có bằng chứng.', actionZ: 'Giữ đúng vai trò và công cụ đã dùng.' } };
+                    const currentAcceptedText = acceptedBullets[proposal.originalBullet] ?? proposal.originalBullet;
 
                     return (
                       <div key={proposal.id} className="optimizer-proposal-card">
@@ -839,7 +893,8 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                             <button
                               key={variant.variantType}
                               className={`optimizer-variant-tab-btn ${currentVariantType === variant.variantType ? 'active' : ''}`}
-                              onClick={() => handleSelectVariant(proposal.id, proposal.originalBullet, variant.variantType, variant.rewrittenText)}
+                              aria-pressed={currentVariantType === variant.variantType}
+                              onClick={() => handleSelectVariant(proposal.id, variant.variantType)}
                             >
                               {variant.variantType === 'metric_driven' && '📊 Định lượng (Metrics)'}
                               {variant.variantType === 'leadership' && '👥 Lãnh đạo & Quy mô'}
@@ -852,7 +907,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                           <div className="optimizer-variant-content-box">
                             <div className="rewritten-headline">
                               <CheckCircle2 className="w-4 h-4 text-emerald-400 mr-2 flex-shrink-0" />
-                              <span className="rewritten-text">{activeVariantObj.rewrittenText}</span>
+                              <span className="rewritten-text">Gợi ý đang xem: {activeVariantObj.rewrittenText}</span>
                             </div>
 
                             <div className="xyz-formula-pills">
@@ -871,12 +926,12 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                             </div>
 
                             <div className="optimizer-custom-edit-area">
-                              <label className="edit-area-label">
+                              <label htmlFor={`optimizer-bullet-${pIdx}`} className="edit-area-label">
                                 <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                                 <span>Tinh chỉnh câu văn & Điền số liệu thực tế của bạn:</span>
                               </label>
                               <textarea
-                                aria-label="Chỉnh sửa bullet" className="optimizer-custom-edit-input"
+                                id={`optimizer-bullet-${pIdx}`} aria-label={`Chỉnh sửa bullet ${pIdx + 1}`} className="optimizer-custom-edit-input"
                                 rows={2}
                                 value={currentAcceptedText}
                                 onChange={e => {
@@ -889,8 +944,12 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                                 placeholder="Thay thế các placeholder [điền số liệu...] bằng con số thực tế..."
                               />
                               <span className="edit-area-hint">
-                                Lưu ý: Điền số liệu thực tế trong dự án (ví dụ: ~25%, 150ms, 8 kỹ sư) để tự tin khi phỏng vấn trực tiếp.
+                                Chỉ ghi kinh nghiệm và số liệu có thật. Đổi thẻ hướng dẫn không tự áp dụng gợi ý vào CV.
                               </span>
+                              <div className="empty-actions">
+                                <button type="button" className="optimizer-btn-secondary" onClick={() => setAcceptedBullets(prev => ({ ...prev, [proposal.originalBullet]: activeVariantObj.rewrittenText }))}>Tôi xác nhận và dùng gợi ý này</button>
+                                <button type="button" className="optimizer-text-btn" onClick={() => setAcceptedBullets(prev => { const next = { ...prev }; delete next[proposal.originalBullet]; return next; })}>Giữ nội dung gốc</button>
+                              </div>
                             </div>
                           </div>
                         )}
@@ -915,7 +974,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                 <div className="preview-action-btns" style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
                   <button
                     className="optimizer-btn-primary"
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', fontSize: '12px', background: '#2563eb' }}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', fontSize: '12px', background: 'var(--primary)' }}
                     onClick={handleDownloadDocx}
                     title="Tải xuống tài liệu Microsoft Word chuẩn ATS"
                   >
@@ -966,20 +1025,19 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
           )}
         </div>
 
-        <div className="resume-optimizer-footer">
+        {activeStep !== 'input' && <div className="resume-optimizer-footer">
+          <button className="optimizer-btn-primary optimizer-save-btn" disabled={sourceChanged || isSaving} onClick={() => void handleSaveOptimization()}>{isSaving ? 'Đang lưu…' : actionError.startsWith('Chưa lưu được CV.') ? 'Thử lưu lại' : 'Lưu thay đổi'}</button>
           {activeStep === 'studio' ? (
             <>
               <button className="optimizer-btn-secondary" onClick={() => setActiveStep('input')}>
                 Quay lại
               </button>
               <button
-                className="optimizer-btn-primary optimizer-save-btn"
-                onClick={() => {
-                  handleSaveOptimization();
-                  setActiveStep('preview');
-                }}
+                className="optimizer-btn-secondary"
+                disabled={sourceChanged}
+                onClick={() => setActiveStep('preview')}
               >
-                Tiếp tục xem trước & Xuất bản
+                Xem trước & Xuất CV
                 <ChevronRight className="w-4 h-4 ml-1" />
               </button>
             </>
@@ -998,7 +1056,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
               </button>
               <button
                 className="optimizer-btn-primary"
-                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#2563eb' }}
+                style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: 'var(--primary)' }}
                 onClick={handleDownloadDocx}
               >
                 <FileText className="w-4 h-4" />
@@ -1010,7 +1068,8 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
               </button>
             </>
           )}
-        </div>
+        </div>}
+        </fieldset>
       </div>
     </FeatureSurface>
   );

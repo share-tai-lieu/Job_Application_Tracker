@@ -104,7 +104,7 @@ describe('Multi-Variant Resume ATS Optimizer & X-Y-Z Impact Bullet Rewriter', ()
       expect(techDepth).toBeDefined();
     });
 
-    it('synthesizes optimized resume replacing accepted bullets and injecting supplemental skills', () => {
+    it('synthesizes explicit edits without treating missing JD terms as skills', () => {
       const original = `
 ## Experience
 - Worked on payment APIs.
@@ -119,11 +119,23 @@ describe('Multi-Variant Resume ATS Optimizer & X-Y-Z Impact Bullet Rewriter', ()
       const result = synthesizeOptimizedResume(original, accepted, injected);
       expect(result).not.toContain('Worked on payment APIs.');
       expect(result).toContain('Architected PCI-compliant checkout APIs');
-      expect(result).toContain('Docker, PostgreSQL');
+      expect(result).not.toContain('Docker');
+      expect(result).not.toContain('PostgreSQL');
     });
   });
 
   describe('Repository Layer (demoMode & persistence)', () => {
+    it('rejects storage failures instead of claiming an analysis or edit was saved', async () => {
+      const resumeText = '# Candidate\n- Checked invoices using Excel.\n- Supported the accounting team.';
+      const jobDescription = 'Accounting role requiring invoice reconciliation and Excel reporting.';
+      const created = await resumeOptimizerRepository.diagnose({ resumeText, jobDescription });
+      const before = storageMap.get('jobtrack.resume_optimizer.v1');
+      vi.stubGlobal('localStorage', { ...localStorageMock, setItem() { throw new Error('Storage quota fixture'); } });
+      await expect(resumeOptimizerRepository.applyRewrites(created.id, { acceptedBullets: { 'Checked invoices using Excel.': 'Checked 20 verified invoices using Excel.' } })).rejects.toThrow('Storage quota fixture');
+      expect(storageMap.get('jobtrack.resume_optimizer.v1')).toBe(before);
+      await expect(resumeOptimizerRepository.diagnose({ resumeText, jobDescription })).rejects.toThrow('Storage quota fixture');
+    });
+
     it('diagnoses, saves, lists, updates, and deletes optimization records', async () => {
       const resume = `
 # Jane Developer
@@ -143,6 +155,7 @@ describe('Multi-Variant Resume ATS Optimizer & X-Y-Z Impact Bullet Rewriter', ()
       expect(created.company).toBe('VNG Corporation');
       expect(created.proposals.length).toBeGreaterThan(0);
       expect(created.diagnosticResult.atsBreakdown?.subScores).toHaveLength(5);
+      expect(created.synthesizedResume).toBe(resume);
 
       const withoutTitle = await resumeOptimizerRepository.diagnose({
         resumeText: resume,
@@ -160,7 +173,7 @@ describe('Multi-Variant Resume ATS Optimizer & X-Y-Z Impact Bullet Rewriter', ()
       expect(fetched?.id).toBe(created.id);
 
       const origBullet = created.proposals[0].originalBullet;
-      const newBullet = created.proposals[0].variants[0].rewrittenText;
+      const newBullet = `${origBullet} Candidate-confirmed contribution.`;
 
       const updated = await resumeOptimizerRepository.applyRewrites(created.id, {
         acceptedBullets: { [origBullet]: newBullet },
@@ -168,7 +181,7 @@ describe('Multi-Variant Resume ATS Optimizer & X-Y-Z Impact Bullet Rewriter', ()
       });
 
       expect(updated.synthesizedResume).toContain(newBullet);
-      expect(updated.synthesizedResume).toContain('Docker, TypeScript');
+      expect(updated.synthesizedResume).toBe(resume.replace(origBullet, () => newBullet));
 
       const deleted = await resumeOptimizerRepository.delete(created.id);
       expect(deleted).toBe(true);

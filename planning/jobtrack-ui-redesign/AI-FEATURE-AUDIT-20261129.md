@@ -49,3 +49,7 @@ Dữ liệu demo có nhãn và chỉ xuất hiện trong demoMode không đượ
 User đã duyệt bỏ Dossier và audit; danh sách còn lại là kết quả audit để xếp vào các increment đã có, chưa ghi là đã sửa. Một số lỗi P0 nằm trong shared contracts/API, ngoài lane web hiện tại. Phải giao task contracts/API riêng trước khi thay đổi các boundary đó; không né lỗi bằng đổi test/hide UI hoặc sửa shared contract cùng commit web.
 
 W2a đã chốt riêng a10775e (Company/Contacts). W2b vẫn cần hoàn thiện theo plan, có thể sửa vấn đề offer giả ngay trong increment Offer. F2/W3, phần F4/W4 và gate chung F5/W5 vẫn chưa hoàn tất. Không push/deploy/migrate hay ghi production.
+
+## Cập nhật triển khai 2026-11-29
+
+Nhóm P0 CV đã được xử lý qua task contracts a7da8bd, API 7fc605f và increment web tương ứng. Không tự thêm kỹ năng/kinh nghiệm từ JD; phân tích không tự áp dụng gợi ý; UI tách xem trước/lưu và giữ nháp khi lưu lỗi. Báo cáo FOCUSED-CV-FACTS-20261129.md ghi kết quả kiểm thử/review và giới hạn. Không tự sửa các bản CV cũ, chưa chạy check:all trên toàn bộ source mới và chưa ghi những mục audit còn lại là đã sửa. Email là nhóm P0 tiếp theo.

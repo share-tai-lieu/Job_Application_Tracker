@@ -78,8 +78,9 @@ for (const width of [390, 768, 1440]) {
         expect((await name.boundingBox())!.width).toBeGreaterThan(180);
       }
       if (route === 'f/resumeOptimizer' && width === 390) {
-        const buttons = await page.locator('.resume-optimizer-footer button').evaluateAll(elements => elements.map(element => ({ left: element.getBoundingClientRect().left, right: element.getBoundingClientRect().right })));
-        expect(buttons).toHaveLength(4);
+        await expect(page.locator('.resume-optimizer-footer')).toHaveCount(0);
+        const buttons = await page.locator('.optimizer-action-row button').evaluateAll(elements => elements.map(element => ({ left: element.getBoundingClientRect().left, right: element.getBoundingClientRect().right })));
+        expect(buttons).toHaveLength(1);
         expect(buttons.every(button => button.left >= 0 && button.right <= 390)).toBe(true);
       }
       if (route === 'f/dossier' && width === 390) {

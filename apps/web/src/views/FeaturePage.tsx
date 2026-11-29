@@ -61,6 +61,7 @@ export default function FeaturePage({
           applications={apps}
           initialApplicationId={initialApplicationId}
           notify={notify}
+          registerGuard={registerGuard}
         />
       )}
       {featureKey === 'simulation' && <InterviewSimulationModal page onClose={onBack} />}

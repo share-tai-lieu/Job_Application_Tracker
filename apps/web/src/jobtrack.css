@@ -811,6 +811,13 @@ h1,h2,h3,.dialog-header h2,.page-heading h1,.auth-form h2,.focus-panel h3,.sched
 .mock-coach-card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:14px;margin-top:16px}
 .coach-route .mock-question-meta,.coach-route .sandbox-header,.coach-route .improved-header{flex-wrap:wrap;gap:8px}
 .coach-route .mock-tag{background:var(--soft);color:var(--primary)}
+.workspace-context{color:var(--muted);overflow-wrap:anywhere}
+.workspace-context a{color:var(--primary);text-decoration:underline;text-underline-offset:3px}
+.workspace-form-fields{border:0;padding:0;margin:0;min-width:0;display:contents}
+.feature-route[data-feature="company"] .header-title-group,.feature-route[data-feature="company"] .company-identity-row,.feature-route[data-feature="company"] .tab-navigation{flex-wrap:wrap}
+.feature-route[data-feature="company"] .company-info-block{min-width:0;overflow-wrap:anywhere}
+.feature-route[data-feature="company"] .company-hero-card{background:var(--white)}
+.feature-route[data-feature="contacts"] .crm-nested-modal textarea{background:var(--white);color:var(--ink)}
 .coach-route .score-max{color:var(--ink)}
 .coach-route .strengths-col h4{color:var(--emerald-800)}
 .coach-route .improvements-col h4{color:var(--amber-800)}

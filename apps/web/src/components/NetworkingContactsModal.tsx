@@ -1,4 +1,5 @@
 import { FeatureSurface } from './FeatureSurface';
+import { useWorkspaceGuard, type RegisterWorkspaceGuard } from './useWorkspaceGuard';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Users,
@@ -41,16 +42,18 @@ interface NetworkingContactsModalProps {
   onClose: () => void;
   applications?: Application[];
   initialApplicationId?: string;
+  applicationScopeId?: string;
+  registerGuard?: RegisterWorkspaceGuard;
   notify?: (message: string, isError?: boolean) => void;
 }
 
 const TYPE_CONFIG: Record<ContactType, { label: string; bg: string; text: string }> = {
-  recruiter: { label: 'HR / Recruiter', bg: 'rgba(59, 130, 246, 0.12)', text: 'var(--blue-700)' },
-  headhunter: { label: 'Headhunter', bg: 'rgba(168, 85, 247, 0.12)', text: 'var(--purple-700)' },
-  hiring_manager: { label: 'Hiring Manager', bg: 'rgba(236, 72, 153, 0.12)', text: 'var(--pink-800)' },
-  referrer: { label: 'Người giới thiệu', bg: 'rgba(16, 185, 129, 0.12)', text: 'var(--emerald-700)' },
-  mentor: { label: 'Cố vấn (Mentor)', bg: 'rgba(245, 158, 11, 0.12)', text: 'var(--amber-800)' },
-  peer: { label: 'Đồng nghiệp', bg: 'rgba(107, 114, 128, 0.12)', text: 'var(--gray-900)' }
+  recruiter: { label: 'HR / Recruiter', bg: 'var(--soft)', text: 'var(--primary)' },
+  headhunter: { label: 'Headhunter', bg: 'var(--soft)', text: 'var(--primary)' },
+  hiring_manager: { label: 'Hiring Manager', bg: 'var(--soft)', text: 'var(--primary)' },
+  referrer: { label: 'Người giới thiệu', bg: 'var(--soft)', text: 'var(--primary)' },
+  mentor: { label: 'Cố vấn (Mentor)', bg: 'var(--soft)', text: 'var(--primary)' },
+  peer: { label: 'Đồng nghiệp', bg: 'var(--soft)', text: 'var(--primary)' }
 };
 
 const STRENGTH_CONFIG: Record<RelationshipStrength, { label: string; badge: string }> = {
@@ -76,6 +79,8 @@ export function NetworkingContactsModal({
   onClose,
   applications = [],
   initialApplicationId,
+  applicationScopeId,
+  registerGuard,
   notify
 }: NetworkingContactsModalProps) {
   const [contacts, setContacts] = useState<(ContactDTO & { health: RelationshipHealthDTO })[]>([]);
@@ -89,6 +94,8 @@ export function NetworkingContactsModal({
   const [loadingInteractions, setLoadingInteractions] = useState(false);
   const [interactionError, setInteractionError] = useState<string | null>(null);
   const detailRequestId = useRef(0);
+  const listRequestId = useRef(0);
+  const [saving, setSaving] = useState(false);
 
   const [showContactForm, setShowContactForm] = useState(false);
   const [editingContactId, setEditingContactId] = useState<string | null>(null);
@@ -112,32 +119,44 @@ export function NetworkingContactsModal({
     details: '',
     date: new Date().toISOString().split('T')[0]
   });
+  const canDiscard = useWorkspaceGuard(showContactForm || showInteractionForm, saving, registerGuard);
+  const closeContactForm = () => { if (canDiscard()) setShowContactForm(false); };
+  const closeInteractionForm = () => { if (canDiscard()) setShowInteractionForm(false); };
 
   useEffect(() => {
     if (!isOpen) return;
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        if (showContactForm) setShowContactForm(false);
-        else if (showInteractionForm) setShowInteractionForm(false);
+        if (showContactForm) closeContactForm();
+        else if (showInteractionForm) closeInteractionForm();
         else if (!page) onClose();
       }
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, page, showContactForm, showInteractionForm, onClose]);
+  }, [isOpen, page, showContactForm, showInteractionForm, onClose, canDiscard]);
 
   const loadContacts = async () => {
+    const requestId = ++listRequestId.current;
     setLoading(true);
     setLoadError(null);
     try {
       const data = await contactRepository.list();
-      setContacts(data);
+      if (requestId !== listRequestId.current) return;
+      const scoped = applicationScopeId ? data.filter(contact => contact.applicationId === applicationScopeId) : data;
+      setContacts(scoped);
+      if (selectedContact && !scoped.some(contact => contact.id === selectedContact.id)) {
+        detailRequestId.current += 1;
+        setSelectedContact(null);
+        setInteractions([]);
+      }
     } catch (err: any) {
+      if (requestId !== listRequestId.current) return;
       setLoadError(err.message || 'Không thể tải danh bạ kết nối.');
       notify?.(err.message || 'Không thể tải danh bạ kết nối.', true);
     } finally {
-      setLoading(false);
+      if (requestId === listRequestId.current) setLoading(false);
     }
   };
 
@@ -145,7 +164,8 @@ export function NetworkingContactsModal({
     if (isOpen) {
       loadContacts();
     }
-  }, [isOpen]);
+    return () => { listRequestId.current += 1; detailRequestId.current += 1; };
+  }, [isOpen, applicationScopeId]);
 
   const loadContactDetails = async (c: ContactDTO) => {
     const requestId = ++detailRequestId.current;
@@ -156,6 +176,12 @@ export function NetworkingContactsModal({
     try {
       const res = await contactRepository.get(c.id);
       if (requestId !== detailRequestId.current) return;
+      if (applicationScopeId && res.contact.applicationId !== applicationScopeId) {
+        setSelectedContact(null);
+        setInteractions([]);
+        void loadContacts();
+        return;
+      }
       setSelectedContact(res.contact);
       setInteractions(res.interactions);
     } catch (err: any) {
@@ -203,12 +229,14 @@ export function NetworkingContactsModal({
 
   const handleSaveContact = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     if (!contactFormData.name.trim() || !contactFormData.company.trim()) {
       notify?.('Vui lòng nhập họ tên và tên công ty.', true);
       return;
     }
 
     const currentRequest = detailRequestId.current;
+    setSaving(true);
     try {
       if (editingContactId) {
         await contactRepository.update(editingContactId, contactFormData);
@@ -219,11 +247,13 @@ export function NetworkingContactsModal({
       }
       setShowContactForm(false);
       await loadContacts();
-      if (currentRequest === detailRequestId.current && selectedContact && selectedContact.id === editingContactId) {
+      if (currentRequest === detailRequestId.current && selectedContact && selectedContact.id === editingContactId && (!applicationScopeId || contactFormData.applicationId === applicationScopeId)) {
         await loadContactDetails(selectedContact);
       }
     } catch (err: any) {
       notify?.(err.message || 'Thao tác lưu người liên hệ thất bại.', true);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -257,6 +287,7 @@ export function NetworkingContactsModal({
 
   const handleSaveInteraction = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving) return;
     if (!selectedContact) return;
     if (!interactionFormData.summary.trim()) {
       notify?.('Vui lòng nhập tóm tắt cuộc trao đổi.', true);
@@ -264,6 +295,7 @@ export function NetworkingContactsModal({
     }
 
     const currentRequest = detailRequestId.current;
+    setSaving(true);
     try {
       await contactRepository.addInteraction(selectedContact.id, interactionFormData);
       notify?.('Đã ghi nhận tương tác thành công!');
@@ -272,6 +304,8 @@ export function NetworkingContactsModal({
       if (currentRequest === detailRequestId.current) await loadContactDetails(selectedContact);
     } catch (err: any) {
       notify?.(err.message || 'Không thể lưu tương tác.', true);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -618,15 +652,15 @@ export function NetworkingContactsModal({
         </div>
 
         {showContactForm && (
-          <div className="crm-nested-modal-backdrop" onClick={() => setShowContactForm(false)}>
+          <div className="crm-nested-modal-backdrop" onClick={closeContactForm}>
             <div className="crm-nested-modal" onClick={e => e.stopPropagation()}>
               <div className="crm-nested-modal-header">
                 <h3>{editingContactId ? 'Cập nhật người liên hệ' : 'Thêm người liên hệ mới'}</h3>
-                <button aria-label="Đóng" className="crm-close-btn" onClick={() => setShowContactForm(false)}>
+                <button aria-label="Đóng" className="crm-close-btn" onClick={closeContactForm}>
                   <X size={18} />
                 </button>
               </div>
-              <form onSubmit={handleSaveContact} className="crm-form">
+              <form onSubmit={handleSaveContact} className="crm-form" aria-busy={saving}><fieldset disabled={saving} className="workspace-form-fields">
                 <div className="crm-form-row">
                   <div className="crm-form-group">
                     <label htmlFor="contact-field-1">Họ và tên *</label>
@@ -748,28 +782,28 @@ export function NetworkingContactsModal({
                 </div>
 
                 <div className="crm-form-footer">
-                  <button type="button" className="crm-btn-cancel" onClick={() => setShowContactForm(false)}>
+                  <button type="button" className="crm-btn-cancel" onClick={closeContactForm}>
                     Hủy bỏ
                   </button>
-                  <button type="submit" className="crm-btn-submit">
+                  <button type="submit" className="crm-btn-submit" disabled={saving}>
                     {editingContactId ? 'Lưu thay đổi' : 'Tạo người liên hệ'}
                   </button>
                 </div>
-              </form>
+              </fieldset></form>
             </div>
           </div>
         )}
 
         {showInteractionForm && selectedContact && (
-          <div className="crm-nested-modal-backdrop" onClick={() => setShowInteractionForm(false)}>
+          <div className="crm-nested-modal-backdrop" onClick={closeInteractionForm}>
             <div className="crm-nested-modal" onClick={e => e.stopPropagation()}>
               <div className="crm-nested-modal-header">
                 <h3>Ghi nhật ký tương tác với {selectedContact.name}</h3>
-                <button aria-label="Đóng" className="crm-close-btn" onClick={() => setShowInteractionForm(false)}>
+                <button aria-label="Đóng" className="crm-close-btn" onClick={closeInteractionForm}>
                   <X size={18} />
                 </button>
               </div>
-              <form onSubmit={handleSaveInteraction} className="crm-form">
+              <form onSubmit={handleSaveInteraction} className="crm-form" aria-busy={saving}><fieldset disabled={saving} className="workspace-form-fields">
                 <div className="crm-form-row">
                   <div className="crm-form-group">
                     <label htmlFor="contact-field-11">Kênh tương tác *</label>
@@ -827,14 +861,14 @@ export function NetworkingContactsModal({
                 </div>
 
                 <div className="crm-form-footer">
-                  <button type="button" className="crm-btn-cancel" onClick={() => setShowInteractionForm(false)}>
+                  <button type="button" className="crm-btn-cancel" onClick={closeInteractionForm}>
                     Hủy bỏ
                   </button>
-                  <button type="submit" className="crm-btn-submit">
+                  <button type="submit" className="crm-btn-submit" disabled={saving}>
                     Lưu tương tác
                   </button>
                 </div>
-              </form>
+              </fieldset></form>
             </div>
           </div>
         )}

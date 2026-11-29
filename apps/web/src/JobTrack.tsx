@@ -32,6 +32,14 @@ import { featureFromHash, featureTitles, type FeatureKey } from './features';
 import { applyPreferences, readPreferences } from './preferences';
 
 type CoachReturnContext = { hash: '#interviews'; scroll: number; interviewId: string; viewState: CalendarViewState };
+type DetailReturnContext = { hash: string; scroll: number; appId: string; tool: 'company' | 'contacts' };
+
+function readDetailReturn(): DetailReturnContext | null {
+  const value = history.state?.jobtrackDetailReturn;
+  if (!value || typeof value.hash !== 'string' || !/^#application\/[A-Za-z0-9_-]+(?:\/(?:interviews|ai))?$/.test(value.hash) || !Number.isFinite(value.scroll) || value.scroll < 0 || value.scroll > 1000000 || typeof value.appId !== 'string' || !['company', 'contacts'].includes(value.tool)) return null;
+  if (value.hash.split('/')[1] !== value.appId) return null;
+  return { hash: value.hash, scroll: value.scroll, appId: value.appId, tool: value.tool };
+}
 
 function readCoachReturn(): CoachReturnContext | null {
   const value = history.state?.jobtrackCoachReturn;
@@ -126,6 +134,7 @@ export default function JobTrack() {
   const historyPosition = useRef<number>(history.state?.jobtrackPosition ?? 0);
   const returning = useRef(false);
   const coachOrigin = useRef<CoachReturnContext | null>(readCoachReturn());
+  const detailOrigin = useRef<DetailReturnContext | null>(readDetailReturn());
   const [calendarState, setCalendarState] = useState<CalendarViewState>(() => readCoachReturn()?.viewState ?? { statusFilter: 'all', formatFilter: 'all', prepChecks: {} });
   const registerRouteGuard = useRef((guard: (() => boolean) | null) => { routeGuard.current = guard; }).current;
   const featureHasOrigin = useRef(history.state?.jobtrackFeatureOrigin === true);
@@ -137,7 +146,24 @@ export default function JobTrack() {
 
   const backFromFeature = () => {
     if (featureHasOrigin.current) history.back();
-    else navigate(route.id === 'coach' ? route.coachApplicationScope && route.appId ? `application/${encodeURIComponent(route.appId)}/ai` : 'interviews' : 'dashboard');
+    else navigate(route.id === 'coach' ? route.coachApplicationScope && route.appId ? `application/${encodeURIComponent(route.appId)}/ai` : 'interviews' : route.appId && ['company', 'contacts'].includes(route.id) ? apps.some(app => app.id === route.appId) ? `application/${route.appId}` : 'applications' : 'dashboard');
+  };
+  const openDetailTool = (tool: 'company' | 'contacts') => {
+    if (!selected) return;
+    detailOrigin.current = { hash: location.hash, scroll: window.scrollY, appId: selected.id, tool };
+    history.replaceState({ ...history.state, jobtrackDetailReturn: detailOrigin.current }, '');
+    navigate(`f/${tool}?${new URLSearchParams({ appId: selected.id })}`);
+  };
+  const restoreDetail = () => {
+    const origin = detailOrigin.current;
+    if (!origin || location.hash !== origin.hash) return;
+    requestAnimationFrame(() => {
+      const trigger = document.getElementById(`tool-${origin.tool}-${origin.appId}`);
+      const menu = trigger?.closest('details');
+      if (menu) menu.open = true;
+      trigger?.focus({ preventScroll: true });
+      window.scrollTo({ top: origin.scroll, behavior: 'instant' });
+    });
   };
   const openCoach = (appId: string, interviewId: string) => {
     coachOrigin.current = { hash: '#interviews', scroll: window.scrollY, interviewId, viewState: calendarState };
@@ -223,6 +249,9 @@ export default function JobTrack() {
       const next = readRoute();
       if (next.page === 'f' && next.id === 'coach' && coachOrigin.current) {
         history.replaceState({ ...history.state, jobtrackCoachReturn: coachOrigin.current }, '');
+      }
+      if (next.page === 'f' && next.id === detailOrigin.current?.tool && next.appId === detailOrigin.current.appId) {
+        history.replaceState({ ...history.state, jobtrackDetailReturn: detailOrigin.current }, '');
       }
       if (next.page === 'f' && typeof history.state?.jobtrackFeatureOrigin !== 'boolean') {
         history.replaceState({ ...history.state, jobtrackFeatureOrigin: true }, '');
@@ -406,7 +435,7 @@ export default function JobTrack() {
       onAccount={() => navigate('account')}
     />
     <div className="workspace"><header className="topbar"><div className="mobile-brand"><Logo /></div><div className="breadcrumb"><span>Không gian cá nhân</span><span>/</span><strong>{route.page === 'dashboard' ? 'Tổng quan' : route.page === 'analytics' ? route.id === 'skills' ? 'Kế hoạch kỹ năng' : 'Phân tích & Hiệu suất' : route.page === 'roadmap' ? 'Kế hoạch kỹ năng' : route.page === 'interviews' ? 'Lịch phỏng vấn' : route.page === 'settings' ? 'Cài đặt' : route.page === 'account' ? 'Tài khoản' : route.page === 'f' ? (route.id === 'coach' ? 'STAR Coach' : extraPages[route.id] ?? featureTitles[featureFromHash(route.id) ?? 'contacts']) : 'Hồ sơ ứng tuyển'}</strong></div><div className="topbar-account">{demoMode && <span className="demo-label"><span />Dữ liệu mẫu</span>}<button className="avatar" aria-label="Mở công cụ và tài khoản" aria-haspopup="dialog" aria-expanded={drawer} onClick={() => setDrawer(true)}>{demoMode ? 'NT' : 'TK'}</button></div></header>
-    {refreshError && <div className="notice notice-conflict" role="alert"><p>{refreshError}</p><p>{"Ch\u01b0a \u0111\u1ed3ng b\u1ed9 \u0111\u01b0\u1ee3c h\u1ed3 s\u01a1. B\u1ea3n nh\u00e1p v\u1eabn \u0111\u01b0\u1ee3c gi\u1eef."}</p><Button onClick={() => void refresh()}>{"Th\u1eed \u0111\u1ed3ng b\u1ed9 l\u1ea1i"}</Button></div>}<main id="main-content" ref={headingRef} tabIndex={-1} aria-busy={loading || busy}>{loading ? <div className="loading-state" role="status"><LoaderCircle className="spin" size={24} /><p>Đang tải hồ sơ…</p><div className="skeleton-grid"><span /><span /><span /></div></div> : authState === 'error' ? <Empty title="Chưa kết nối được máy chủ" action={<div className="empty-actions"><Button onClick={() => void bootstrap()}>Thử lại</Button></div>}>{error}</Empty> : error ? <Empty title="Chưa tải được hồ sơ" action={<div className="empty-actions"><Button onClick={() => { setLoading(true); void refresh(); }}>Thử lại</Button>{demoMode ? <Button kind="secondary" onClick={() => setReset(true)}>Khôi phục dữ liệu mẫu</Button> : <Button kind="secondary" onClick={() => navigate('auth')}>Đăng nhập lại</Button>}</div>}>{error}</Empty> : route.page === 'dashboard' ? <Dashboard apps={apps} onAction={setActionApp} onOpen={open} onAdd={() => setForm('new')} onList={() => navigate('applications')} onImport={() => setImportModal(true)} /> : route.page === 'analytics' || route.page === 'roadmap' ? <AnalyticsWorkspace skills={route.page === 'roadmap' || route.id === 'skills'} apps={apps} onOpen={open} notify={notify} /> : route.page === 'interviews' ? <InterviewsView apps={apps} onOpen={open} notify={notify} viewState={calendarState} onViewState={setCalendarState} onCoach={openCoach} onReady={restoreCalendar} /> : route.page === 'settings' ? <SettingsView apps={apps} accountEmail={accountEmail} proStatus={proStatus} notify={notify} onProfile={() => setProfileModal(true)} onSecurity={() => setPasswordModal(true)} onGrants={() => setGrantsModal(true)} onTrash={() => navigate('f/trash')} onUpgrade={() => navigate('f/pro')} onResumes={() => navigate('f/resume')} /> : route.page === 'account' ? <AccountPage demoMode={demoMode} accountEmail={accountEmail} isPro={Boolean(proStatus?.isPro)} onSettings={() => navigate('settings')} onUpgrade={() => navigate('f/pro')} onResume={() => navigate('f/resume')} onProfile={() => setProfileModal(true)} onGrants={() => setGrantsModal(true)} onPassword={() => setPasswordModal(true)} onResetDemo={() => setReset(true)} onLogout={() => void logout()} /> : route.page === 'f' && route.id === 'coach' ? <CoachPage key={`${route.appId}:${route.interviewId}:${route.coachApplicationScope}`} apps={apps} appId={route.appId} interviewId={route.interviewId} applicationScope={route.coachApplicationScope} selection={route.coachSelection} onBack={backFromFeature} notify={notify} registerGuard={registerRouteGuard} /> : route.page === 'f' && extraPages[route.id] ? <ExtraPage page={route.id} proStatus={proStatus} notify={notify} onBack={backFromFeature} onRefresh={() => void refresh()} /> : route.page === 'f' && featureFromHash(route.id) ? <FeaturePage key={`${route.id}:${route.appId}`} featureKey={featureFromHash(route.id)!} apps={apps} initialApplicationId={route.appId} proStatus={proStatus} notify={notify} onBack={backFromFeature} onRefresh={() => void refresh()} /> : route.page === 'applications' ? <Applications apps={apps} filters={filters} onFilters={setFilters} onOpen={open} onAdd={() => setForm('new')} onImport={() => setImportModal(true)} onDecisionMatrix={() => openFeature('decision')} onRefresh={refresh} notify={notify} /> : route.page === 'application' && selected ? <Detail app={selected} allOffers={apps.filter(a => a.status === 'Offer')} tab={route.tab} busy={busy} onTab={tab => open(selected, tab)} onBack={() => navigate('applications')} onEdit={() => setForm('edit')} onAction={() => setActionApp(selected)} onInterview={round => setInterview(round || null)} onDelete={() => setDeletion({ app: selected })} onDeleteInterview={round => setDeletion({ app: selected, round })} onStatus={status => void changeStatus(status)} notify={notify} /> : <Empty title="Không tìm thấy hồ sơ" action={<Button onClick={() => navigate('applications')}>Về danh sách</Button>}>Hồ sơ có thể đã bị xóa hoặc đường dẫn chưa đúng.</Empty>}</main></div>
+    {refreshError && <div className="notice notice-conflict" role="alert"><p>{refreshError}</p><p>{"Ch\u01b0a \u0111\u1ed3ng b\u1ed9 \u0111\u01b0\u1ee3c h\u1ed3 s\u01a1. B\u1ea3n nh\u00e1p v\u1eabn \u0111\u01b0\u1ee3c gi\u1eef."}</p><Button onClick={() => void refresh()}>{"Th\u1eed \u0111\u1ed3ng b\u1ed9 l\u1ea1i"}</Button></div>}<main id="main-content" ref={headingRef} tabIndex={-1} aria-busy={loading || busy}>{loading ? <div className="loading-state" role="status"><LoaderCircle className="spin" size={24} /><p>Đang tải hồ sơ…</p><div className="skeleton-grid"><span /><span /><span /></div></div> : authState === 'error' ? <Empty title="Chưa kết nối được máy chủ" action={<div className="empty-actions"><Button onClick={() => void bootstrap()}>Thử lại</Button></div>}>{error}</Empty> : error ? <Empty title="Chưa tải được hồ sơ" action={<div className="empty-actions"><Button onClick={() => { setLoading(true); void refresh(); }}>Thử lại</Button>{demoMode ? <Button kind="secondary" onClick={() => setReset(true)}>Khôi phục dữ liệu mẫu</Button> : <Button kind="secondary" onClick={() => navigate('auth')}>Đăng nhập lại</Button>}</div>}>{error}</Empty> : route.page === 'dashboard' ? <Dashboard apps={apps} onAction={setActionApp} onOpen={open} onAdd={() => setForm('new')} onList={() => navigate('applications')} onImport={() => setImportModal(true)} /> : route.page === 'analytics' || route.page === 'roadmap' ? <AnalyticsWorkspace skills={route.page === 'roadmap' || route.id === 'skills'} apps={apps} onOpen={open} notify={notify} /> : route.page === 'interviews' ? <InterviewsView apps={apps} onOpen={open} notify={notify} viewState={calendarState} onViewState={setCalendarState} onCoach={openCoach} onReady={restoreCalendar} /> : route.page === 'settings' ? <SettingsView apps={apps} accountEmail={accountEmail} proStatus={proStatus} notify={notify} onProfile={() => setProfileModal(true)} onSecurity={() => setPasswordModal(true)} onGrants={() => setGrantsModal(true)} onTrash={() => navigate('f/trash')} onUpgrade={() => navigate('f/pro')} onResumes={() => navigate('f/resume')} /> : route.page === 'account' ? <AccountPage demoMode={demoMode} accountEmail={accountEmail} isPro={Boolean(proStatus?.isPro)} onSettings={() => navigate('settings')} onUpgrade={() => navigate('f/pro')} onResume={() => navigate('f/resume')} onProfile={() => setProfileModal(true)} onGrants={() => setGrantsModal(true)} onPassword={() => setPasswordModal(true)} onResetDemo={() => setReset(true)} onLogout={() => void logout()} /> : route.page === 'f' && route.id === 'coach' ? <CoachPage key={`${route.appId}:${route.interviewId}:${route.coachApplicationScope}`} apps={apps} appId={route.appId} interviewId={route.interviewId} applicationScope={route.coachApplicationScope} selection={route.coachSelection} onBack={backFromFeature} notify={notify} registerGuard={registerRouteGuard} /> : route.page === 'f' && extraPages[route.id] ? <ExtraPage page={route.id} proStatus={proStatus} notify={notify} onBack={backFromFeature} onRefresh={() => void refresh()} /> : route.page === 'f' && featureFromHash(route.id) ? <FeaturePage key={`${route.id}:${route.appId}`} featureKey={featureFromHash(route.id)!} registerGuard={registerRouteGuard} apps={apps} initialApplicationId={route.appId} proStatus={proStatus} notify={notify} onBack={backFromFeature} onRefresh={() => void refresh()} /> : route.page === 'applications' ? <Applications apps={apps} filters={filters} onFilters={setFilters} onOpen={open} onAdd={() => setForm('new')} onImport={() => setImportModal(true)} onDecisionMatrix={() => openFeature('decision')} onRefresh={refresh} notify={notify} /> : route.page === 'application' && selected ? <Detail app={selected} onTool={openDetailTool} onReady={restoreDetail} allOffers={apps.filter(a => a.status === 'Offer')} tab={route.tab} busy={busy} onTab={tab => open(selected, tab)} onBack={() => navigate('applications')} onEdit={() => setForm('edit')} onAction={() => setActionApp(selected)} onInterview={round => setInterview(round || null)} onDelete={() => setDeletion({ app: selected })} onDeleteInterview={round => setDeletion({ app: selected, round })} onStatus={status => void changeStatus(status)} notify={notify} /> : <Empty title="Không tìm thấy hồ sơ" action={<Button onClick={() => navigate('applications')}>Về danh sách</Button>}>Hồ sơ có thể đã bị xóa hoặc đường dẫn chưa đúng.</Empty>}</main></div>
     <nav className="bottom-nav" aria-label="Điều hướng mobile">{mobileNavigation}</nav>
   </div>}
   {actionApp && <QuickAction app={actionApp} onClose={() => setActionApp(null)} onSaved={() => { setActionApp(null); void refresh(); notify('Đã cập nhật bước tiếp theo.'); }} />}
@@ -438,6 +467,7 @@ export default function JobTrack() {
             if (currentUserId && user.id !== currentUserId) {
               routeGuard.current = null;
               coachOrigin.current = null;
+              detailOrigin.current = null;
               setCalendarState({ statusFilter: 'all', formatFilter: 'all', prepChecks: {} });
               setApps([]);
               setCurrentUserId(user.id);

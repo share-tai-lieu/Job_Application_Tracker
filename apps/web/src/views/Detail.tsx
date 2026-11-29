@@ -1,6 +1,6 @@
 import { canTransition } from '@jobtrack/contract';
 import './Detail.css';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, Award, CalendarDays, ExternalLink, Pencil, Plus, Trash2, Sparkles, FileText, Building2, Send, Users } from 'lucide-react';
 import { deviceTimezone, formatDate, formatTime, labels, statuses, type Application, type Interview, type Status } from '../domain';
 import { Button, Empty, Monogram, StatusBadge } from '../components/ui';
@@ -10,9 +10,7 @@ import AiAssistantPanel from '../components/AiAssistantPanel';
 import ActivityTimeline from '../components/ActivityTimeline';
 import OfferEvaluationModal from '../components/OfferEvaluationModal';
 import { ResumeTailorModal } from '../components/ResumeTailorModal';
-import { CompanyIntelligenceModal } from '../components/CompanyIntelligenceModal';
 import { FollowUpSequencerModal } from '../components/FollowUpSequencerModal';
-import { NetworkingContactsModal } from '../components/NetworkingContactsModal';
 
 export default function Detail({
   app,
@@ -27,7 +25,9 @@ export default function Detail({
   onDelete,
   onDeleteInterview,
   onStatus,
-  notify
+  notify,
+  onTool,
+  onReady
 }: {
   app: Application;
   allOffers?: Application[];
@@ -42,13 +42,14 @@ export default function Detail({
   onDeleteInterview: (round: Interview) => void;
   onStatus: (status: Status) => void;
   notify?: (message: string, isError?: boolean) => void;
+  onTool: (tool: 'company' | 'contacts') => void;
+  onReady: () => void;
 }) {
   const [showOfferModal, setShowOfferModal] = useState(false);
   const [showTailorModal, setShowTailorModal] = useState(false);
-  const [showCompanyModal, setShowCompanyModal] = useState(false);
   const [showFollowUpModal, setShowFollowUpModal] = useState(false);
-  const [showContactsModal, setShowContactsModal] = useState(false);
   const tabs: ('info' | 'interviews' | 'ai')[] = ['info', 'interviews', 'ai'];
+  useEffect(() => { onReady(); }, [app.id, tab]);
 
   return (
     <section className="detail-workspace">
@@ -63,13 +64,13 @@ export default function Detail({
           <p>{app.company}{app.location ? ` · ${app.location}` : ''}{app.workMode ? ` · ${app.workMode}` : ''}</p>
         </div>
         <details className="detail-tools"><summary>Chuẩn bị & công cụ</summary><div className="detail-tools-menu">
-        <Button kind="secondary" className="networking-contacts-btn" onClick={() => setShowContactsModal(true)}>
+        <Button kind="secondary" id={`tool-contacts-${app.id}`} className="networking-contacts-btn" onClick={() => onTool('contacts')}>
           <Users size={16} />Liên hệ & CRM
         </Button>
         <Button kind="secondary" className="follow-up-sequencer-btn" onClick={() => setShowFollowUpModal(true)}>
           <Send size={16} />Gửi Follow-up
         </Button>
-        <Button kind="secondary" className="company-intelligence-btn" onClick={() => setShowCompanyModal(true)}>
+        <Button kind="secondary" id={`tool-company-${app.id}`} className="company-intelligence-btn" onClick={() => onTool('company')}>
           <Building2 size={16} />Hồ sơ công ty
         </Button>
         <Button kind="secondary" className="tailor-resume-btn" onClick={() => setShowTailorModal(true)}>
@@ -302,13 +303,6 @@ export default function Detail({
         />
       )}
 
-      {showCompanyModal && (
-        <CompanyIntelligenceModal
-          isOpen={showCompanyModal}
-          companyName={app.company}
-          onClose={() => setShowCompanyModal(false)}
-        />
-      )}
 
       {showFollowUpModal && (
         <FollowUpSequencerModal
@@ -319,15 +313,6 @@ export default function Detail({
         />
       )}
 
-      {showContactsModal && (
-        <NetworkingContactsModal
-          isOpen={showContactsModal}
-          applications={[app]}
-          initialApplicationId={app.id}
-          onClose={() => setShowContactsModal(false)}
-          notify={notify}
-        />
-      )}
     </section>
   );
 }

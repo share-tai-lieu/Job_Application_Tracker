@@ -1,4 +1,5 @@
 import { FeatureSurface } from './FeatureSurface';
+import { useWorkspaceGuard, type RegisterWorkspaceGuard } from './useWorkspaceGuard';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   type CompanyProfileDTO,
@@ -13,6 +14,7 @@ interface CompanyIntelligenceModalProps {
   onClose: () => void;
   onSelectCompany?: (name: string) => void;
   availableCompanies?: string[];
+  registerGuard?: RegisterWorkspaceGuard;
 }
 
 export function CompanyIntelligenceModal({
@@ -21,7 +23,8 @@ export function CompanyIntelligenceModal({
   companyName,
   onClose,
   onSelectCompany,
-  availableCompanies = []
+  availableCompanies = [],
+  registerGuard
 }: CompanyIntelligenceModalProps) {
   const [query, setQuery] = useState<string>(companyName);
   const [activeCompany, setActiveCompany] = useState<string>(companyName);
@@ -56,9 +59,11 @@ export function CompanyIntelligenceModal({
   const [salaryLoadError, setSalaryLoadError] = useState<string | null>(null);
   const [loadingSalaries, setLoadingSalaries] = useState(false);
   const requestId = useRef(0);
+  const canDiscard = useWorkspaceGuard(showReviewForm || showSalaryForm, submittingReview || submittingSalary || enriching, registerGuard);
 
   useEffect(() => {
     if (!isOpen) return;
+    if (showReviewForm || showSalaryForm || submittingReview || submittingSalary) return;
     setQuery(companyName);
     setActiveCompany(companyName);
     setActiveTab('salaries');
@@ -77,7 +82,7 @@ export function CompanyIntelligenceModal({
   function handleSearch(event: React.FormEvent) {
     event.preventDefault();
     const next = query.trim();
-    if (!next) return;
+    if (!next || !canDiscard()) return;
     setActiveCompany(next);
     setError(null);
     if (onSelectCompany) onSelectCompany(next);
@@ -233,7 +238,7 @@ export function CompanyIntelligenceModal({
         </div>
 
         <div className="modal-body">
-          {error && <div className="alert alert-error" role="alert">{error}<button type="button" className="btn btn-secondary" onClick={() => void loadProfile(activeCompany)}>Thử tải lại công ty</button></div>}
+          {error && <div className="alert alert-error" role="alert">{error}<button type="button" className="btn btn-secondary" onClick={() => { if (canDiscard()) void loadProfile(activeCompany); }}>Thử tải lại công ty</button></div>}
           {reviewSuccess && <div className="alert alert-success">{reviewSuccess}</div>}
 
           <form className="company-search-row" onSubmit={handleSearch}>
@@ -439,14 +444,14 @@ export function CompanyIntelligenceModal({
                     <button
                       type="button"
                       className="btn btn-secondary"
-                      onClick={() => setShowSalaryForm(value => !value)}
+                      onClick={() => { if (!showSalaryForm || canDiscard()) setShowSalaryForm(value => !value); }}
                     >
                       {showSalaryForm ? 'Đóng form' : 'Đóng góp mức lương của bạn'}
                     </button>
                   </div>
 
                   {showSalaryForm && (
-                    <form className="salary-form" onSubmit={handleSalarySubmit}>
+                    <form className="salary-form" onSubmit={handleSalarySubmit}><fieldset disabled={submittingSalary} className="workspace-form-fields">
                       <div className="salary-form-grid">
                         <label className="field">
                           <span>Vị trí</span>
@@ -484,11 +489,11 @@ export function CompanyIntelligenceModal({
                       <button type="submit" className="btn btn-primary" disabled={submittingSalary}>
                         {submittingSalary ? 'Đang gửi…' : 'Gửi mức lương'}
                       </button>
-                    </form>
+                    </fieldset></form>
                   )}
 
                   {salaryRows.length > 0 && (
-                    <div className="salaries-table-wrap">
+                    <div className="salaries-table-wrap" tabIndex={0} role="region" aria-label="Bảng lương công ty">
                       <table className="salaries-table">
                         <thead>
                           <tr>
@@ -523,7 +528,7 @@ export function CompanyIntelligenceModal({
                     </div>
                   )}
 
-                  <div className="salaries-table-wrap">
+                  <div className="salaries-table-wrap" tabIndex={0} role="region" aria-label="Bảng lương công ty">
                     <table className="salaries-table">
                       <thead>
                         <tr>
@@ -608,14 +613,14 @@ export function CompanyIntelligenceModal({
                     <button
                       type="button"
                       className="btn btn-primary btn-sm toggle-review-form-btn"
-                      onClick={() => setShowReviewForm(!showReviewForm)}
+                      onClick={() => { if (!showReviewForm || canDiscard()) setShowReviewForm(!showReviewForm); }}
                     >
                       {showReviewForm ? '✕ Đóng form' : '+ Viết đánh giá mới'}
                     </button>
                   </div>
 
                   {showReviewForm && (
-                    <form className="add-review-form" onSubmit={handleSubmitReview}>
+                    <form className="add-review-form" onSubmit={handleSubmitReview}><fieldset disabled={submittingReview} className="workspace-form-fields">
                       <h4 className="form-heading">Gửi đánh giá trải nghiệm tại {profile.name}</h4>
 
                       <div className="form-row">
@@ -748,7 +753,7 @@ export function CompanyIntelligenceModal({
                           {submittingReview ? 'Đang gửi...' : 'Đăng đánh giá'}
                         </button>
                       </div>
-                    </form>
+                    </fieldset></form>
                   )}
 
                   <div className="reviews-list">

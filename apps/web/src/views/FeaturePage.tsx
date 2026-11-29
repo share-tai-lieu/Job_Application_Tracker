@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { Button } from '../components/ui';
+import { Button, Empty } from '../components/ui';
+import type { RegisterWorkspaceGuard } from '../components/useWorkspaceGuard';
 
 const NetworkingContactsModal = lazy(() => import('../components/NetworkingContactsModal').then(m => ({ default: m.NetworkingContactsModal })));
 const EmailIngestModal = lazy(() => import('../components/EmailIngestModal').then(m => ({ default: m.EmailIngestModal })));
@@ -22,7 +23,7 @@ export const extraPages: Record<string, string> = {
 };
 
 export default function FeaturePage({
-  featureKey, apps, initialApplicationId, proStatus, notify, onBack, onRefresh
+  featureKey, apps, initialApplicationId, proStatus, notify, onBack, onRefresh, registerGuard
 }: {
   featureKey: FeatureKey;
   apps: Application[];
@@ -31,8 +32,11 @@ export default function FeaturePage({
   notify: (message: string, isError?: boolean) => void;
   onBack: () => void;
   onRefresh: () => void;
+  registerGuard?: RegisterWorkspaceGuard;
 }) {
-  const companyName = apps.find(app => app.id === initialApplicationId)?.company || apps[0]?.company || '';
+  const contextualApp = apps.find(app => app.id === initialApplicationId);
+  const companyName = contextualApp?.company || '';
+  const contextual = featureKey === 'contacts' || featureKey === 'company';
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, [featureKey, initialApplicationId]);
 
@@ -42,11 +46,13 @@ export default function FeaturePage({
         <Button kind="ghost" onClick={onBack}><ArrowLeft size={18} aria-hidden="true" />Quay lại</Button>
         <h1 id="feature-heading" ref={heading} tabIndex={-1}>{featureTitles[featureKey]}</h1>
       </header>
+      {contextual && initialApplicationId && !contextualApp ? <Empty title="Không tìm thấy hồ sơ ứng tuyển" action={<Button onClick={onBack}>Quay lại</Button>}>Đường dẫn chưa đúng hoặc bạn không còn quyền truy cập hồ sơ này.</Empty> : <>
+      {contextual && contextualApp && <p className="workspace-context">{contextualApp.position} · {contextualApp.company}{featureKey === 'contacts' && <> · Chỉ hiển thị liên hệ gắn với hồ sơ này. <a href="#f/contacts">Mở toàn bộ danh bạ</a></>}</p>}
       <Suspense fallback={<p role="status">Đang tải tính năng…</p>}>
-      {featureKey === 'contacts' && <NetworkingContactsModal page onClose={onBack} applications={apps} initialApplicationId={initialApplicationId} notify={notify} />}
+      {featureKey === 'contacts' && <NetworkingContactsModal page onClose={onBack} applications={contextualApp ? [contextualApp] : apps} initialApplicationId={initialApplicationId} applicationScopeId={contextualApp?.id} notify={notify} registerGuard={registerGuard} />}
       {featureKey === 'email' && <EmailIngestModal page onClose={onBack} onSuccess={onRefresh} notify={notify} />}
       {featureKey === 'decision' && <DecisionMatrixModal page onClose={onBack} applications={apps} onRefreshApps={onRefresh} notify={notify} />}
-      {featureKey === 'company' && <CompanyIntelligenceModal page companyName={companyName} onClose={onBack} availableCompanies={Array.from(new Set(apps.map(a => a.company).filter(Boolean)))} />}
+      {featureKey === 'company' && <CompanyIntelligenceModal page companyName={companyName} onClose={onBack} availableCompanies={Array.from(new Set(apps.map(a => a.company).filter(Boolean)))} registerGuard={registerGuard} />}
       {featureKey === 'resume' && <ResumeManagerModal page onClose={onBack} />}
       {featureKey === 'resumeOptimizer' && (
         <ResumeOptimizerModal
@@ -60,6 +66,7 @@ export default function FeaturePage({
       {featureKey === 'simulation' && <InterviewSimulationModal page onClose={onBack} />}
       {featureKey === 'dossier' && <DossierConfigModal page onClose={onBack} />}
       </Suspense>
+      </>}
     </section>
   );
 }

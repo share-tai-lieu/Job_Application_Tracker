@@ -1001,7 +1001,7 @@ export function tailorResumeForJob(
 
   const extractedKeywords = new Set<string>(jdSkills);
   for (const kw of commonKeywords) {
-    if (jdText.includes(kw.toLowerCase())) {
+    if (new RegExp(`(^|[^a-z0-9])${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[^a-z0-9])`, 'i').test(jdText)) {
       extractedKeywords.add(kw);
     }
   }
@@ -1019,32 +1019,6 @@ export function tailorResumeForJob(
   const tailored: ResumeVariantDTO = JSON.parse(JSON.stringify(baseResume));
   tailored.name = `CV - ${jobDetails.position} (${jobDetails.company})`;
   tailored.targetRole = jobDetails.position;
-
-  const relevantKeywordsStr = keywordsList.slice(0, 5).join(', ');
-  tailored.summary = `${baseResume.summary ? baseResume.summary + ' ' : ''}Định hướng chuyên sâu cho vị trí ${jobDetails.position} tại ${jobDetails.company}, phát huy thế mạnh về ${relevantKeywordsStr} để tạo giá trị đo lường được cho sản phẩm.`;
-
-  const topJdKeywords = keywordsList.slice(0, 4);
-  const updatedSkillGroups = tailored.skillGroups.map(sg => {
-    const existingLower = sg.skills.map(s => s.toLowerCase());
-    const matchedFromJd = topJdKeywords.filter(k => !existingLower.includes(k.toLowerCase()));
-    return {
-      ...sg,
-      skills: [...matchedFromJd, ...sg.skills]
-    };
-  });
-  if (updatedSkillGroups.length === 0) {
-    updatedSkillGroups.push({ category: 'Kỹ năng trọng tâm', skills: keywordsList });
-  }
-  tailored.skillGroups = updatedSkillGroups;
-
-  for (const exp of tailored.experiences) {
-    exp.bulletPoints = exp.bulletPoints.map((bullet, idx) => {
-      if (idx === 0 && topJdKeywords[0] && !bullet.toLowerCase().includes(topJdKeywords[0].toLowerCase())) {
-        return `${bullet.replace(/\.$/, '')}, trực tiếp áp dụng ${topJdKeywords[0]} nhằm tối ưu hóa hiệu năng và chất lượng dự án.`;
-      }
-      return bullet;
-    });
-  }
 
   const tailoredAts = computeAtsScore(tailored, keywordsList, {
     jobTitle: jobDetails.position,
@@ -1068,9 +1042,9 @@ export function tailorResumeForJob(
     keywordCoverage: tailoredAts.keywordCoverage,
     tailoringNotes: [
       `Đã phân tích ${keywordsList.length} từ khóa trọng tâm từ JD vị trí ${jobDetails.position}.`,
-      'Tối ưu hóa phần tóm tắt mở đầu hướng thẳng vào mục tiêu của nhà tuyển dụng.',
-      'Bổ sung các từ khóa công nghệ yêu cầu vào nhóm kỹ năng chuyên môn.',
-      'Tinh chỉnh các bullet points mô tả dự án theo động từ hành động và tác động cụ thể.'
+      'Đã đặt tên phiên bản và vị trí mục tiêu; giữ nguyên tóm tắt, kinh nghiệm và kỹ năng từ CV gốc.',
+      'Từ khóa chưa tìm thấy chỉ là gợi ý đối chiếu. Chỉ bổ sung nếu bạn có kinh nghiệm thực tế tương ứng.',
+      'Điểm đối chiếu từ khóa không phải xác suất trúng tuyển và không bảo đảm tăng sau khi tạo phiên bản.'
     ]
   };
 }

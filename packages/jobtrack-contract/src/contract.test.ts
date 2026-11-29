@@ -1662,7 +1662,7 @@ test('contract: extractKeywordsFromText detects standard dictionary and capitali
 
 
 
-test('contract: synthesizeOptimizedResume replaces bullets and injects supplemental ATS keywords', () => {
+test('contract: synthesizeOptimizedResume applies explicit edits without asserting missing JD keywords', () => {
   const original = `
 ## Experience
 - Responsible for building APIs.
@@ -1677,7 +1677,8 @@ test('contract: synthesizeOptimizedResume replaces bullets and injects supplemen
   const synthesized = synthesizeOptimizedResume(original, acceptedBullets, injectedKeywords);
   assert.ok(!synthesized.includes('Responsible for building APIs.'));
   assert.ok(synthesized.includes('Engineered high-throughput REST APIs'));
-  assert.ok(synthesized.includes('Docker, Kubernetes, PostgreSQL'));
+  assert.doesNotMatch(synthesized, /Docker|Kubernetes|PostgreSQL/);
+  assert.ok(synthesized.includes('JavaScript, Node.js'));
 });
 
 test('contract: validateOptimizeResumeInput and validateRewriteBulletInput validate payload schemas', () => {
@@ -1748,7 +1749,7 @@ Yêu cầu:
   assert.ok(stuffedResult.recommendations.some(r => r.includes('Cảnh báo nhồi từ khóa')));
 });
 
-test('contract: rewriteBulletPointsXyz provides Google X-Y-Z template without fake hallucinated metrics', () => {
+test('contract: rewriteBulletPointsXyz keeps facts in editable text and puts questions outside the CV', () => {
   const bullets = ['Worked on backend APIs and database queries.'];
   const proposals = rewriteBulletPointsXyz(bullets, ['TypeScript', 'PostgreSQL']);
 
@@ -1758,9 +1759,13 @@ test('contract: rewriteBulletPointsXyz provides Google X-Y-Z template without fa
 
   const metricVar = p.variants.find(v => v.variantType === 'metric_driven');
   assert.ok(metricVar);
-  assert.ok(metricVar.rewrittenText.includes('[điền số liệu:'));
-  assert.ok(metricVar.xyzBreakdown.metricY.includes('[Số liệu'));
-  assert.ok(metricVar.xyzBreakdown.actionZ.includes('TypeScript'));
+  for (const variant of p.variants) {
+    assert.equal(variant.rewrittenText, bullets[0]);
+    assert.deepEqual(variant.highlightedKeywords, []);
+    assert.ok(variant.xyzBreakdown.metricY.length > 0);
+    assert.doesNotMatch(JSON.stringify(variant), /TypeScript|PostgreSQL|99\.9|30%/);
+  }
+  assert.equal(p.selectedVariant, undefined);
 });
 
 test('contract: validateAnalyzeCultureInput validates company and preference weights', () => {

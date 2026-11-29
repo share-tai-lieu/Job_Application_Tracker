@@ -534,60 +534,52 @@ export function diagnoseAtsKeywordGaps(
 
 export function rewriteBulletPointsXyz(
   bullets: string[],
-  targetKeywords: string[] = []
+  _targetKeywords: string[] = []
 ): BulletOptimizationProposalDTO[] {
   const proposals: BulletOptimizationProposalDTO[] = [];
-  const sampleKeywords = targetKeywords.length > 0 ? targetKeywords : ['TypeScript', 'Docker', 'PostgreSQL', 'CI/CD'];
 
   for (let index = 0; index < bullets.length; index++) {
     const bullet = bullets[index];
     const bulletId = `bullet-${index + 1}`;
-    const kw1 = sampleKeywords[index % sampleKeywords.length];
-    const kw2 = sampleKeywords[(index + 1) % sampleKeywords.length];
-
-    let weakness = 'Mô tả thiếu số liệu đo lường định lượng và kết quả cụ thể.';
+    let weakness = 'Đối chiếu mô tả với công việc đã làm; chỉ bổ sung kết quả và số liệu bạn xác nhận được.';
     if (bullet.length < 40) {
       weakness = 'Câu quá ngắn, thiếu bối cảnh kỹ thuật và phương pháp triển khai.';
     } else if (bullet.length > 250) {
       weakness = 'Câu quá dài, lan man, làm loãng thông điệp chính về thành quả.';
     }
 
-    const metricVariantText = `Nâng cao hiệu năng vận hành và giảm độ trễ xử lý [điền số liệu: ví dụ ~30% hoặc <150ms] thông qua việc tối ưu hóa ${kw1} và tái cấu trúc luồng dữ liệu.`;
-    const leadershipVariantText = `Dẫn dắt sáng kiến kỹ thuật chuẩn hóa quy trình ${kw1} và ${kw2}, giúp rút ngắn chu kỳ release [điền thời gian: ví dụ từ 14 ngày xuống 3 ngày] cho toàn đội ngũ [điền số thành viên] kỹ sư.`;
-    const techDepthVariantText = `Kiến trúc và triển khai hệ sinh thái dịch vụ phân tán sử dụng ${kw1}, kết hợp cơ chế caching ${kw2}, duy trì độ tin cậy hệ thống đạt [điền uptime: ví dụ 99.9%] tại tải đỉnh.`;
-
     const variants: BulletVariantOptionDTO[] = [
       {
         variantType: 'metric_driven',
-        variantLabel: 'Tối ưu Chỉ số & Định lượng (Metrics)',
-        rewrittenText: metricVariantText,
-        highlightedKeywords: [kw1, '[điền số liệu: ví dụ ~30% hoặc <150ms]'],
+        variantLabel: 'Rà soát kết quả và số liệu',
+        rewrittenText: bullet,
+        highlightedKeywords: [],
         xyzBreakdown: {
-          accomplishmentX: 'Nâng cao hiệu năng vận hành và giảm thời gian phản hồi',
-          metricY: '[Số liệu thực tế: ví dụ ~30% hiệu năng hoặc <150ms]',
-          actionZ: `Tối ưu hóa ${kw1} và tái cấu trúc luồng dữ liệu`
+          accomplishmentX: 'Công việc này tạo ra kết quả nào có thể xác nhận?',
+          metricY: 'Bạn có số liệu hoặc bằng chứng nào? Nếu không có, giữ mô tả định tính.',
+          actionZ: 'Bạn trực tiếp làm gì để đạt kết quả đó?'
         }
       },
       {
         variantType: 'leadership',
-        variantLabel: 'Năng lực Lãnh đạo & Tác động Đội ngũ',
-        rewrittenText: leadershipVariantText,
-        highlightedKeywords: [kw1, kw2, '[chu kỳ release rút ngắn]'],
+        variantLabel: 'Rà soát phạm vi đóng góp',
+        rewrittenText: bullet,
+        highlightedKeywords: [],
         xyzBreakdown: {
-          accomplishmentX: 'Rút ngắn chu kỳ release sản phẩm và nâng cao năng suất đội ngũ',
-          metricY: '[Số liệu thực tế: ví dụ từ X ngày xuống Y ngày]',
-          actionZ: `Dẫn dắt sáng kiến chuẩn hóa quy trình ${kw1} và ${kw2}`
+          accomplishmentX: 'Phần đóng góp của bạn và của nhóm khác nhau thế nào?',
+          metricY: 'Chỉ ghi quy mô nhóm nếu bạn biết rõ.',
+          actionZ: 'Không dùng vai trò dẫn dắt nếu bạn không đảm nhiệm vai trò đó.'
         }
       },
       {
         variantType: 'tech_depth',
-        variantLabel: 'Chuyên sâu Kỹ thuật & Kiến trúc (Tech Depth)',
-        rewrittenText: techDepthVariantText,
-        highlightedKeywords: [kw1, kw2, '[độ tin cậy hệ thống]'],
+        variantLabel: 'Rà soát phương pháp thực hiện',
+        rewrittenText: bullet,
+        highlightedKeywords: [],
         xyzBreakdown: {
-          accomplishmentX: 'Đảm bảo độ tin cậy và tính liên tục của hệ thống phân tán',
-          metricY: '[Số liệu thực tế: ví dụ 99.9% uptime tại tải đỉnh]',
-          actionZ: `Kiến trúc hệ thống sử dụng ${kw1} và tối ưu cơ chế caching ${kw2}`
+          accomplishmentX: 'Bạn đã giải quyết vấn đề cụ thể nào?',
+          metricY: 'Kết quả được kiểm chứng bằng cách nào?',
+          actionZ: 'Chỉ nêu công cụ và phương pháp bạn thực sự sử dụng.'
         }
       }
     ];
@@ -596,8 +588,7 @@ export function rewriteBulletPointsXyz(
       id: bulletId,
       originalBullet: bullet,
       detectedWeakness: weakness,
-      variants,
-      selectedVariant: 'metric_driven'
+      variants
     });
   }
 
@@ -607,29 +598,19 @@ export function rewriteBulletPointsXyz(
 export function synthesizeOptimizedResume(
   originalResume: string,
   acceptedBullets: Record<string, string>,
-  injectedKeywords: string[] = []
+  _injectedKeywords: string[] = []
 ): string {
-  let synthesized = originalResume;
-
-  for (const [original, rewritten] of Object.entries(acceptedBullets)) {
-    if (synthesized.includes(original)) {
-      synthesized = synthesized.replace(original, rewritten);
-    }
-  }
-
-  if (injectedKeywords.length > 0) {
-    const formattedKeywordPills = injectedKeywords.slice(0, 8).join(', ');
-    const skillsHeaderPattern = /(##\s*(?:Skills|Kỹ năng|Core Competencies|Kỹ năng chuyên môn)[\s\S]*?)(\n##|\n\n|$)/i;
-    if (skillsHeaderPattern.test(synthesized)) {
-      synthesized = synthesized.replace(skillsHeaderPattern, (_match, p1, p2) => {
-        return `${p1}\n- **Từ khóa bổ sung chuẩn ATS**: ${formattedKeywordPills}${p2}`;
-      });
-    } else {
-      synthesized += `\n\n## Kỹ năng & Từ khóa ATS bổ trợ\n- ${formattedKeywordPills}\n`;
-    }
-  }
-
-  return synthesized;
+  const pending = new Map(Object.entries(acceptedBullets).filter(([original]) => original.length > 0));
+  if (pending.size === 0) return originalResume;
+  const alternatives = Array.from(pending.keys())
+    .sort((a, b) => b.length - a.length)
+    .map(original => original.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  return originalResume.replace(new RegExp(alternatives.join('|'), 'g'), original => {
+    const rewritten = pending.get(original);
+    if (rewritten === undefined) return original;
+    pending.delete(original);
+    return rewritten;
+  });
 }
 
 export function validateOptimizeResumeInput(input: unknown): ValidationResult<OptimizeResumeInputDTO> {

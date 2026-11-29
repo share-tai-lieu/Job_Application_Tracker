@@ -1,3 +1,4 @@
+import { calculateAnnualTotalCompensation, hasAmbiguousOfferIdentity } from './offer-evaluator.ts';
 import {
   APPLICATION_STATUSES,
   WORK_MODES,
@@ -1211,228 +1212,115 @@ export function validateCsvImportRequest(rawBody: unknown): ValidationResult<Csv
 
 
 export function validateOfferEvaluationInput(rawBody: unknown): ValidationResult<OfferEvaluationInput> {
-  if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
-    return {
-      ok: false,
-      message: 'Dữ liệu gửi lên phải là một đối tượng JSON.',
-      errors: { body: 'Đối tượng body không đúng định dạng.' }
-    };
-  }
-
-  const b = rawBody as Record<string, unknown>;
+  if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) return { ok: false, message: 'Dữ liệu gửi lên phải là đối tượng JSON.', errors: { body: 'Body không đúng định dạng.' } };
+  const body = rawBody as Record<string, unknown>;
   const errors: Record<string, string> = {};
-
-  const allowedKeys = new Set(['applicationId', 'company', 'position', 'compensation', 'workplaceFactors', 'weights']);
-  for (const k of Object.keys(b)) {
-    if (!allowedKeys.has(k)) {
-      errors[k] = `Trường "${k}" không được phép trong yêu cầu đánh giá offer.`;
+  const allowedKeys = new Set(['applicationId', 'company', 'position', 'compensation', 'compensationSatisfaction', 'workplaceFactors', 'weights']);
+  for (const key of Object.keys(body)) if (!allowedKeys.has(key)) errors[key] = 'Trường không được phép trong yêu cầu đánh giá offer.';
+  for (const key of ['company', 'position'] as const) if (typeof body[key] !== 'string' || !body[key].trim() || body[key].trim().length > 250) errors[key] = 'Cần nhập chuỗi không rỗng, tối đa 250 ký tự.';
+  if (body.applicationId !== undefined && (typeof body.applicationId !== 'string' || !body.applicationId.trim() || body.applicationId.length > 200)) errors.applicationId = 'Định danh hồ sơ chưa hợp lệ.';
+  const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER;
+  const rawComp = body.compensation && typeof body.compensation === 'object' && !Array.isArray(body.compensation) ? body.compensation as Record<string, unknown> : null;
+  if (!rawComp) errors.compensation = 'Thông tin thù lao phải là một đối tượng.';
+  const inputComp = rawComp ?? {};
+  const compKeys = ['baseSalaryMonthly', 'currency', 'bonusMonthsPerYear', 'annualBonusCash', 'stockOptionsOrEquityAnnual', 'allowanceMonthly'];
+  for (const key of Object.keys(inputComp)) if (!compKeys.includes(key)) errors[`compensation.${key}`] = 'Trường thù lao không hợp lệ.';
+  if (!finite(inputComp.baseSalaryMonthly) || inputComp.baseSalaryMonthly <= 0 || inputComp.baseSalaryMonthly > 10000000000) errors['compensation.baseSalaryMonthly'] = 'Lương cơ bản hàng tháng phải là số dương, không vượt quá giới hạn hệ thống.';
+  const compensation: OfferEvaluationInput['compensation'] = { baseSalaryMonthly: inputComp.baseSalaryMonthly as number };
+  if (inputComp.currency !== undefined) {
+    if (inputComp.currency !== 'VND' && inputComp.currency !== 'USD') errors['compensation.currency'] = 'Loại tiền tệ phải là VND hoặc USD.';
+    else compensation.currency = inputComp.currency;
+  }
+  for (const key of ['bonusMonthsPerYear', 'annualBonusCash', 'stockOptionsOrEquityAnnual', 'allowanceMonthly'] as const) {
+    if (inputComp[key] === undefined) continue;
+    const value = inputComp[key];
+    if (!finite(value) || (key === 'bonusMonthsPerYear' && value > 12)) errors[`compensation.${key}`] = key === 'bonusMonthsPerYear' ? 'Số tháng thưởng phải từ 0 đến 12.' : 'Khoản tiền phải là số hữu hạn không âm.';
+    else compensation[key] = value;
+  }
+  const factorKeys = ['workLifeBalance', 'careerGrowth', 'teamAndCulture', 'remoteFlexibility', 'companyReputationAndStability', 'healthAndBenefits'];
+  const weightDefaults = { compensationWeight: 40, careerGrowthWeight: 20, workLifeBalanceWeight: 15, cultureWeight: 10, remoteWeight: 10, benefitsWeight: 5 };
+  const validateRatings = (key: 'workplaceFactors' | 'weights', keys: string[], max: number) => {
+    const raw = body[key];
+    if (raw === undefined) return undefined;
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { errors[key] = 'Cần nhập một đối tượng có các trường được hỗ trợ.'; return undefined; }
+    const result: Record<string, number> = {};
+    for (const [field, value] of Object.entries(raw)) {
+      if (!keys.includes(field)) { errors[`${key}.${field}`] = 'Trường không được hỗ trợ.'; continue; }
+      if (value === undefined) continue;
+      if (!finite(value) || value < (key === 'weights' ? Number.MIN_VALUE : 1) || value > max) errors[`${key}.${field}`] = key === 'weights' ? 'Trọng số phải là số hữu hạn lớn hơn 0.' : 'Điểm tự đánh giá phải từ 1 đến 10.';
+      else result[field] = value;
     }
-  }
-
-  if (typeof b.company !== 'string' || !b.company.trim()) {
-    errors.company = 'Tên công ty là bắt buộc.';
-  } else if (b.company.trim().length > 250) {
-    errors.company = 'Tên công ty không được vượt quá 250 ký tự.';
-  }
-
-  if (typeof b.position !== 'string' || !b.position.trim()) {
-    errors.position = 'Vị trí công việc là bắt buộc.';
-  } else if (b.position.trim().length > 250) {
-    errors.position = 'Vị trí công việc không được vượt quá 250 ký tự.';
-  }
-
-  if (!b.compensation || typeof b.compensation !== 'object' || Array.isArray(b.compensation)) {
-    errors.compensation = 'Thông tin thù lao (compensation) là bắt buộc và phải là đối tượng.';
-  }
-
-  const comp = (b.compensation || {}) as Record<string, unknown>;
-  const baseSalary = Number(comp.baseSalaryMonthly);
-  if (isNaN(baseSalary) || baseSalary <= 0) {
-    errors['compensation.baseSalaryMonthly'] = 'Lương cơ bản hàng tháng phải là một số dương lớn hơn 0.';
-  } else if (baseSalary > 10000000000) {
-    errors['compensation.baseSalaryMonthly'] = 'Lương cơ bản vượt quá giới hạn hệ thống cho phép.';
-  }
-
-  let currency: 'VND' | 'USD' = 'VND';
-  if ('currency' in comp && comp.currency !== undefined && comp.currency !== null) {
-    if (comp.currency !== 'VND' && comp.currency !== 'USD') {
-      errors['compensation.currency'] = 'Loại tiền tệ chỉ chấp nhận "VND" hoặc "USD".';
-    } else {
-      currency = comp.currency;
-    }
-  }
-
-  let bonusMonths = 1;
-  if ('bonusMonthsPerYear' in comp && comp.bonusMonthsPerYear !== undefined && comp.bonusMonthsPerYear !== null) {
-    const bm = Number(comp.bonusMonthsPerYear);
-    if (isNaN(bm) || bm < 0 || bm > 12) {
-      errors['compensation.bonusMonthsPerYear'] = 'Số tháng thưởng hàng năm phải từ 0 đến 12 tháng.';
-    } else {
-      bonusMonths = bm;
-    }
-  }
-
-  let annualBonusCash = 0;
-  if ('annualBonusCash' in comp && comp.annualBonusCash !== undefined && comp.annualBonusCash !== null) {
-    const abc = Number(comp.annualBonusCash);
-    if (isNaN(abc) || abc < 0) {
-      errors['compensation.annualBonusCash'] = 'Thưởng tiền mặt hàng năm không được là số âm.';
-    } else {
-      annualBonusCash = abc;
-    }
-  }
-
-  let stockAnnual = 0;
-  if ('stockOptionsOrEquityAnnual' in comp && comp.stockOptionsOrEquityAnnual !== undefined && comp.stockOptionsOrEquityAnnual !== null) {
-    const sa = Number(comp.stockOptionsOrEquityAnnual);
-    if (isNaN(sa) || sa < 0) {
-      errors['compensation.stockOptionsOrEquityAnnual'] = 'Giá trị cổ phiếu/ESOP hàng năm không được là số âm.';
-    } else {
-      stockAnnual = sa;
-    }
-  }
-
-  let allowanceMonthly = 0;
-  if ('allowanceMonthly' in comp && comp.allowanceMonthly !== undefined && comp.allowanceMonthly !== null) {
-    const am = Number(comp.allowanceMonthly);
-    if (isNaN(am) || am < 0) {
-      errors['compensation.allowanceMonthly'] = 'Phụ cấp hàng tháng không được là số âm.';
-    } else {
-      allowanceMonthly = am;
-    }
-  }
-
-  if (Object.keys(errors).length > 0) {
-    return {
-      ok: false,
-      message: 'Dữ liệu đánh giá offer chưa hợp lệ.',
-      errors
-    };
-  }
-
-  return {
-    ok: true,
-    data: {
-      applicationId: typeof b.applicationId === 'string' ? b.applicationId : undefined,
-      company: (b.company as string).trim(),
-      position: (b.position as string).trim(),
-      compensation: {
-        baseSalaryMonthly: baseSalary,
-        currency,
-        bonusMonthsPerYear: bonusMonths,
-        annualBonusCash,
-        stockOptionsOrEquityAnnual: stockAnnual,
-        allowanceMonthly
-      },
-      workplaceFactors: b.workplaceFactors as OfferEvaluationInput['workplaceFactors'],
-      weights: b.weights as OfferEvaluationInput['weights']
-    }
+    return result;
   };
+  const workplaceFactors = validateRatings('workplaceFactors', factorKeys, 10);
+  const weights = validateRatings('weights', Object.keys(weightDefaults), Number.MAX_SAFE_INTEGER);
+  if (weights && Object.entries(weightDefaults).reduce((sum, [key, fallback]) => sum + (weights[key] ?? fallback), 0) > Number.MAX_SAFE_INTEGER) errors.weights = 'Tổng trọng số vượt giới hạn tính toán an toàn.';
+  let compensationSatisfaction: number | undefined;
+  if (body.compensationSatisfaction !== undefined) {
+    const value = body.compensationSatisfaction;
+    if (!finite(value) || value < 1 || value > 10) errors.compensationSatisfaction = 'Điểm phù hợp của thù lao phải từ 1 đến 10.';
+    else compensationSatisfaction = value;
+  }
+  if (Object.keys(errors).length === 0) {
+    try { calculateAnnualTotalCompensation(compensation); } catch { errors.compensation = 'Tổng thu nhập vượt giới hạn tính toán an toàn.'; }
+  }
+  if (Object.keys(errors).length > 0) return { ok: false, message: 'Dữ liệu đánh giá offer chưa hợp lệ.', errors };
+  return { ok: true, data: {
+    applicationId: typeof body.applicationId === 'string' ? body.applicationId.trim() : undefined,
+    company: (body.company as string).trim(), position: (body.position as string).trim(), compensation,
+    ...(workplaceFactors === undefined ? {} : { workplaceFactors }), ...(weights === undefined ? {} : { weights }),
+    ...(compensationSatisfaction === undefined ? {} : { compensationSatisfaction })
+  } };
 }
 
 export function validateOfferComparisonInput(rawBody: unknown): ValidationResult<OfferComparisonInput> {
-  if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
-    return {
-      ok: false,
-      message: 'Dữ liệu gửi lên phải là một đối tượng JSON.',
-      errors: { body: 'Đối tượng body không đúng định dạng.' }
-    };
-  }
-
-  const b = rawBody as Record<string, unknown>;
+  if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) return { ok: false, message: 'Dữ liệu phải là đối tượng JSON.', errors: { body: 'Body không hợp lệ.' } };
+  const body = rawBody as Record<string, unknown>;
+  if (!Array.isArray(body.offers) || body.offers.length < 2 || body.offers.length > 5) return { ok: false, message: 'Cần từ 2 đến 5 lời mời để so sánh.', errors: { offers: 'Số lượng lời mời chưa hợp lệ.' } };
   const errors: Record<string, string> = {};
-
-  if (!('offers' in b) || !Array.isArray(b.offers)) {
-    errors.offers = 'Danh sách lời mời làm việc (offers) là bắt buộc và phải là một mảng.';
-    return { ok: false, message: 'Dữ liệu so sánh offer chưa hợp lệ.', errors };
+  const offers: OfferEvaluationInput[] = [];
+  for (const [index, raw] of body.offers.entries()) {
+    const result = validateOfferEvaluationInput(raw);
+    if (!result.ok) for (const [key, message] of Object.entries(result.errors)) errors[`offers[${index}].${key}`] = message;
+    else offers.push(result.data);
   }
-
-  const rawOffers = b.offers as unknown[];
-  if (rawOffers.length < 2) {
-    errors.offers = 'Cần ít nhất 2 lời mời làm việc để tiến hành so sánh đối chiếu.';
-  } else if (rawOffers.length > 5) {
-    errors.offers = 'Số lượng lời mời so sánh cùng lúc không được vượt quá 5.';
-  }
-
-  const validatedOffers: OfferEvaluationInput[] = [];
-  for (let i = 0; i < rawOffers.length; i++) {
-    const item = rawOffers[i];
-    const val = validateOfferEvaluationInput(item);
-    if (!val.ok) {
-      for (const [k, msg] of Object.entries(val.errors)) {
-        errors[`offers[${i}].${k}`] = msg;
-      }
-    } else {
-      validatedOffers.push(val.data);
-    }
-  }
-
-  if (Object.keys(errors).length > 0) {
-    return {
-      ok: false,
-      message: 'Danh sách offer so sánh có dữ liệu chưa hợp lệ.',
-      errors
-    };
-  }
-
-  return {
-    ok: true,
-    data: {
-      offers: validatedOffers
-    }
-  };
+  if (Object.keys(errors).length === 0 && hasAmbiguousOfferIdentity(offers)) errors.offers = 'Danh sách chứa hồ sơ trùng định danh hoặc chưa phân biệt được công ty và vị trí.';
+  return Object.keys(errors).length > 0 ? { ok: false, message: 'Danh sách so sánh chưa hợp lệ.', errors } : { ok: true, data: { offers } };
 }
 
 export function validateCounterOfferInput(rawBody: unknown): ValidationResult<CounterOfferNegotiationInput> {
-  if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
-    return {
-      ok: false,
-      message: 'Dữ liệu gửi lên phải là một đối tượng JSON.',
-      errors: { body: 'Đối tượng body không đúng định dạng.' }
-    };
-  }
-
-  const b = rawBody as Record<string, unknown>;
+  if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) return { ok: false, message: 'Dữ liệu phải là đối tượng JSON.', errors: { body: 'Body không hợp lệ.' } };
+  const body = rawBody as Record<string, unknown>;
   const errors: Record<string, string> = {};
-
-  if (!b.offer || typeof b.offer !== 'object' || Array.isArray(b.offer)) {
-    errors.offer = 'Thông tin offer hiện tại là bắt buộc.';
+  const object = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER;
+  const identity = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0 && value.length <= 250;
+  for (const key of Object.keys(body)) if (!['offer', 'targetSalary', 'tone', 'keyStrengths', 'competitiveOffer'].includes(key)) errors[key] = 'Trường không được hỗ trợ.';
+  const offer = object(body.offer) ? body.offer : {};
+  const comp = object(offer.compensation) ? offer.compensation : {};
+  if (!identity(offer.company) || !identity(offer.position) || !finite(comp.baseSalaryMonthly)) errors.offer = 'Cần tên công ty, vị trí và mức lương cơ bản đã xác nhận.';
+  if (comp.currency !== 'VND' && comp.currency !== 'USD') errors['offer.compensation.currency'] = 'Cần xác nhận đơn vị tiền tệ.';
+  if (comp.unconfirmedFields !== undefined && (!Array.isArray(comp.unconfirmedFields) || comp.unconfirmedFields.some(field => typeof field !== 'string' || !['currency', 'bonusMonthsPerYear', 'annualBonusCash', 'stockOptionsOrEquityAnnual', 'allowanceMonthly'].includes(field)) || comp.unconfirmedFields.includes('currency'))) errors['offer.compensation.unconfirmedFields'] = 'Thông tin đơn vị tiền tệ chưa được xác nhận hoặc metadata không hợp lệ.';
+  if (!finite(body.targetSalary) || body.targetSalary <= 0) errors.targetSalary = 'Mức lương mong muốn phải là số hữu hạn lớn hơn 0.';
+  const tone = body.tone === undefined ? 'polite_confident' : body.tone;
+  if (!['polite_confident', 'collaborative', 'firm_competitive'].includes(tone as string)) errors.tone = 'Phong cách đàm phán không hợp lệ.';
+  let keyStrengths: string[] | undefined;
+  if (body.keyStrengths !== undefined) {
+    if (!Array.isArray(body.keyStrengths) || body.keyStrengths.length > 10 || body.keyStrengths.some(value => typeof value !== 'string' || !value.trim() || value.length > 500)) errors.keyStrengths = 'Tối đa 10 điểm do bạn nhập, mỗi điểm là chuỗi không rỗng tối đa 500 ký tự.';
+    else keyStrengths = body.keyStrengths.map(value => (value as string).trim());
   }
-
-  const targetSalary = Number(b.targetSalary);
-  if (isNaN(targetSalary) || targetSalary <= 0) {
-    errors.targetSalary = 'Mức lương đàm phán kỳ vọng phải là số dương lớn hơn 0.';
+  if (body.competitiveOffer !== undefined) {
+    const competing = body.competitiveOffer;
+    if (!object(competing) || !identity(competing.company) || !identity(competing.position) || !finite(competing.annualTotalCompensation) || !['VND', 'USD'].includes(competing.currency as string) || competing.currency !== comp.currency || competing.confirmed !== true) errors.competitiveOffer = 'Lời mời khác cần được xác nhận và có cùng đơn vị tiền tệ, công ty, vị trí, tổng thu nhập hợp lệ.';
   }
-
-  const allowedTones: Set<NegotiationTone> = new Set(['polite_confident', 'collaborative', 'firm_competitive']);
-  let tone: NegotiationTone = 'polite_confident';
-  if ('tone' in b && b.tone !== undefined && b.tone !== null) {
-    if (typeof b.tone !== 'string' || !allowedTones.has(b.tone as NegotiationTone)) {
-      errors.tone = 'Phong cách đàm phán không hợp lệ.';
-    } else {
-      tone = b.tone as NegotiationTone;
-    }
-  }
-
-  if (Object.keys(errors).length > 0) {
-    return {
-      ok: false,
-      message: 'Dữ liệu yêu cầu tạo kịch bản đàm phán chưa hợp lệ.',
-      errors
-    };
-  }
-
-  return {
-    ok: true,
-    data: {
-      offer: b.offer as OfferEvaluationDTO,
-      targetSalary,
-      tone,
-      competitiveOffer: b.competitiveOffer as CounterOfferNegotiationInput['competitiveOffer'],
-      keyStrengths: Array.isArray(b.keyStrengths) ? b.keyStrengths.map(String) : undefined
-    }
-  };
+  if (Object.keys(errors).length > 0) return { ok: false, message: 'Thông tin tạo bản nháp đàm phán chưa hợp lệ.', errors };
+  return { ok: true, data: {
+    offer: body.offer as OfferEvaluationDTO, targetSalary: body.targetSalary as number, tone: tone as NegotiationTone,
+    ...(keyStrengths === undefined ? {} : { keyStrengths }),
+    ...(body.competitiveOffer === undefined ? {} : { competitiveOffer: body.competitiveOffer as CounterOfferNegotiationInput['competitiveOffer'] })
+  } };
 }
+
 
 export function validateCheckoutInput(rawBody: unknown): ValidationResult<CheckoutInputDTO> {
   if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {

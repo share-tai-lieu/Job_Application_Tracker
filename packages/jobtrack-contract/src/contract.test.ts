@@ -712,7 +712,8 @@ test('contract: generateCounterOfferScript produces customized negotiation draft
   assert.ok(polite.emailBody.includes('48.000.000 VND'));
   assert.ok(polite.shortScriptForCall.includes('48.000.000 VND'));
   assert.ok(polite.talkingPoints.length >= 2);
-  assert.ok(polite.leverageItems.length >= 2);
+  assert.deepEqual(polite.leverageItems, []);
+  assert.doesNotMatch(polite.emailBody, /mặt bằng thị trường|ký xác nhận nhận việc|hoàn thành xuất sắc/);
 
   const collaborative = generateCounterOfferScript({
     offer,
@@ -729,7 +730,9 @@ test('contract: generateCounterOfferScript produces customized negotiation draft
     competitiveOffer: {
       company: 'Lazada',
       position: 'Senior Engineer',
-      annualTotalCompensation: 700000000
+      annualTotalCompensation: 700000000,
+      currency: 'VND',
+      confirmed: true
     }
   });
   assert.equal(firm.tone, 'firm_competitive');
@@ -786,7 +789,7 @@ test('contract: offer validators enforce strict schema bounds and positive numbe
   assert.equal(validComparison.ok, true);
 
   const validCounter = validateCounterOfferInput({
-    offer: valid.ok ? evaluateOfferDetails({ company: 'VNG', position: 'Dev', compensation: calculateAnnualTotalCompensation({ baseSalaryMonthly: 45000000 }) }) : ({} as any),
+    offer: valid.ok ? evaluateOfferDetails({ company: 'VNG', position: 'Dev', compensation: calculateAnnualTotalCompensation({ baseSalaryMonthly: 45000000, currency: 'VND' }) }) : ({} as any),
     targetSalary: 50000000,
     tone: 'polite_confident'
   });

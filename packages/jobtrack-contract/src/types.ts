@@ -591,6 +591,9 @@ export interface CsvImportResultDTO {
   errors: CsvImportRowErrorDTO[];
 }
 
+export type OfferCompensationField = 'currency' | 'bonusMonthsPerYear' | 'annualBonusCash' | 'stockOptionsOrEquityAnnual' | 'allowanceMonthly';
+export type OfferAssessmentDimension = 'compensationSatisfaction' | 'careerGrowth' | 'workLifeBalance' | 'teamAndCulture' | 'remoteFlexibility' | 'healthAndBenefits';
+
 export interface OfferCompensationDTO {
   baseSalaryMonthly: number;
   currency: 'VND' | 'USD';
@@ -599,6 +602,9 @@ export interface OfferCompensationDTO {
   stockOptionsOrEquityAnnual: number;
   allowanceMonthly: number;
   annualTotalCompensation: number;
+  annualSubtotal?: number;
+  unconfirmedFields?: OfferCompensationField[];
+  isComplete?: boolean;
 }
 
 export interface OfferWorkplaceFactorsDTO {
@@ -619,22 +625,35 @@ export interface OfferWeightsDTO {
   benefitsWeight: number;
 }
 
+export type OfferWorkplaceAssessmentDTO = { [K in keyof OfferWorkplaceFactorsDTO]: number | null };
+
 export interface OfferEvaluationDTO {
   applicationId?: string;
   company: string;
   position: string;
   compensation: OfferCompensationDTO;
-  workplaceFactors: OfferWorkplaceFactorsDTO;
+  workplaceFactors: OfferWorkplaceAssessmentDTO;
+  compensationSatisfaction?: number | null;
   weights: OfferWeightsDTO;
-  weightedScore: number;
-  grade: 'Xuất sắc' | 'Tốt' | 'Cân nhắc' | 'Không khuyến nghị';
+  weightedScore: number | null;
+  grade: 'Xuất sắc' | 'Tốt' | 'Cân nhắc' | 'Không khuyến nghị' | 'Chưa đủ dữ liệu';
   pros: string[];
   cons: string[];
+  assessment?: {
+    basis: 'user_self_assessment';
+    requiredDimensions: OfferAssessmentDimension[];
+    missingDimensions: OfferAssessmentDimension[];
+    providedDimensionCount: number;
+    weightsSource: 'default_personal_profile' | 'custom_personal_profile';
+    displayOnlyFactors: Array<'companyReputationAndStability'>;
+  };
   breakdownSummary: {
     monthlyGross: number;
     annualGuaranteed: number;
     annualVariable: number;
     annualTotal: number;
+    annualSubtotal?: number;
+    basis?: 'user_supplied_amounts';
   };
 }
 
@@ -649,6 +668,11 @@ export interface OfferComparisonMatrixDTO {
   bestCompensationOfferId?: string;
   bestWorkLifeBalanceOfferId?: string;
   recommendationSummary: string;
+  comparability?: {
+    rankingAvailable: boolean;
+    compensationComparable: boolean;
+    reasons: Array<'insufficient_offers' | 'mixed_currency' | 'unconfirmed_compensation' | 'missing_assessment' | 'different_weights' | 'ambiguous_identity'>;
+  };
 }
 
 export type NegotiationTone =
@@ -659,7 +683,7 @@ export type NegotiationTone =
 export interface CounterOfferScriptDTO {
   tone: NegotiationTone;
   targetSalary: number;
-  targetIncreasePercent: number;
+  targetIncreasePercent: number | null;
   emailSubject: string;
   emailBody: string;
   shortScriptForCall: string;
@@ -681,6 +705,7 @@ export interface OfferEvaluationInput {
     allowanceMonthly?: number;
   };
   workplaceFactors?: Partial<OfferWorkplaceFactorsDTO>;
+  compensationSatisfaction?: number;
   weights?: Partial<OfferWeightsDTO>;
 }
 
@@ -695,6 +720,8 @@ export interface CounterOfferNegotiationInput {
     company: string;
     position: string;
     annualTotalCompensation: number;
+    currency?: 'VND' | 'USD';
+    confirmed?: boolean;
   };
   keyStrengths?: string[];
   tone?: NegotiationTone;

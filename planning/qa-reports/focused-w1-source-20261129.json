@@ -1,0 +1,9 @@
+{
+  "apps/web/src/JobTrack.tsx": "d8400829a94ab35ba2a91d7f83fa4d538f18c66ba4f45b16180dbafaee840e90",
+  "apps/web/src/components/MockInterviewModal.tsx": "a6050ffd170383a2522c9b2d6f8bd33dabf57b1e9a34a31910fbbdf2700548b8",
+  "apps/web/src/components/AiAssistantPanel.tsx": "0207dd0f253d3dbd6877841cca839b0aaa0259fade6727608ecc38fc3a3dc46f",
+  "apps/web/src/views/CoachPage.tsx": "0551d1eb4f78ce3fd6838b687a69b93f1674de1734f0429f9f9091e7703ffc2f",
+  "apps/web/src/views/InterviewsView.tsx": "241b2cbfc5f3b8d7ba141267dd27c3f0b40799595d743f40bc2b4b06aa6299bb",
+  "apps/web/src/jobtrack.css": "13136fc378ec3270d503d0acab3d24b7a1702b1bd6df2a26d4376f21c271f9ff",
+  "apps/web/e2e/coach-workspace.spec.ts": "d45d8707154b3a340b5f8177383d78b56b683acf5c50375739011b7323c025e5"
+}

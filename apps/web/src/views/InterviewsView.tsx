@@ -21,12 +21,21 @@ import type { Application } from '../domain';
 import { formatDate, formatTime } from '../domain';
 import { interviewsRepository } from '../data';
 import { Button, Monogram, StatusBadge } from '../components/ui';
-import MockInterviewModal from '../components/MockInterviewModal';
+
+export interface CalendarViewState {
+  statusFilter: 'all' | 'upcoming' | 'today' | 'overdue' | 'completed';
+  formatFilter: string;
+  prepChecks: Record<string, boolean>;
+}
 
 interface Props {
   apps: Application[];
   onOpen: (app: Application, tab?: 'info' | 'interviews' | 'ai') => void;
   notify: (message: string, isError?: boolean) => void;
+  viewState: CalendarViewState;
+  onViewState: (state: CalendarViewState) => void;
+  onCoach: (appId: string, interviewId: string) => void;
+  onReady: () => void;
 }
 
 function getCountdownBadge(at: string, status: string, now: number): { label: string; tone: 'today' | 'upcoming' | 'overdue' | 'done' } {
@@ -73,14 +82,13 @@ function parsePreparationTasks(preparation: string | null): string[] {
     .filter(t => t.length > 0);
 }
 
-export default function InterviewsView({ apps, onOpen, notify }: Props) {
+export default function InterviewsView({ apps, onOpen, notify, viewState, onViewState, onCoach, onReady }: Props) {
   const [agenda, setAgenda] = useState<InterviewAgendaItemDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [exporting, setExporting] = useState(false);
-  const [statusFilter, setStatusFilter] = useState<'all' | 'upcoming' | 'today' | 'overdue' | 'completed'>('all');
-  const [formatFilter, setFormatFilter] = useState<string>('all');
-  const [prepChecks, setPrepChecks] = useState<Record<string, boolean>>({});
-  const [mockTarget, setMockTarget] = useState<InterviewAgendaItemDTO | null>(null);
+  const { statusFilter, formatFilter, prepChecks } = viewState;
+  const setStatusFilter = (statusFilter: CalendarViewState['statusFilter']) => onViewState({ ...viewState, statusFilter });
+  const setFormatFilter = (formatFilter: string) => onViewState({ ...viewState, formatFilter });
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -100,22 +108,10 @@ export default function InterviewsView({ apps, onOpen, notify }: Props) {
     }
   }
 
-  async function handleSavePreparation(prepText: string) {
-    if (!mockTarget) return;
-    const existing = mockTarget.preparation || '';
-    const updatedPrep = existing.trim() ? `${existing}\n\n${prepText}` : prepText;
-    await interviewsRepository.updateInterview(
-      mockTarget.id,
-      { preparation: updatedPrep },
-      `"app:${mockTarget.applicationId}:v${mockTarget.applicationVersion}"`
-    );
-    notify('Đã thêm nội dung vào phần chuẩn bị của vòng phỏng vấn.');
-    void loadAgenda();
-  }
-
   useEffect(() => {
     void loadAgenda();
   }, [apps]);
+  useEffect(() => { if (!loading) onReady(); }, [loading]);
 
   const stats = useMemo(() => {
     const nowDate = new Date(now);
@@ -193,7 +189,7 @@ export default function InterviewsView({ apps, onOpen, notify }: Props) {
   }
 
   function togglePrepCheck(key: string) {
-    setPrepChecks(prev => ({ ...prev, [key]: !prev[key] }));
+    onViewState({ ...viewState, prepChecks: { ...prepChecks, [key]: !prepChecks[key] } });
   }
 
   function navigateToApp(applicationId: string) {
@@ -391,6 +387,7 @@ export default function InterviewsView({ apps, onOpen, notify }: Props) {
                               <button
                                 type="button"
                                 className="prep-checkbox"
+                                aria-pressed={isChecked}
                                 aria-label={`Đánh dấu việc: ${task}`}
                               >
                                 {isChecked ? (
@@ -418,7 +415,8 @@ export default function InterviewsView({ apps, onOpen, notify }: Props) {
                 <footer className="agenda-card-footer">
                   <Button
                     kind="secondary"
-                    onClick={() => setMockTarget(item)}
+                    id={`coach-trigger-${item.id}`}
+                    onClick={() => onCoach(item.applicationId, item.id)}
                     className="agenda-mock-btn"
                   >
                     <Sparkles size={14} />
@@ -458,17 +456,6 @@ export default function InterviewsView({ apps, onOpen, notify }: Props) {
         </div>
       )}
 
-      {mockTarget && (
-        <MockInterviewModal
-          company={mockTarget.company}
-          position={mockTarget.position}
-          roundTitle={mockTarget.title}
-          notes={mockTarget.notes}
-          onClose={() => setMockTarget(null)}
-          onSaveToPrep={handleSavePreparation}
-          notify={notify}
-        />
-      )}
     </div>
   );
 }

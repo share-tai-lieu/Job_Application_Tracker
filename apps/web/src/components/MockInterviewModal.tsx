@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import {
   Sparkles,
   X,
@@ -25,6 +25,9 @@ import { aiRepository } from '../data';
 import { Button, Dialog } from './ui';
 
 interface Props {
+  page?: boolean;
+  registerGuard?: (guard: (() => boolean) | null) => void;
+  selection?: string;
   company: string;
   position: string;
   roundTitle?: string;
@@ -43,6 +46,9 @@ const CATEGORIES: Array<{ key: InterviewQuestionCategory; label: string }> = [
 ];
 
 export default function MockInterviewModal({
+  page = false,
+  registerGuard,
+  selection = '',
   company,
   position,
   roundTitle,
@@ -62,11 +68,43 @@ export default function MockInterviewModal({
   const [copied, setCopied] = useState(false);
   const [showSample, setShowSample] = useState(false);
   const [savingPrep, setSavingPrep] = useState(false);
+  const [loadError, setLoadError] = useState('');
+  const [actionError, setActionError] = useState('');
+  const [attempt, setAttempt] = useState(0);
+  const initialParams = useRef(new URLSearchParams(selection));
+  const [questionId, setQuestionId] = useState(initialParams.current.get('questionId') || '');
+  useEffect(() => {
+    if (!page) return;
+    const params = new URLSearchParams(selection);
+    const category = params.get('category');
+    setActiveCategory(CATEGORIES.some(item => item.key === category) ? category as InterviewQuestionCategory : 'technical');
+    setQuestionId(params.get('questionId') || '');
+    setSelectedQuestionIndex(0);
+    setCandidateAnswer('');
+    setEvaluation(null);
+    setShowSample(false);
+  }, [page, selection]);
+  const busy = loading || evaluating || savingPrep;
+  function canLeave() {
+    if (busy) return false;
+    return !candidateAnswer.trim() || window.confirm('Câu trả lời chưa được lưu. Bỏ bản nháp và tiếp tục?');
+  }
+  useEffect(() => {
+    registerGuard?.(canLeave);
+    return () => registerGuard?.(null);
+  }, [registerGuard, busy, candidateAnswer]);
+  useEffect(() => {
+    if (!candidateAnswer.trim()) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [candidateAnswer]);
 
   useEffect(() => {
     let active = true;
     async function fetchPrep() {
       setLoading(true);
+      setLoadError('');
       try {
         const res = await aiRepository.getInterviewPrep({
           company,
@@ -79,7 +117,7 @@ export default function MockInterviewModal({
           setPrepData(res);
         }
       } catch (err) {
-        notify?.((err as Error).message || 'Không thể tải bộ câu hỏi phỏng vấn.', true);
+        if (active) setLoadError((err as Error).message || 'Không thể tải bộ câu hỏi phỏng vấn.');
       } finally {
         if (active) setLoading(false);
       }
@@ -88,25 +126,42 @@ export default function MockInterviewModal({
     return () => {
       active = false;
     };
-  }, [company, position, roundTitle, notes, skills, notify]);
+  }, [company, position, roundTitle, notes, skills, attempt]);
 
   const categoryQuestions: MockInterviewQuestionDTO[] = (prepData?.questions || []).filter(
     q => q.category === activeCategory
   );
 
   const currentQuestion: MockInterviewQuestionDTO | undefined =
-    categoryQuestions[selectedQuestionIndex] || categoryQuestions[0] || prepData?.questions[0];
+    categoryQuestions.find(question => question.id === questionId) || categoryQuestions[selectedQuestionIndex] || categoryQuestions[0];
+
+  function updateSelection(cat: InterviewQuestionCategory, selectedId?: string) {
+    if (!page) return;
+    const params = new URLSearchParams(location.hash.split('?')[1] || '');
+    params.set('category', cat);
+    if (selectedId && cat !== 'reverse_qa') params.set('questionId', selectedId);
+    else params.delete('questionId');
+    history.replaceState(history.state, '', `${location.hash.split('?')[0]}?${params}`);
+  }
 
   function handleCategoryChange(cat: InterviewQuestionCategory) {
+    if (cat === activeCategory || !canLeave()) return;
+    updateSelection(cat, prepData?.questions.find(question => question.category === cat)?.id);
     setActiveCategory(cat);
     setSelectedQuestionIndex(0);
+    setQuestionId('');
+    setActionError('');
     setEvaluation(null);
     setCandidateAnswer('');
     setShowSample(false);
   }
 
   function handleQuestionChange(idx: number) {
+    if (categoryQuestions[idx]?.id === currentQuestion?.id || !canLeave()) return;
+    updateSelection(activeCategory, categoryQuestions[idx]?.id);
     setSelectedQuestionIndex(idx);
+    setQuestionId(categoryQuestions[idx]?.id || '');
+    setActionError('');
     setEvaluation(null);
     setCandidateAnswer('');
     setShowSample(false);
@@ -125,6 +180,7 @@ export default function MockInterviewModal({
     }
 
     setEvaluating(true);
+    setActionError('');
     try {
       const res = await aiRepository.evaluateInterviewAnswer({
         questionId: currentQuestion.id,
@@ -137,7 +193,7 @@ export default function MockInterviewModal({
       setEvaluation(res);
       notify?.('Đã hoàn tất đánh giá câu trả lời!');
     } catch (err) {
-      notify?.((err as Error).message || 'Không thể đánh giá câu trả lời.', true);
+      setActionError((err as Error).message || 'Không thể đánh giá câu trả lời. Hãy thử lại.');
     } finally {
       setEvaluating(false);
     }
@@ -158,12 +214,13 @@ export default function MockInterviewModal({
   async function handleSavePreparation() {
     if (!currentQuestion || !onSaveToPrep) return;
     setSavingPrep(true);
+    setActionError('');
     try {
-      const prepSnippet = `• Chuẩn bị: ${currentQuestion.question}\n  - S: ${currentQuestion.starGuidelines.situation}\n  - A: ${currentQuestion.starGuidelines.action}\n  - R: ${currentQuestion.starGuidelines.result}`;
+      const prepSnippet = `• Chuẩn bị: ${currentQuestion.question}\n  - S: ${currentQuestion.starGuidelines.situation}\n  - T: ${currentQuestion.starGuidelines.task}\n  - A: ${currentQuestion.starGuidelines.action}\n  - R: ${currentQuestion.starGuidelines.result}`;
       await onSaveToPrep(prepSnippet);
       notify?.('Đã lưu nội dung chuẩn bị vào vòng phỏng vấn.');
     } catch (err) {
-      notify?.((err as Error).message || 'Không thể lưu vào nội dung chuẩn bị.', true);
+      setActionError((err as Error).message || 'Không thể lưu vào nội dung chuẩn bị. Hãy thử lại.');
     } finally {
       setSavingPrep(false);
     }
@@ -173,7 +230,8 @@ export default function MockInterviewModal({
 
   return (
     <Dialog
-      onClose={onClose}
+      page={page}
+      onClose={() => { if (canLeave()) onClose(); }}
       title="Luyện trả lời phỏng vấn · STAR Coach"
       wide
       busy={loading || evaluating || savingPrep}
@@ -181,10 +239,12 @@ export default function MockInterviewModal({
       <div className="mock-interview-dialog">
       <div className="mock-interview-header-meta">
         <div>
-          <h4 className="mock-role-title">
+          <h2 className="mock-role-title">
             {position}
             <span className="mock-company-pill">{company}</span>
-          </h4>
+          </h2>
+          {roundTitle && <p>{roundTitle}</p>}
+          <p>Bản nháp chỉ giữ trong trang đang mở. Nhận xét AI là gợi ý luyện tập.</p>
           {prepData && (
             <div className="mock-badges-bar">
               <span className="mock-tag mock-tag-track">
@@ -207,6 +267,8 @@ export default function MockInterviewModal({
             type="button"
             className={`mock-cat-btn ${activeCategory === cat.key ? 'active' : ''}`}
             onClick={() => handleCategoryChange(cat.key)}
+            aria-pressed={activeCategory === cat.key}
+            disabled={busy}
           >
             {cat.label}
           </button>
@@ -218,7 +280,7 @@ export default function MockInterviewModal({
           <LoaderCircle size={28} className="spin" />
           <p>AI đang tổng hợp bộ câu hỏi sát thực với vị trí và kinh nghiệm của bạn…</p>
         </div>
-      ) : activeCategory === 'reverse_qa' ? (
+      ) : loadError ? <div role="alert"><p>{loadError}</p><Button onClick={() => setAttempt(value => value + 1)}>Thử lại</Button></div> : activeCategory === 'reverse_qa' ? (
         <section className="mock-reverse-section">
           <div className="mock-reverse-header">
             <HelpCircle size={18} />
@@ -249,15 +311,17 @@ export default function MockInterviewModal({
         </section>
       ) : (
         <div className="mock-body-layout">
-          <aside className="mock-question-list-sidebar">
+          <div className="mock-question-list-sidebar">
             <span className="sidebar-label">Danh sách câu hỏi ({categoryQuestions.length})</span>
             <div className="mock-q-buttons">
               {categoryQuestions.map((q, idx) => (
                 <button
                   key={q.id}
                   type="button"
-                  className={`mock-q-select-btn ${idx === selectedQuestionIndex ? 'active' : ''}`}
+                  className={`mock-q-select-btn ${q.id === currentQuestion?.id ? 'active' : ''}`}
                   onClick={() => handleQuestionChange(idx)}
+                  aria-pressed={q.id === currentQuestion?.id}
+                  disabled={busy}
                 >
                   <span className="mock-q-idx">{idx + 1}</span>
                   <span className="mock-q-text-truncate">{q.question}</span>
@@ -269,9 +333,9 @@ export default function MockInterviewModal({
               <span className="tips-title">💡 Mẹo phỏng vấn AI:</span>
               <p>{prepData?.tips[selectedQuestionIndex % (prepData.tips.length || 1)] || 'Áp dụng khung STAR để câu trả lời luôn có bằng chứng thuyết phục.'}</p>
             </div>
-          </aside>
+          </div>
 
-          <main className="mock-workspace-panel">
+          <div className="mock-workspace-panel">
             {currentQuestion ? (
               <>
                 <article className="mock-question-display">
@@ -313,7 +377,7 @@ export default function MockInterviewModal({
                       <strong>Thực hành trả lời của bạn:</strong>
                     </label>
                     <span className="word-count-badge">
-                      {wordCount} từ {wordCount >= 40 ? '✓ Đủ ý' : '(Nên trên 40 từ)'}
+                      {wordCount} từ
                     </span>
                   </div>
 
@@ -323,13 +387,15 @@ export default function MockInterviewModal({
                     className="mock-answer-textarea"
                     placeholder="Nhập hoặc dán câu trả lời thử nghiệm của bạn theo khung STAR (Bối cảnh dự án, Nhiệm vụ, Hành động kỹ thuật đã làm, Kết quả đo lường được)..."
                     value={candidateAnswer}
-                    onChange={e => setCandidateAnswer(e.target.value)}
+                    disabled={evaluating || savingPrep}
+                    onChange={e => { setCandidateAnswer(e.target.value); setEvaluation(null); }}
                   />
+                  {actionError && <p role="alert">{actionError}</p>}
 
                   <div className="sandbox-actions-bar">
                     <Button
                       kind="primary"
-                      disabled={evaluating || !candidateAnswer.trim()}
+                      disabled={evaluating || savingPrep || !candidateAnswer.trim()}
                       onClick={() => void handleEvaluate()}
                       className="evaluate-btn"
                     >
@@ -357,7 +423,7 @@ export default function MockInterviewModal({
                     {onSaveToPrep && (
                       <Button
                         kind="secondary"
-                        disabled={savingPrep}
+                        disabled={savingPrep || evaluating}
                         onClick={() => void handleSavePreparation()}
                         className="save-prep-btn"
                         title="Thêm câu hỏi và gợi ý vào checklist vòng phỏng vấn"
@@ -479,16 +545,16 @@ export default function MockInterviewModal({
                 <p>Không có câu hỏi trong danh mục này.</p>
               </div>
             )}
-          </main>
+          </div>
         </div>
       )}
       </div>
 
-      <div className="dialog-actions">
-        <Button kind="secondary" onClick={onClose}>
+      {!page && <div className="dialog-actions">
+        <Button kind="secondary" onClick={() => { if (canLeave()) onClose(); }}>
           Đóng
         </Button>
-      </div>
+      </div>}
     </Dialog>
   );
 }

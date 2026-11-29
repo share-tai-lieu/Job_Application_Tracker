@@ -16,7 +16,6 @@ import type { Application } from '../domain';
 import { aiRepository } from '../data';
 import type { AtsMatchResultDTO, CoverLetterResultDTO } from '@jobtrack/contract';
 import { Button } from './ui';
-import MockInterviewModal from './MockInterviewModal';
 
 export default function AiAssistantPanel({
   app,
@@ -36,7 +35,6 @@ export default function AiAssistantPanel({
 
   const [copiedLetter, setCopiedLetter] = useState(false);
   const [copiedPitch, setCopiedPitch] = useState(false);
-  const [showMockModal, setShowMockModal] = useState(false);
 
   async function handleAnalyzeAts() {
     setAtsLoading(true);
@@ -349,7 +347,7 @@ export default function AiAssistantPanel({
               Tạo bộ câu hỏi theo chuyên môn (Kỹ thuật, Hành vi STAR, Tình huống thực tế và Câu hỏi hỏi lại HR), sau đó chấm điểm câu trả lời thử nghiệm của bạn với phân tích ưu điểm và góp ý chi tiết.
             </p>
             <div className="ai-card-actions">
-              <Button kind="primary" onClick={() => setShowMockModal(true)} className="launch-mock-btn">
+              <Button kind="primary" onClick={() => { location.hash = `f/coach?${new URLSearchParams({ appId: app.id, scope: 'application' })}`; }} className="launch-mock-btn">
                 <Sparkles size={15} />
                 <span>Bắt đầu luyện phỏng vấn</span>
               </Button>
@@ -358,15 +356,6 @@ export default function AiAssistantPanel({
         </section>
       </div>
 
-      {showMockModal && (
-        <MockInterviewModal
-          company={app.company}
-          position={app.position}
-          notes={app.jobDescription || app.notes || ''}
-          onClose={() => setShowMockModal(false)}
-          notify={notify}
-        />
-      )}
     </div>
   );
 }

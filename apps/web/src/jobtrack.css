@@ -1350,7 +1350,7 @@ h1,h2,h3,.dialog-header h2,.page-heading h1,.auth-form h2,.focus-panel h3,.sched
 .crm-type-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px}
 .crm-strength-badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px}
 .strength-lead{background:var(--slate-100);color:var(--slate-600)}
-.strength-connected{background:var(--sky-100);color:var(--sky-600)}
+.strength-connected{background:var(--color-accent-muted);color:var(--color-accent-emphasized)}
 .strength-in-touch{background:var(--green-100);color:var(--green-700)}
 .strength-advocate{background:var(--fuchsia-100);color:var(--fuchsia-700)}
 .strength-dormant{background:var(--red-100);color:var(--red-700)}

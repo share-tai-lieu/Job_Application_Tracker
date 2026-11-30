@@ -56,7 +56,7 @@ async function audit(page: Page, name: string, width: number) {
       incomplete: results.incomplete.filter((v: any) => v.id === 'color-contrast').map((v: any) => ({ id: v.id, nodes: v.nodes.map((n: any) => ({ target: n.target, summary: n.failureSummary })) }))
     };
   });
-  const output = resolve(`snapshots/g7/${width}`);
+  const output = resolve(process.env.JOBTRACK_G7_SNAPSHOT_DIR || 'snapshots/g7', `${width}`);
   mkdirSync(output, { recursive: true });
   const filename = name.replaceAll('/', '-');
   await page.screenshot({ path: resolve(output, `${filename}.png`), fullPage: true, animations: 'disabled' });
@@ -102,14 +102,87 @@ for (const width of [390, 768, 1440]) {
 test('G7 expanded forms remain accessible', async ({ page }) => {
   test.setTimeout(120000);
   const results = [];
-  await page.goto('/#f/contacts');
+  async function setDiscardConfirmation(accept: boolean) {
+    await page.evaluate(() => {
+      const testWindow = window as Window & { __companyGuardMessage?: string };
+      testWindow.__companyGuardMessage = '';
+    });
+    await page.evaluate(acceptDiscard => {
+      const testWindow = window as Window & { __companyGuardMessage?: string };
+      window.confirm = message => {
+        testWindow.__companyGuardMessage = message;
+        return acceptDiscard;
+      };
+    }, accept);
+  }
+  async function confirmCompanyDraftDiscard(accept = true) {
+    await setDiscardConfirmation(accept);
+    await page.getByRole('button', { name: 'Tra cứu', exact: true }).click();
+    const guardMessage = await page.evaluate(() => (window as Window & { __companyGuardMessage?: string }).__companyGuardMessage);
+    expect(guardMessage).toBe('Bạn có biểu mẫu chưa hoàn tất. Bỏ thay đổi và tiếp tục?');
+  }
+  await page.goto('/#dashboard');
+  await page.evaluate(async () => {
+    const { contactRepository } = await import('/src/data.ts');
+    const now = new Date().toISOString();
+    const contact = {
+      id: 'synthetic-contact-g7',
+      name: 'Synthetic Contact',
+      company: 'Synthetic Company',
+      role: 'Recruiter',
+      type: 'recruiter',
+      relationshipStrength: 'connected',
+      createdAt: now,
+      updatedAt: now
+    };
+    const health = {
+      contactId: contact.id,
+      daysSinceLastContact: 0,
+      recommendedReconnectDays: 60,
+      isReconnectDue: false,
+      isDormant: false,
+      healthStatus: 'healthy',
+      suggestedAction: ''
+    };
+    contactRepository.list = async () => [{ ...contact, health }];
+    contactRepository.get = async () => ({ contact, interactions: [], health });
+    location.hash = 'f/contacts';
+  });
+  await expect(page.getByText('Synthetic Contact', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Thêm liên hệ mới', exact: true }).click();
   results.push(await audit(page, 'contacts-create', 1440));
+  let emptyFormPrompted = false;
+  page.once('dialog', async dialog => { emptyFormPrompted = true; await dialog.dismiss(); });
   await page.getByRole('button', { name: 'Đóng', exact: true }).click();
-  await page.locator('.crm-contact-card').filter({ hasText: 'Nguyễn Hoàng Nam' }).click();
+  await expect(page.getByRole('heading', { name: 'Thêm người liên hệ mới', exact: true })).toHaveCount(0);
+  expect(emptyFormPrompted).toBe(false);
+  await page.getByRole('button', { name: 'Thêm liên hệ mới', exact: true }).click();
+  await page.getByLabel('Họ và tên *', { exact: true }).fill('Unsaved Contact Draft');
+  await setDiscardConfirmation(false);
+  await page.getByRole('button', { name: 'Đóng', exact: true }).last().click();
+  await expect(page.getByRole('heading', { name: 'Thêm người liên hệ mới', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Họ và tên *', { exact: true })).toHaveValue('Unsaved Contact Draft');
+  await setDiscardConfirmation(true);
+  await page.getByRole('button', { name: 'Đóng', exact: true }).last().click();
+  await expect(page.getByRole('heading', { name: 'Thêm người liên hệ mới', exact: true })).toHaveCount(0);
+  await page.locator('.crm-contact-card').filter({ hasText: 'Synthetic Contact' }).click();
   results.push(await audit(page, 'contacts-detail', 1440));
-  await page.locator('.crm-contact-card').filter({ hasText: 'Nguyễn Hoàng Nam' }).getByRole('button', { name: 'Ghi trao đổi', exact: true }).click();
+  await page.locator('.crm-contact-card').filter({ hasText: 'Synthetic Contact' }).getByRole('button', { name: 'Ghi trao đổi', exact: true }).click();
   results.push(await audit(page, 'contacts-interaction', 1440));
+  let emptyInteractionPrompted = false;
+  page.once('dialog', async dialog => { emptyInteractionPrompted = true; await dialog.dismiss(); });
+  await page.getByRole('button', { name: 'Đóng', exact: true }).last().click();
+  await expect(page.getByRole('heading', { name: 'Ghi nhật ký tương tác với Synthetic Contact', exact: true })).toHaveCount(0);
+  expect(emptyInteractionPrompted).toBe(false);
+  await page.locator('.crm-details-drawer').getByRole('button', { name: 'Ghi trao đổi' }).click();
+  await page.getByLabel('Tóm tắt nội dung trao đổi *', { exact: true }).fill('Unsaved interaction draft');
+  await setDiscardConfirmation(false);
+  await page.getByRole('button', { name: 'Đóng', exact: true }).last().click();
+  await expect(page.getByRole('heading', { name: 'Ghi nhật ký tương tác với Synthetic Contact', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Tóm tắt nội dung trao đổi *', { exact: true })).toHaveValue('Unsaved interaction draft');
+  await setDiscardConfirmation(true);
+  await page.getByRole('button', { name: 'Đóng', exact: true }).last().click();
+  await expect(page.getByRole('heading', { name: 'Ghi nhật ký tương tác với Synthetic Contact', exact: true })).toHaveCount(0);
   await page.goto('/#f/resume');
   await page.getByRole('button', { name: '+ Thêm phiên bản mới', exact: true }).click();
   results.push(await audit(page, 'resume-create', 1440));
@@ -125,12 +198,89 @@ test('G7 expanded forms remain accessible', async ({ page }) => {
   results.push(await audit(page, 'decision-weights', 1440));
   await page.getByRole('button', { name: 'Chấm điểm cơ hội', exact: true }).click();
   results.push(await audit(page, 'decision-scorecard', 1440));
-  await page.goto('/#f/company');
+  await page.goto('/#dashboard');
+  await page.evaluate(async () => {
+    const { companyRepository } = await import('/src/data.ts');
+    const testWindow = window as Window & { __companyLookups?: string[]; __companyResolvers?: Record<string, (profile: any) => void> };
+    testWindow.__companyLookups = [];
+    testWindow.__companyResolvers = {};
+    const profileFor = (name: string) => ({
+      name,
+      industry: '',
+      size: '',
+      headquarters: '',
+      website: '',
+      description: '',
+      techStack: [],
+      cultureScores: null,
+      salaryBenchmarks: [],
+      interviewQuestions: [],
+      recentReviews: [],
+      keyPros: [],
+      keyRedFlags: [],
+      provenance: {},
+      places: null,
+      enrichment: { canEnrich: false, running: false, attempts: 0, lastAttemptAt: null, lastError: null, missing: [] },
+      updatedAt: new Date().toISOString()
+    });
+    companyRepository.get = name => {
+      testWindow.__companyLookups?.push(name);
+      if (name.startsWith('Delayed Company')) return new Promise(resolve => { if (testWindow.__companyResolvers) testWindow.__companyResolvers[name] = resolve; });
+      return Promise.resolve(profileFor(name));
+    };
+    companyRepository.listSalaryContributions = async () => [];
+    location.hash = 'f/company';
+  });
+  await page.getByLabel('Tên công ty', { exact: true }).fill('Synthetic Company');
+  await page.getByRole('button', { name: 'Tra cứu', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Đóng góp mức lương của bạn', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Đóng góp mức lương của bạn' }).click();
   results.push(await audit(page, 'company-salary', 1440));
+  await page.locator('.salary-form').getByLabel('Vị trí', { exact: true }).fill('Company A salary draft');
+  await page.getByLabel('Tên công ty', { exact: true }).fill('Synthetic Company B');
+  await confirmCompanyDraftDiscard(false);
+  await expect(page.locator('.company-profile-name')).toHaveText('Synthetic Company');
+  await expect(page.locator('.salary-form').getByLabel('Vị trí', { exact: true })).toHaveValue('Company A salary draft');
+  await expect.poll(async () => page.evaluate(() => ((window as Window & { __companyLookups?: string[] }).__companyLookups || []).slice(-1)[0])).toBe('Synthetic Company');
+  await confirmCompanyDraftDiscard();
+  await expect.poll(async () => page.evaluate(() => ((window as Window & { __companyLookups?: string[] }).__companyLookups || []).slice(-1)[0])).toBe('Synthetic Company B');
+  await expect(page.locator('.company-profile-name')).toHaveText('Synthetic Company B');
+  await page.getByRole('button', { name: 'Đóng góp mức lương của bạn', exact: true }).click();
+  await expect(page.locator('.salary-form').getByLabel('Vị trí', { exact: true })).toHaveValue('');
+  await expect(page.locator('.salary-form').getByLabel('Lương tháng (VND)', { exact: true })).toHaveValue('');
+  await expect(page.locator('.salary-form select')).toHaveValue('Mid');
   await page.locator('.tab-reviews').click();
   await page.getByRole('button', { name: '+ Viết đánh giá mới', exact: true }).click();
   results.push(await audit(page, 'company-review', 1440));
+  await page.getByLabel('Vị trí từng đảm nhiệm / Ứng tuyển *', { exact: true }).fill('Company B review draft');
+  await page.getByLabel('Điểm mạnh / Trải nghiệm tích cực (Tối thiểu 10 ký tự) *', { exact: true }).fill('Synthetic positive review draft');
+  await page.getByLabel('Điểm cần cải thiện / Khó khăn (Tối thiểu 10 ký tự) *', { exact: true }).fill('Synthetic improvement review draft');
+  await page.getByLabel('Tên công ty', { exact: true }).fill('Synthetic Company C');
+  await confirmCompanyDraftDiscard();
+  await expect.poll(async () => page.evaluate(() => ((window as Window & { __companyLookups?: string[] }).__companyLookups || []).slice(-1)[0])).toBe('Synthetic Company C');
+  await expect(page.locator('.company-profile-name')).toHaveText('Synthetic Company C');
+  await page.locator('.tab-reviews').click();
+  await page.getByRole('button', { name: '+ Viết đánh giá mới', exact: true }).click();
+  await expect(page.getByLabel('Vị trí từng đảm nhiệm / Ứng tuyển *', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Điểm mạnh / Trải nghiệm tích cực (Tối thiểu 10 ký tự) *', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Điểm cần cải thiện / Khó khăn (Tối thiểu 10 ký tự) *', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Đánh giá chung (1-5 sao) *', { exact: true })).toHaveValue('5');
+  await page.getByLabel('Tên công ty', { exact: true }).fill('Delayed Company D');
+  await page.getByRole('button', { name: 'Tra cứu', exact: true }).click();
+  await expect.poll(async () => page.evaluate(() => ((window as Window & { __companyLookups?: string[] }).__companyLookups || []).slice(-1)[0])).toBe('Delayed Company D');
+  await page.getByLabel('Tên công ty', { exact: true }).fill('Delayed Company E');
+  await page.locator('.company-search-row').evaluate((form: HTMLFormElement) => form.requestSubmit());
+  await expect.poll(async () => page.evaluate(() => ((window as Window & { __companyLookups?: string[] }).__companyLookups || []).slice(-1)[0])).toBe('Delayed Company E');
+  await page.evaluate(() => {
+    const testWindow = window as Window & { __companyResolvers?: Record<string, (profile: any) => void> };
+    testWindow.__companyResolvers?.['Delayed Company E']({ name: 'Delayed Company E', industry: '', size: '', headquarters: '', website: '', description: '', techStack: [], cultureScores: null, salaryBenchmarks: [], interviewQuestions: [], recentReviews: [], keyPros: [], keyRedFlags: [], provenance: {}, places: null, enrichment: { canEnrich: false, running: false, attempts: 0, lastAttemptAt: null, lastError: null, missing: [] }, updatedAt: new Date().toISOString() });
+  });
+  await expect(page.locator('.company-profile-name')).toHaveText('Delayed Company E');
+  await page.evaluate(() => {
+    const testWindow = window as Window & { __companyResolvers?: Record<string, (profile: any) => void> };
+    testWindow.__companyResolvers?.['Delayed Company D']({ name: 'Delayed Company D', industry: '', size: '', headquarters: '', website: '', description: '', techStack: [], cultureScores: null, salaryBenchmarks: [], interviewQuestions: [], recentReviews: [], keyPros: [], keyRedFlags: [], provenance: {}, places: null, enrichment: { canEnrich: false, running: false, attempts: 0, lastAttemptAt: null, lastError: null, missing: [] }, updatedAt: new Date().toISOString() });
+  });
+  await expect(page.locator('.company-profile-name')).toHaveText('Delayed Company E');
   await page.goto('/#dashboard');
   await page.evaluate(async () => {
     const moduleUrl = '/src/data.ts';

@@ -73,6 +73,31 @@ const CHANNEL_LABELS: Record<InteractionChannel, string> = {
   other: 'Khác'
 };
 
+function emptyContactInput(applicationId = ''): ContactMutationInput {
+  return {
+    name: '',
+    company: '',
+    role: '',
+    type: 'recruiter',
+    email: '',
+    phone: '',
+    linkedinUrl: '',
+    relationshipStrength: 'connected',
+    applicationId,
+    notes: ''
+  };
+}
+
+function emptyInteractionInput(): InteractionMutationInput {
+  return {
+    channel: 'linkedin',
+    summary: '',
+    details: '',
+    date: new Date().toISOString().split('T')[0],
+    followUpDate: ''
+  };
+}
+
 export function NetworkingContactsModal({
   isOpen = true,
   page = false,
@@ -99,27 +124,15 @@ export function NetworkingContactsModal({
 
   const [showContactForm, setShowContactForm] = useState(false);
   const [editingContactId, setEditingContactId] = useState<string | null>(null);
-  const [contactFormData, setContactFormData] = useState<ContactMutationInput>({
-    name: '',
-    company: '',
-    role: '',
-    type: 'recruiter',
-    email: '',
-    phone: '',
-    linkedinUrl: '',
-    relationshipStrength: 'connected',
-    applicationId: initialApplicationId || '',
-    notes: ''
-  });
+  const [contactFormData, setContactFormData] = useState<ContactMutationInput>(() => emptyContactInput(initialApplicationId));
+  const contactFormBaseline = useRef(contactFormData);
 
   const [showInteractionForm, setShowInteractionForm] = useState(false);
-  const [interactionFormData, setInteractionFormData] = useState<InteractionMutationInput>({
-    channel: 'linkedin',
-    summary: '',
-    details: '',
-    date: new Date().toISOString().split('T')[0]
-  });
-  const canDiscard = useWorkspaceGuard(showContactForm || showInteractionForm, saving, registerGuard);
+  const [interactionFormData, setInteractionFormData] = useState<InteractionMutationInput>(() => emptyInteractionInput());
+  const interactionFormBaseline = useRef(interactionFormData);
+  const contactFormDirty = showContactForm && JSON.stringify(contactFormData) !== JSON.stringify(contactFormBaseline.current);
+  const interactionFormDirty = showInteractionForm && JSON.stringify(interactionFormData) !== JSON.stringify(interactionFormBaseline.current);
+  const canDiscard = useWorkspaceGuard(contactFormDirty || interactionFormDirty, saving, registerGuard);
   const closeContactForm = () => { if (canDiscard()) setShowContactForm(false); };
   const closeInteractionForm = () => { if (canDiscard()) setShowInteractionForm(false); };
 
@@ -195,24 +208,15 @@ export function NetworkingContactsModal({
 
   const handleOpenAddContact = () => {
     setEditingContactId(null);
-    setContactFormData({
-      name: '',
-      company: '',
-      role: '',
-      type: 'recruiter',
-      email: '',
-      phone: '',
-      linkedinUrl: '',
-      relationshipStrength: 'connected',
-      applicationId: initialApplicationId || '',
-      notes: ''
-    });
+    const emptyInput = emptyContactInput(initialApplicationId);
+    contactFormBaseline.current = emptyInput;
+    setContactFormData(emptyInput);
     setShowContactForm(true);
   };
 
   const handleOpenEditContact = (c: ContactDTO) => {
     setEditingContactId(c.id);
-    setContactFormData({
+    const editInput = {
       name: c.name,
       company: c.company,
       role: c.role || '',
@@ -223,7 +227,9 @@ export function NetworkingContactsModal({
       relationshipStrength: c.relationshipStrength,
       applicationId: c.applicationId || '',
       notes: c.notes || ''
-    });
+    };
+    contactFormBaseline.current = editInput;
+    setContactFormData(editInput);
     setShowContactForm(true);
   };
 
@@ -275,13 +281,9 @@ export function NetworkingContactsModal({
 
   const handleOpenAddInteraction = (c: ContactDTO) => {
     void loadContactDetails(c);
-    setInteractionFormData({
-      channel: 'linkedin',
-      summary: '',
-      details: '',
-      date: new Date().toISOString().split('T')[0],
-      followUpDate: ''
-    });
+    const emptyInput = emptyInteractionInput();
+    interactionFormBaseline.current = emptyInput;
+    setInteractionFormData(emptyInput);
     setShowInteractionForm(true);
   };
 

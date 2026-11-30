@@ -59,7 +59,40 @@ export function CompanyIntelligenceModal({
   const [salaryLoadError, setSalaryLoadError] = useState<string | null>(null);
   const [loadingSalaries, setLoadingSalaries] = useState(false);
   const requestId = useRef(0);
-  const canDiscard = useWorkspaceGuard(showReviewForm || showSalaryForm, submittingReview || submittingSalary || enriching, registerGuard);
+  const reviewFormDirty = showReviewForm && JSON.stringify({ reviewRole, reviewRating, reviewWorkLife, reviewComp, reviewGrowth, reviewMgmt, reviewRecommend, reviewPros, reviewCons, reviewAdvice }) !== JSON.stringify({ reviewRole: '', reviewRating: 5, reviewWorkLife: 4, reviewComp: 5, reviewGrowth: 4, reviewMgmt: 4, reviewRecommend: true, reviewPros: '', reviewCons: '', reviewAdvice: '' });
+  const salaryFormDirty = showSalaryForm && JSON.stringify({ salaryRole, salaryLevel, salaryAmount }) !== JSON.stringify({ salaryRole: '', salaryLevel: 'Mid', salaryAmount: '' });
+  const canDiscard = useWorkspaceGuard(reviewFormDirty || salaryFormDirty, submittingReview || submittingSalary || enriching, registerGuard);
+
+  function resetReviewDraft() {
+    setReviewRole('');
+    setReviewRating(5);
+    setReviewWorkLife(4);
+    setReviewComp(5);
+    setReviewGrowth(4);
+    setReviewMgmt(4);
+    setReviewRecommend(true);
+    setReviewPros('');
+    setReviewCons('');
+    setReviewAdvice('');
+  }
+
+  function resetSalaryDraft() {
+    setSalaryRole('');
+    setSalaryLevel('Mid');
+    setSalaryAmount('');
+  }
+
+  function toggleReviewForm() {
+    if (showReviewForm && !canDiscard()) return;
+    if (showReviewForm) resetReviewDraft();
+    setShowReviewForm(value => !value);
+  }
+
+  function toggleSalaryForm() {
+    if (showSalaryForm && !canDiscard()) return;
+    if (showSalaryForm) resetSalaryDraft();
+    setShowSalaryForm(value => !value);
+  }
 
   useEffect(() => {
     if (!isOpen) return;
@@ -83,6 +116,8 @@ export function CompanyIntelligenceModal({
     event.preventDefault();
     const next = query.trim();
     if (!next || !canDiscard()) return;
+    resetReviewDraft();
+    resetSalaryDraft();
     setActiveCompany(next);
     setError(null);
     if (onSelectCompany) onSelectCompany(next);
@@ -100,6 +135,8 @@ export function CompanyIntelligenceModal({
     setEnrichNote(null);
     setShowSalaryForm(false);
     setShowReviewForm(false);
+    resetSalaryDraft();
+    resetReviewDraft();
     setLoadingSalaries(false);
     try {
       const data = await companyRepository.get(name);
@@ -170,8 +207,7 @@ export function CompanyIntelligenceModal({
       });
       if (currentRequest !== requestId.current) return;
       setShowSalaryForm(false);
-      setSalaryRole('');
-      setSalaryAmount('');
+      resetSalaryDraft();
       setReviewSuccess('Đã gửi mức lương. Cảm ơn bạn — dữ liệu này giúp người sau.');
       await loadSalaries(profile.name, currentRequest);
     } catch (err: any) {
@@ -206,10 +242,7 @@ export function CompanyIntelligenceModal({
       if (currentRequest !== requestId.current) return;
       setReviewSuccess('Đã gửi đánh giá thành công! Điểm số công ty đã được cập nhật.');
       setShowReviewForm(false);
-      setReviewRole('');
-      setReviewPros('');
-      setReviewCons('');
-      setReviewAdvice('');
+      resetReviewDraft();
       await loadProfile(profile.name);
     } catch (err: any) {
       if (currentRequest !== requestId.current) return;
@@ -402,7 +435,7 @@ export function CompanyIntelligenceModal({
                 ) : (
                   <div className="company-empty-block">
                     <p>Chưa có đánh giá nào từ người dùng JobTrack. Bạn là người đầu tiên?</p>
-                    <button type="button" className="btn btn-secondary" onClick={() => setShowReviewForm(true)}>
+                    <button type="button" className="btn btn-secondary" onClick={toggleReviewForm}>
                       Viết đánh giá
                     </button>
                   </div>
@@ -444,7 +477,7 @@ export function CompanyIntelligenceModal({
                     <button
                       type="button"
                       className="btn btn-secondary"
-                      onClick={() => { if (!showSalaryForm || canDiscard()) setShowSalaryForm(value => !value); }}
+                      onClick={toggleSalaryForm}
                     >
                       {showSalaryForm ? 'Đóng form' : 'Đóng góp mức lương của bạn'}
                     </button>
@@ -613,7 +646,7 @@ export function CompanyIntelligenceModal({
                     <button
                       type="button"
                       className="btn btn-primary btn-sm toggle-review-form-btn"
-                      onClick={() => { if (!showReviewForm || canDiscard()) setShowReviewForm(!showReviewForm); }}
+                      onClick={toggleReviewForm}
                     >
                       {showReviewForm ? '✕ Đóng form' : '+ Viết đánh giá mới'}
                     </button>

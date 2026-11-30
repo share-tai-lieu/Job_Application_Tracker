@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 export const ADAPTER_ID = 'jobtrack-docker-adapter-v1';
@@ -67,7 +68,7 @@ export function assertDirectory(path) {
 export function pathIsInside(root, candidate) {
   const rel = relative(resolve(root), resolve(candidate));
   if (isAbsolute(rel)) return false;
-  return rel !== '' && !rel.startsWith('..') && !rel.includes(`..${sep}`);
+  return rel !== '' && rel !== '..' && !rel.startsWith(`..${sep}`);
 }
 
 export function assertInsideRoot(root, candidate, label) {
@@ -79,8 +80,11 @@ export function assertInsideRoot(root, candidate, label) {
 export function assertNotDeniedPath(deniedPaths, candidate) {
   for (const denied of deniedPaths ?? []) {
     if (!denied) continue;
-    if (canonicalSource(denied) === canonicalSource(candidate)) throw Error('Container bind source is a denied host path.');
-    if (pathIsInside(denied, candidate)) throw Error('Container bind source is inside a denied host path.');
+    const deniedSource = canonicalSource(denied);
+    const candidateSource = canonicalSource(candidate);
+    if (deniedSource === candidateSource || pathIsInside(deniedSource, candidateSource) || pathIsInside(candidateSource, deniedSource)) {
+      throw Error('Container bind source overlaps a denied host path.');
+    }
   }
   return true;
 }
@@ -107,15 +111,15 @@ export function assertDependencyRootName(name) {
   return name;
 }
 
-export function buildMountArgs({ projection, scratch, fixtures, candidate, dependencyRoots = [] }) {
+export function buildMountArgs({ projection, scratch, fixtures, candidate, dependencyRoots = [], sourceMapper = value => value }) {
   const mounts = [];
   for (const root of dependencyRoots) {
-    mounts.push({ kind: 'dependency', source: root.source, target: `${DEPENDENCY_TARGET}/${root.name}`, readOnly: true });
+    mounts.push({ kind: 'dependency', source: sourceMapper(root.source), target: `${DEPENDENCY_TARGET}/${root.name}`, readOnly: true });
   }
-  if (projection) mounts.push({ kind: 'projection', source: projection, target: PROJECTION_TARGET, readOnly: true });
-  if (candidate) mounts.push({ kind: 'candidate', source: candidate, target: CANDIDATE_TARGET, readOnly: true });
-  if (scratch) mounts.push({ kind: 'scratch', source: scratch, target: SCRATCH_TARGET, readOnly: false });
-  if (fixtures) mounts.push({ kind: 'fixtures', source: fixtures, target: FIXTURE_TARGET, readOnly: true });
+  if (projection) mounts.push({ kind: 'projection', source: sourceMapper(projection), target: PROJECTION_TARGET, readOnly: true });
+  if (candidate) mounts.push({ kind: 'candidate', source: sourceMapper(candidate), target: CANDIDATE_TARGET, readOnly: true });
+  if (scratch) mounts.push({ kind: 'scratch', source: sourceMapper(scratch), target: SCRATCH_TARGET, readOnly: false });
+  if (fixtures) mounts.push({ kind: 'fixtures', source: sourceMapper(fixtures), target: FIXTURE_TARGET, readOnly: true });
   return mounts.flatMap(mount => ['--mount', `type=bind,source=${mount.source},target=${mount.target}${mount.readOnly ? ',readonly' : ''}`]);
 }
 
@@ -174,7 +178,7 @@ function bindParts(value) {
   return { source, target, readOnly: /,readonly(?:,|$)/.test(value) };
 }
 
-export function assertBinds(args, { allowedMounts, deniedPaths }) {
+export function assertBinds(args, { allowedMounts, deniedPaths, sourceMapper = value => value }) {
   const binds = parseBinds(args);
   for (const bind of binds) {
     if (bind.form === 'volume') throw Error('Container binds must use the audited mount form.');
@@ -183,12 +187,12 @@ export function assertBinds(args, { allowedMounts, deniedPaths }) {
   for (const bind of binds) {
     const parts = bindParts(bind.value);
     if (!parts || !parts.source) throw Error('Container bind has no source.');
-    const match = allowedMounts.find(mount => canonicalSource(mount.source) === canonicalSource(parts.source));
+    const match = allowedMounts.find(mount => canonicalSource(sourceMapper(mount.source)) === canonicalSource(parts.source));
     if (!match) throw Error('Container bind source is not the declared source.');
     if (parts.target !== match.target) throw Error('Container bind target is not the declared target.');
     if (match.readOnly && !parts.readOnly) throw Error('Container bind that must be read only is writable.');
     if (!match.readOnly && parts.readOnly) throw Error('Container bind that must be writable is read only.');
-    assertNotDeniedPath(deniedPaths, parts.source);
+    assertNotDeniedPath(deniedPaths, match.source);
   }
   return true;
 }
@@ -306,7 +310,7 @@ export function assertNoForbiddenReference(args, forbidden) {
 
 export function assertNoHostAccess(args, forbidden, expectedMounts = [], options = {}) {
   assertAllowedFlags(args);
-  assertBinds(args, { allowedMounts: expectedMounts, deniedPaths: forbidden });
+  assertBinds(args, { allowedMounts: expectedMounts, deniedPaths: forbidden, sourceMapper: options.sourceMapper });
   assertSingleImage(args, options.image);
   assertNetwork(args);
   if (args.includes('--env-file')) throw Error('Container must never receive an env file.');
@@ -315,14 +319,14 @@ export function assertNoHostAccess(args, forbidden, expectedMounts = [], options
 }
 
 export function buildProbeArgs(options) {
-  const { image, runId, projection, scratch, config = '', program = '', mode = 'run' } = options;
+  const { image, runId, projection, scratch, config = '', program = '', mode = 'run', sourceMapper = value => value } = options;
   assertPinnedImage(image);
   if (!config) throw Error('Adapter probe needs a configuration.');
   if (!program) throw Error('Adapter probe needs the probe program.');
   const args = [
     mode,
     ...buildRunArgs({ image, runId, role: 'probe' }).slice(1),
-    ...buildMountArgs({ projection, scratch }),
+    ...buildMountArgs({ projection, scratch, sourceMapper }),
     '--env', `JT_PROBE_CONFIG=${config}`,
     image,
     'node', '--input-type=module', '--eval', program
@@ -330,7 +334,7 @@ export function buildProbeArgs(options) {
   return args;
 }
 
-export function assertContainerMatchesDeclaration(observation, { imageDigest, expectedMounts = [] }) {
+export function assertContainerMatchesDeclaration(observation, { imageDigest, expectedMounts = [], sourceMapper = value => value }) {
   if (!observation || typeof observation !== 'object') throw Error('The container was not inspected.');
   const observedImageId = String(observation.imageId ?? '').replace('sha256:', '');
   if (imageDigest && observedImageId !== imageDigest) throw Error('The container image content is not the pinned image digest.');
@@ -344,7 +348,7 @@ export function assertContainerMatchesDeclaration(observation, { imageDigest, ex
       if (!mount) throw Error(`The container did not carry the declared ${expected.kind} mount.`);
       if (mount.kind !== expected.kind) throw Error(`The container mount is not the declared kind: ${expected.kind}.`);
       const source = String(mount.source).replaceAll('\\', '/').toLowerCase();
-      const wanted = String(expected.source).replaceAll('\\', '/').toLowerCase();
+      const wanted = String(sourceMapper(expected.source)).replaceAll('\\', '/').toLowerCase();
       if (source !== wanted) throw Error(`The container mount source is not the declared source: ${expected.kind}`);
       if (mount.readOnly !== expected.readOnly) throw Error(`The container mount has the wrong read only flag: ${expected.kind}.`);
     }
@@ -354,7 +358,7 @@ export function assertContainerMatchesDeclaration(observation, { imageDigest, ex
 }
 
 export function buildLaunchArgs(options) {
-  const { image, runId, projection, scratch, fixtures, candidate, dependencyRoots = [], command, mode = 'run', workdir = SCRATCH_TARGET, role = 'worker', env = {} } = options;
+  const { image, runId, projection, scratch, fixtures, candidate, dependencyRoots = [], command, mode = 'run', workdir = SCRATCH_TARGET, role = 'worker', env = {}, sourceMapper = value => value } = options;
   assertPinnedImage(image);
   if (!Array.isArray(command) || !command.length) throw Error('Adapter launch needs a command.');
   assertAllowedLaunchEnv(env);
@@ -362,7 +366,7 @@ export function buildLaunchArgs(options) {
     mode,
     ...(mode === 'run' ? ['--rm'] : []),
     ...buildRunArgs({ image, runId, role, workdir }).slice(1),
-    ...buildMountArgs({ projection: candidate ? null : projection, scratch, fixtures, candidate, dependencyRoots }),
+    ...buildMountArgs({ projection: candidate ? null : projection, scratch, fixtures, candidate, dependencyRoots, sourceMapper }),
     ...Object.entries(env).flatMap(([key, value]) => ['--env', `${key}=${value}`]),
     image,
     ...command
@@ -426,6 +430,13 @@ export function toContainerPath(hostPath) {
   return `/mnt/${match[1].toLowerCase()}/${match[2]}`;
 }
 
+export function detectDockerHostOS(docker = 'docker', dockerPrefix = []) {
+  const result = spawnSync(docker, [...dockerPrefix, 'info', '--format', '{{.OSType}}'], { encoding: 'utf8', timeout: 30_000, windowsHide: true });
+  if (result.error || result.status !== 0) return null;
+  const value = String(result.stdout ?? '').trim().toLowerCase();
+  return value === 'linux' || value === 'windows' ? value : null;
+}
+
 export function parseProbeOutput(raw) {
   const text = String(raw).trim();
   const start = text.indexOf('{');
@@ -438,9 +449,12 @@ export function parseProbeOutput(raw) {
 
 export function createDockerAdapter(options = {}) {
   const repo = options.repo ?? process.cwd();
-  const home = options.home ?? process.env.USERPROFILE ?? '';
+  const home = options.home ?? homedir();
   const image = options.image ?? DEFAULT_IMAGE;
   const docker = options.docker ?? 'docker';
+  const dockerPrefix = options.dockerPrefix ?? [];
+  const dockerHostOS = options.dockerHostOS ?? detectDockerHostOS(docker, dockerPrefix);
+  const sourceMapper = value => dockerHostOS === 'linux' ? toContainerPath(value) : value;
   const probeProgramPath = options.probeProgramPath ?? join(repo, 'tools/sandbox/isolation-probe.mjs');
   const runRoot = options.runRoot ? resolve(options.runRoot) : null;
   if (!runRoot) throw Error('The adapter requires the operator run root.');
@@ -478,7 +492,9 @@ export function createDockerAdapter(options = {}) {
     image,
     runRoot,
     docker,
-    dockerPrefix: options.dockerPrefix ?? [],
+    dockerPrefix,
+    dockerHostOS,
+    sourceMapper,
     async probe(probeOptions) {
       const runId = probeOptions.runId ?? randomUUID();
       const projection = assertDirectory(probeOptions.projection);
@@ -498,8 +514,8 @@ export function createDockerAdapter(options = {}) {
         generalEgressEndpoint: probeOptions.generalEgressEndpoint ?? '',
         timeoutMs: probeOptions.timeoutMs ?? 3000
       }), 'utf8').toString('base64');
-      const args = buildProbeArgs({ image, runId, projection, scratch, config, program, mode: 'create' });
-      assertNoHostAccess(args, forbidden, declaredMounts(projection, scratch), { image });
+      const args = buildProbeArgs({ image, runId, projection, scratch, config, program, mode: 'create', sourceMapper });
+      assertNoHostAccess(args, forbidden, declaredMounts(projection, scratch), { image, sourceMapper });
       const startedAt = new Date().toISOString();
       const created = runDocker(args, '', probeOptions.timeoutMs ?? 120_000);
       const containerId = String(created.stdout ?? '').trim().split(/\s+/)[0] ?? '';
@@ -510,7 +526,7 @@ export function createDockerAdapter(options = {}) {
       let probe = null;
       let failure = null;
       try {
-        observation = inspectContainer(docker, containerId, options.dockerPrefix ?? []);
+        observation = inspectContainer(docker, containerId, dockerPrefix);
         const started = runDocker(['start', '-a', containerId], '', probeOptions.timeoutMs ?? 120_000);
         if (started.status !== 0) throw Error(`Isolation probe container exited with ${started.status}: ${String(started.stderr).slice(-500)}`);
         probe = parseProbeOutput(started.stdout);
@@ -570,13 +586,14 @@ export function createDockerAdapter(options = {}) {
         mode: 'create',
         role: profile,
         workdir: target,
-        env: launchOptions.env ?? {}
+        env: launchOptions.env ?? {},
+        sourceMapper
       });
       const mounts = declaredMounts(profile === 'check' ? null : projection, scratch);
       if (profile === 'check') mounts.push({ kind: 'candidate', source: projection, target: CANDIDATE_TARGET, readOnly: true });
       if (fixtures) mounts.push({ kind: 'fixtures', source: fixtures, target: FIXTURE_TARGET, readOnly: true });
       for (const root of dependencyRoots) mounts.push({ kind: 'dependency', source: root.source, target: `${DEPENDENCY_TARGET}/${root.name}`, readOnly: true });
-      assertNoHostAccess(args, forbidden, mounts, { image });
+      assertNoHostAccess(args, forbidden, mounts, { image, sourceMapper });
       const created = runDocker(['create', '-i', ...args.slice(1)], '', launchOptions.timeoutMs ?? 120_000);
       const containerId = String(created.stdout ?? '').trim().split(/\s+/)[0] ?? '';
       if (created.status !== 0 || !containerId) {
@@ -587,10 +604,11 @@ export function createDockerAdapter(options = {}) {
       let stderr = '';
       let status = null;
       try {
-        observation = inspectContainer(docker, containerId, options.dockerPrefix ?? []);
+        observation = inspectContainer(docker, containerId, dockerPrefix);
         assertContainerMatchesDeclaration(observation, {
           imageDigest: launchOptions.imageDigest ?? image.split('@sha256:')[1],
-          expectedMounts: mounts
+          expectedMounts: mounts,
+          sourceMapper
         });
         const started = runDocker(['start', '-a', '-i', containerId], launchOptions.stdin ?? '', launchOptions.timeoutMs ?? 300_000);
         stdout = started.stdout ?? '';

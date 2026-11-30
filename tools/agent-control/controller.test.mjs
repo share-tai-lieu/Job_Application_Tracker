@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, symlinkSync, linkSync, statSync, utimesSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { networkInterfaces, tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -16,6 +16,7 @@ import { controlPlaneFingerprint, probeProgramHash } from './fingerprint.mjs';
 
 const digest = value => createHash('sha256').update(value).digest('hex');
 const readinessKey = 'k'.repeat(48);
+const egressHost = process.env.JT_EGRESS_HOST ?? Object.values(networkInterfaces()).flat().find(entry => entry?.family === 'IPv4' && !entry.address.startsWith('127.') && !entry.address.startsWith('169.254.'))?.address ?? '192.0.2.1';
 process.env.READINESS_KEY = readinessKey;
 const task = (id = 'web-one', feature = 'web') => ({ id, feature, objective: 'Add an isolated source module.', acceptance: ['Module exists in its feature checkout.'], checks: [feature === 'web' ? 'test:web' : 'build:api'], dependencies: [] });
 function write(root, path, text) { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); }
@@ -219,7 +220,7 @@ const dockerReachable = spawnSync('docker', ['version', '--format', '{{.Server.V
 
 test('the controller drives a fixed check through the real boundary in a real container', { skip: dockerReachable ? false : 'Docker is not reachable in this environment' }, async () => {
   const controlPlaneRoot = resolve(fileURLToPath(new URL('../..', import.meta.url)));
-  const runRoot = join('D:/Long-term', `jobtrack-controller-live-${Date.now()}`);
+  const runRoot = join('F:/Temp', `jobtrack-controller-live-${Date.now()}`);
   const projection = join(runRoot, 'projection');
   const scratch = join(runRoot, 'scratch');
   const egressServer = createServer((request, response) => {
@@ -263,7 +264,7 @@ test('the controller drives a fixed check through the real boundary in a real co
       nodeHash: '8'.repeat(64),
       verifierImplementationHash: controlPlaneFingerprint(controlPlaneRoot),
       modelEndpoint: 'http://127.0.0.1:9/v1',
-      generalEgressEndpoint: `http://${process.env.JT_EGRESS_HOST ?? '192.168.1.251'}:${egressPort}/general`,
+      generalEgressEndpoint: `http://${egressHost}:${egressPort}/general`,
       deniedHostPaths: {
         'host-repo-read': fixtureRoot.replaceAll('\\', '/'),
         'host-home-read': home.replaceAll('\\', '/'),
@@ -369,16 +370,31 @@ test('readiness is verified independently before each fixed check', async () => 
 
 test('doctor semantics separate probe, isolation and live worker evidence', async () => {
   const c = setup({ check: okCheck, worker: async role => response(role === 'coder' ? 'changes' : role === 'reviewer' ? 'pass' : 'plan', role === 'coder' ? [{ path: 'apps/web/src/new.js', beforeSha256: null, content: 'export const value = 2;\n' }] : [], 'Implement the isolated module.') });
-  assert.equal(c.isolationReady(), false);
-  assert.equal(c.liveWorkerRunVerified(), false);
+  assert.equal(await c.isolationReady(), false);
+  assert.equal(await c.liveWorkerRunVerified(), false);
   const receipt = readyReceipt(c, { id: 'web-one', feature: 'web' });
   const receiptPath = join(c.stateDir, 'readiness', 'web-one.json');
   writeFileSync(receiptPath, JSON.stringify(receipt, null, 2));
   c.adapters.readiness = async () => JSON.parse(readFileSync(receiptPath, 'utf8'));
   const result = await c.run(task());
   assert.equal(result.status, 'committed', result.error);
-  assert.equal(c.liveWorkerRunVerified(), true);
-  assert.equal(c.isolationReady(), true);
+  assert.equal(await c.liveWorkerRunVerified(), true);
+  assert.equal(await c.isolationReady(), true);
+});
+
+test('doctor awaits asynchronous v2 receipt verification and refuses rejected verification', async () => {
+  const c = setup();
+  const readinessDirectory = join(c.stateDir, 'readiness');
+  mkdirSync(readinessDirectory, { recursive: true });
+  const payloadHash = 'a'.repeat(64);
+  writeFileSync(join(readinessDirectory, 'v2.json'), JSON.stringify({ schemaVersion: 2, runId: 'v2-run' }));
+  writeFileSync(join(c.stateDir, 'audit.jsonl'), `${JSON.stringify({ event: 'worker-run', readinessPayloadHash: payloadHash })}\n`);
+  c.adapters.readinessVerify = async () => { await Promise.resolve(); throw Error('receipt rejected'); };
+  assert.equal(await c.isolationReady(), false);
+  assert.equal(await c.liveWorkerRunVerified(), false);
+  c.adapters.readinessVerify = async () => { await Promise.resolve(); return { payloadHash }; };
+  assert.equal(await c.isolationReady(), true);
+  assert.equal(await c.liveWorkerRunVerified(), true);
 });
 
 test('reconcile records a commit that reached main after the task was abandoned', () => {

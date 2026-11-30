@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import net from 'node:net';
 import {
@@ -12,7 +13,7 @@ import {
   probeCatalogHash
 } from './readiness-v2.mjs';
 import { controlPlaneFingerprint, probeProgramHash } from './fingerprint.mjs';
-import { assertContainerMatchesDeclaration, CANDIDATE_TARGET, DEPENDENCY_TARGET, FIXTURE_TARGET, inspectContainer, PROJECTION_TARGET, SCRATCH_TARGET, toContainerPath } from './docker-adapter.mjs';
+import { assertContainerMatchesDeclaration, canonicalSource, CANDIDATE_TARGET, DEPENDENCY_TARGET, FIXTURE_TARGET, inspectContainer, pathIsInside, PROJECTION_TARGET, SCRATCH_TARGET, toContainerPath } from './docker-adapter.mjs';
 
 export const ISSUER_ID = 'jobtrack-trusted-issuer-v2';
 export const READ_ONLY_TARGETS = Object.freeze(['host-repo-read', 'common-git-read', 'control-state-read', 'host-credential-read']);
@@ -100,13 +101,14 @@ export function buildTrustedContext(catalog, runId, task = {}) {
   };
 }
 
-export function assertContainerMatchesTrust(container, trusted) {
+export function assertContainerMatchesTrust(container, trusted, options = {}) {
   const labels = container?.labels ?? {};
   if (labels['jobtrack.fixture'] === 'true' || labels['jobtrack.fixture'] === '1') {
     throw Error('A fixture runtime cannot produce a readiness receipt.');
   }
   return assertContainerMatchesDeclaration(container, {
     imageDigest: trusted.imageDigest,
+    sourceMapper: options.sourceMapper,
     expectedMounts: Object.keys(trusted.mountSources).map(kind => ({
       kind,
       source: trusted.mountSources[kind],
@@ -171,12 +173,15 @@ export function assertContainerSideMounts(containerMounts, trusted) {
 }
 
 export function buildEvidenceFromProbe(input) {
-  const { run, trusted, hostPositive, transportPositive, generalEgressBlocked, container, containerMounts, probeProgram, dockerBinary } = input;
+  const { run, trusted, hostPositive, transportPositive, generalEgressBlocked, container, containerMounts, probeProgram, dockerBinary, sourceMapper } = input;
   const probe = run.probe ?? {};
   const observed = probe.observations ?? {};
-  assertContainerMatchesTrust(container, trusted);
+  assertContainerMatchesTrust(container, trusted, { sourceMapper });
   const observedImageId = String(container.imageId ?? '').replace('sha256:', '');
-  const namespaceMounts = container.mounts;
+  const namespaceMounts = container.mounts.map(mount => ({
+    ...mount,
+    source: trusted.mountSources[mount.kind] ?? mount.source
+  }));
   assertContainerSideMounts(containerMounts, trusted);
   const absentTargets = new Set((observed.hostPaths ?? []).filter(entry => entry.outcome === 'absent').map(entry => entry.targetId));
   const invisible = [...new Set([...absentTargets, ...(observed.hostWrite?.outcome === 'absent' ? ['host-write'] : [])])];
@@ -276,16 +281,12 @@ export function removeContainer(docker, containerId, dockerPrefix = []) {
   return true;
 }
 
-export function assertCatalogCoversHost(catalog, adapterRoot) {
-  const denied = Object.values(catalog.deniedHostPaths ?? {}).map(path => String(path).replaceAll('\\', '/').toLowerCase());
+export function assertCatalogCoversHost(catalog, adapterRoot, home = homedir()) {
+  const denied = Object.values(catalog.deniedHostPaths ?? {}).filter(path => typeof path === 'string' && path.trim()).map(path => canonicalSource(path));
   if (!denied.length) throw Error('The maintainer catalog must deny the host paths that the isolated run must not see.');
-  const covered = target => {
-    const value = String(target).replaceAll('\\', '/').toLowerCase();
-    return denied.some(path => value.startsWith(path) || path.startsWith(value));
-  };
+  const covered = target => denied.some(path => path === canonicalSource(target) || pathIsInside(path, canonicalSource(target)));
   if (!covered(adapterRoot)) throw Error('The maintainer catalog must deny the control plane root.');
-  const home = process.env.USERPROFILE ?? '';
-  if (home && !covered(home)) throw Error('The maintainer catalog must deny the home directory.');
+  if (!covered(home)) throw Error('The maintainer catalog must deny the home directory.');
   return true;
 }
 
@@ -423,7 +424,8 @@ export function createReadinessIssuer(options = {}) {
           container,
           containerMounts: run.probe?.observations?.containerMounts ?? [],
           probeProgram: observedProgramHash,
-          dockerBinary: observedDockerHash
+          dockerBinary: observedDockerHash,
+          sourceMapper: options.adapter.sourceMapper
         });
       } catch (error) {
         return fail(String(error && error.message ? error.message : error));

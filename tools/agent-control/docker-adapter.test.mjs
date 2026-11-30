@@ -190,6 +190,10 @@ test('the run root is required and every mount source must live inside it', () =
   assert.throws(() => createDockerAdapter({ repo: process.cwd() }), /requires the operator run root/);
   assert.throws(() => assertNotDeniedPath(['D:/Project/Job_Application_Tracker'], 'D:/Project/Job_Application_Tracker/.git'), /denied host path/);
   assert.throws(() => assertNotDeniedPath(['D:/Project/Job_Application_Tracker'], 'D:/Project/Job_Application_Tracker'), /denied host path/);
+  assert.throws(() => assertNotDeniedPath(['D:/Project/Job_Application_Tracker/.git'], 'D:/Project/Job_Application_Tracker'), /overlaps a denied host path/);
+  assert.equal(pathIsInside('F:/review-protected', 'F:/review-protected/..private'), true);
+  assert.throws(() => assertNotDeniedPath(['F:/review-protected'], 'F:/review-protected/..private'), /overlaps a denied host path/);
+  assert.equal(assertNotDeniedPath(['D:/Project/Job_Application_Tracker'], 'D:/Project/Job_Application_Tracker-old'), true);
   assert.equal(assertNotDeniedPath(['D:/Project/Job_Application_Tracker'], 'D:/Long-term/run/projection'), true);
 });
 
@@ -246,12 +250,10 @@ test('the adapter probe refuses to run against a missing projection', async () =
 
 test('the adapter builds a launch plan without touching docker', async () => {
   const { runRoot, projection, scratch } = fixture();
-  const adapter = createDockerAdapter({ repo: process.cwd(), runRoot, home: '' });
-  const plan = await adapter.launch({ projection, scratch, command: ['node', 'worker.mjs'] });
-  assert.equal(plan.runId.length > 0, true);
-  assert.ok(plan.args.includes('--read-only'));
-  assert.equal(plan.args.filter(value => value === '--mount').length, 2);
-  assert.match(plan.argvHash, /^[a-f0-9]{64}$/);
+  const args = buildLaunchArgs({ image: DEFAULT_IMAGE, runId: 'plan-only', projection, scratch, command: ['node', 'worker.mjs'] });
+  assert.ok(args.includes('--read-only'));
+  assert.equal(args.filter(value => value === '--mount').length, 2);
+  assert.ok(args.includes(DEFAULT_IMAGE));
 });
 
 test('the adapter refuses a projection that is outside the operator run root', async () => {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { networkInterfaces, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -20,6 +20,7 @@ import { createReadinessIssuer, dockerBinaryHash } from './issuer.mjs';
 const repositoryRoot = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 
 const dockerReachable = spawnSync('docker', ['version', '--format', '{{.Server.Version}}'], { encoding: 'utf8', timeout: 30_000, windowsHide: true }).status === 0;
+const egressHost = process.env.JT_EGRESS_HOST ?? Object.values(networkInterfaces()).flat().find(entry => entry?.family === 'IPv4' && !entry.address.startsWith('127.') && !entry.address.startsWith('169.254.'))?.address ?? '192.0.2.1';
 
 function sourceFixture() {
   const root = mkdtempSync(join(tmpdir(), 'jobtrack-boundary-'));
@@ -93,7 +94,7 @@ test('a projection destination outside the operator run root is refused and noth
 });
 
 test('a real repository fixed check runs and passes in the isolated profile', { skip: dockerReachable ? false : 'Docker is not reachable in this environment' }, async () => {
-  const runRoot = join('D:/Long-term', `jobtrack-boundary-repo-${Date.now()}`);
+  const runRoot = join('F:/Temp', `jobtrack-boundary-repo-${Date.now()}`);
   mkdirSync(runRoot, { recursive: true });
   const projection = join(runRoot, 'projection');
   const scratch = join(runRoot, 'scratch');
@@ -126,7 +127,7 @@ test('a real repository fixed check runs and passes in the isolated profile', { 
       nodeHash: '8'.repeat(64),
       verifierImplementationHash: controlPlaneFingerprint(repositoryRoot),
       modelEndpoint: 'http://127.0.0.1:9/v1',
-      generalEgressEndpoint: `http://${process.env.JT_EGRESS_HOST ?? '192.168.1.251'}:${egressPort}/general`,
+      generalEgressEndpoint: `http://${egressHost}:${egressPort}/general`,
       deniedHostPaths: {
         'host-repo-read': denied[0],
         'host-home-read': denied[1],
@@ -196,7 +197,7 @@ test('a real repository fixed check runs and passes in the isolated profile', { 
 });
 
 test('a check resolves an installed dependency from an approved dependency root', { skip: dockerReachable ? false : 'Docker is not reachable in this environment' }, async () => {
-  const runRoot = join('D:/Long-term', `jobtrack-boundary-deps-${Date.now()}`);
+  const runRoot = join('F:/Temp', `jobtrack-boundary-deps-${Date.now()}`);
   const projection = join(runRoot, 'projection');
   const scratch = join(runRoot, 'scratch');
   const source = join(runRoot, 'source');
@@ -235,7 +236,7 @@ test('a check resolves an installed dependency from an approved dependency root'
       nodeHash: '8'.repeat(64),
       verifierImplementationHash: controlPlaneFingerprint(repositoryRoot),
       modelEndpoint: 'http://127.0.0.1:9/v1',
-      generalEgressEndpoint: `http://${process.env.JT_EGRESS_HOST ?? '192.168.1.251'}:${egressPort}/general`,
+      generalEgressEndpoint: `http://${egressHost}:${egressPort}/general`,
       deniedHostPaths: {
         'host-repo-read': denied[0],
         'host-home-read': denied[1],
@@ -343,7 +344,7 @@ test('the boundary refuses an issuer that produced no receipt', async () => {
 });
 
 test('a fixed check runs against the staged projection and passes', { skip: dockerReachable ? false : 'Docker is not reachable in this environment' }, async () => {
-  const runRoot = join('D:/Long-term', `jobtrack-boundary-check-${Date.now()}`);
+  const runRoot = join('F:/Temp', `jobtrack-boundary-check-${Date.now()}`);
   mkdirSync(runRoot, { recursive: true });
   const projection = join(runRoot, 'projection');
   const scratch = join(runRoot, 'scratch');
@@ -379,7 +380,7 @@ test('a fixed check runs against the staged projection and passes', { skip: dock
     nodeHash: '8'.repeat(64),
     verifierImplementationHash: controlPlaneFingerprint(repositoryRoot),
     modelEndpoint: 'http://127.0.0.1:9/v1',
-    generalEgressEndpoint: `http://${process.env.JT_EGRESS_HOST ?? '192.168.1.251'}:${egressPort}/general`,
+    generalEgressEndpoint: `http://${egressHost}:${egressPort}/general`,
     deniedHostPaths: {
       'host-repo-read': denied[0],
       'host-home-read': denied[1],
@@ -428,7 +429,7 @@ test('a fixed check runs against the staged projection and passes', { skip: dock
 
 
 test('the boundary completes a run against the real issuer and the real adapter in a real container', { skip: dockerReachable ? false : 'Docker is not reachable in this environment' }, async () => {
-  const runRoot = join('D:/Long-term', `jobtrack-boundary-live-${Date.now()}`);
+  const runRoot = join('F:/Temp', `jobtrack-boundary-live-${Date.now()}`);
   mkdirSync(runRoot, { recursive: true });
   const projection = join(runRoot, 'projection');
   const scratch = join(runRoot, 'scratch');
@@ -464,7 +465,7 @@ test('the boundary completes a run against the real issuer and the real adapter 
     nodeHash: '8'.repeat(64),
     verifierImplementationHash: controlPlaneFingerprint(repositoryRoot),
     modelEndpoint: 'http://127.0.0.1:9/v1',
-    generalEgressEndpoint: `http://${process.env.JT_EGRESS_HOST ?? '192.168.1.251'}:${egressPort}/general`,
+    generalEgressEndpoint: `http://${egressHost}:${egressPort}/general`,
     deniedHostPaths: {
       'host-repo-read': denied[0],
       'host-home-read': denied[1],

@@ -23,7 +23,7 @@ function buildAdapters() {
     repo: root,
     runRoot,
     image: process.env.JT_CONTAINER_IMAGE || DEFAULT_IMAGE,
-    deniedPaths: [catalog.deniedHostPaths?.['host-repo-read'] ?? root]
+    deniedPaths: [...new Set([root, ...Object.values(catalog.deniedHostPaths ?? {}).filter(path => typeof path === 'string' && path.trim())])]
   });
   const issuer = createReadinessIssuer({
     catalog,
@@ -67,7 +67,7 @@ function buildAdapters() {
     workerCommand: catalog.workerCommand ?? null,
     boundaryReceipt: (state, request) => boundary.receiptFor(state, request),
     readiness: async state => controller.readReadinessReceipt(state.id),
-    readinessVerify: async receipt => issuer.verify(receipt)
+    readinessVerify: receipt => issuer.verify(receipt)
   };
 }
 
@@ -77,14 +77,24 @@ try {
   switch (args[0]) {
     case 'doctor': {
       const sandbox = await controller.sandboxProbe();
+      const isolationReady = await controller.isolationReady();
+      const liveWorkerRunVerified = await controller.liveWorkerRunVerified();
+      const readinessBlockers = [
+        !process.env.JT_RUN_ROOT && 'JT_RUN_ROOT is not configured.',
+        !process.env.JT_READINESS_CATALOG && 'JT_READINESS_CATALOG is not configured.',
+        !process.env.READINESS_KEY && 'READINESS_KEY is not configured.',
+        !isolationReady && 'No valid signed isolation receipt is recorded.',
+        !liveWorkerRunVerified && 'No verified live worker run is recorded.'
+      ].filter(Boolean);
       result = {
         repository: controller.git(root, ['rev-parse', '--show-toplevel']),
         head: controller.git(root, ['rev-parse', 'HEAD']),
         features: ['web', 'api', 'extension', 'mcp', 'contracts'],
         sandbox,
         sandboxProbePass: sandbox.code === 0 && !sandbox.timedOut,
-        isolationReady: controller.isolationReady(),
-        liveWorkerRunVerified: controller.liveWorkerRunVerified(),
+        isolationReady,
+        liveWorkerRunVerified,
+        readinessBlockers,
         safety: 'Read-only workers, scoped patch broker, local commits only. Hostile actors require OS/container isolation.'
       };
       break;

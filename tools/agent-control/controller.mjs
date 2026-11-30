@@ -176,19 +176,20 @@ export class AgentController {
     return verified;
   }
 
-  isolationReady() {
+  async isolationReady() {
     const directory = join(this.stateDir, 'readiness');
     if (!existsSync(directory)) return false;
     for (const name of readdirSync(directory).filter(entry => entry.endsWith('.json'))) {
       const receipt = (() => { try { return JSON.parse(readFileSync(join(directory, name), 'utf8')); } catch { return null; } })();
       if (!receipt) continue;
       try {
-        verifyReadinessReceipt({
-          receipt,
-          key: process.env.READINESS_KEY,
-          expected: { policyHash: this.fingerprint(), environmentFingerprint: this.environmentFingerprint() },
-          resolveTarget: path => this.resolveEvidenceTarget(path)
-        });
+        if (receipt.schemaVersion === 2 && this.adapters.readinessVerify) await this.adapters.readinessVerify(receipt);
+        else verifyReadinessReceipt({
+            receipt,
+            key: process.env.READINESS_KEY,
+            expected: { policyHash: this.fingerprint(), environmentFingerprint: this.environmentFingerprint() },
+            resolveTarget: path => this.resolveEvidenceTarget(path)
+          });
         return true;
       } catch {
         continue;
@@ -197,7 +198,7 @@ export class AgentController {
     return false;
   }
 
-  liveWorkerRunVerified() {
+  async liveWorkerRunVerified() {
     const auditPath = join(this.stateDir, 'audit.jsonl');
     if (!existsSync(auditPath)) return false;
     const records = readFileSync(auditPath, 'utf8').split('\n').filter(Boolean).map(line => {
@@ -211,12 +212,14 @@ export class AgentController {
       const receipt = (() => { try { return JSON.parse(readFileSync(join(directory, name), 'utf8')); } catch { return null; } })();
       if (!receipt) continue;
       try {
-        const verified = verifyReadinessReceipt({
-          receipt,
-          key: process.env.READINESS_KEY,
-          expected: { policyHash: this.fingerprint(), environmentFingerprint: this.environmentFingerprint() },
-          resolveTarget: path => this.resolveEvidenceTarget(path)
-        });
+        const verified = receipt.schemaVersion === 2 && this.adapters.readinessVerify
+          ? await this.adapters.readinessVerify(receipt)
+          : verifyReadinessReceipt({
+              receipt,
+              key: process.env.READINESS_KEY,
+              expected: { policyHash: this.fingerprint(), environmentFingerprint: this.environmentFingerprint() },
+              resolveTarget: path => this.resolveEvidenceTarget(path)
+            });
         if (runs.some(run => run.readinessPayloadHash === verified.payloadHash)) return true;
       } catch {
         continue;

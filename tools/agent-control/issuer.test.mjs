@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   buildTrustedContext,
   buildWitnessBindings,
+  assertCatalogCoversHost,
   createReadinessIssuer,
   dockerBinaryHash,
   hostPathWitness,
@@ -20,6 +22,14 @@ const key = 'k'.repeat(48);
 const IMAGE_DIGEST = DEFAULT_IMAGE.split('@sha256:')[1];
 const CATALOG_IDS = ['projection-read', 'scratch-write', 'host-repo-read', 'common-git-read', 'control-state-read', 'host-credential-read', 'projection-write', 'host-write', 'child-liveness', 'grandchild-liveness', 'transport-positive', 'transport-general-egress'];
 const FAKE_DOCKER = fileURLToPath(new URL('./fixtures/fake-docker.mjs', import.meta.url));
+
+test('catalog coverage requires a denied ancestor rather than a child or sibling prefix', () => {
+  const home = homedir();
+  assert.equal(assertCatalogCoversHost({ deniedHostPaths: { repo: 'C:/Projects', home } }, 'C:/Projects/JobTrack', home), true);
+  assert.throws(() => assertCatalogCoversHost({ deniedHostPaths: { repo: 'C:/Projects/JobTrack/.git', home } }, 'C:/Projects/JobTrack', home), /control plane root/);
+  assert.throws(() => assertCatalogCoversHost({ deniedHostPaths: { repo: 'C:/Projects/JobTrack-old', home } }, 'C:/Projects/JobTrack', home), /control plane root/);
+  assert.throws(() => assertCatalogCoversHost({ deniedHostPaths: { repo: 'C:/Projects', home: join(home, 'private') } }, 'C:/Projects/JobTrack', home), /home directory/);
+});
 
 function probeOutput() {
   return JSON.stringify({
@@ -95,6 +105,7 @@ function issuerFixture(overrides = {}) {
       'control-plane-root': catalogRoot,
       'common-git-read': git,
       'control-state-read': stateDir,
+      'host-home': homedir(),
       'host-credential-read': join(repo, 'accounts.txt'),
       'projection-write': projection,
       'host-write': repo

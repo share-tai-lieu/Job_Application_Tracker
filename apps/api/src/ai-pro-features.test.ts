@@ -160,6 +160,9 @@ test('Cover Letter: generates personalized letter in Vietnamese and English', as
   assert.ok(viLetter.coverLetter.includes('Nguyen Thi Huong'));
   assert.ok(viLetter.coverLetter.includes('Fintech Solutions'));
   assert.ok(viLetter.coverLetter.includes('Lead UI/UX Designer'));
+  assert.ok(viLetter.coverLetter.includes('[Bổ sung trách nhiệm, hành động và kết quả cụ thể mà bạn có thể xác nhận]'));
+  assert.ok(!viLetter.coverLetter.includes('đóng góp hiệu quả vào các mục tiêu'));
+  assert.ok(!viLetter.coverLetter.includes('môi trường làm việc chuyên nghiệp'));
   assert.ok(viLetter.shortPitch.includes('Nguyen Thi Huong'));
   assert.ok(viLetter.highlights.length >= 3);
 
@@ -176,6 +179,8 @@ test('Cover Letter: generates personalized letter in Vietnamese and English', as
   const enLetter = await enRes.json() as CoverLetterResultDTO;
   assert.ok(enLetter.coverLetter.includes('Dear Hiring Team at Global Software Inc'));
   assert.ok(enLetter.coverLetter.includes('Nguyen Thi Huong'));
-  assert.ok(enLetter.coverLetter.includes('huong.nguyen@example.com'));
+  assert.ok(enLetter.coverLetter.includes('[Add a specific responsibility, action, and result that you can verify]'));
+  assert.ok(!enLetter.coverLetter.includes('proven track record'));
+  assert.ok(!enLetter.coverLetter.includes('huong.nguyen@example.com'));
   assert.ok(enLetter.shortPitch.includes('Global Software Inc'));
 });

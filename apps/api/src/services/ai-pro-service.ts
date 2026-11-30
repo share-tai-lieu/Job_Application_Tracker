@@ -296,41 +296,40 @@ export class AiProService {
     options: { language?: 'vi' | 'en'; tone?: string } = {}
   ): Promise<CoverLetterResult> {
     const isEn = options.language === 'en';
-    const candidateName = profile?.fullName || (isEn ? 'Applicant' : 'Ứng viên');
-    const candidateEmail = profile?.email || 'email@example.com';
-    const candidatePhone = profile?.phone || '(+84) 9xx xxx xxx';
-    const candidateSkills = profile?.skills?.length ? profile.skills.join(', ') : (isEn ? 'relevant domain experience' : 'kinh nghiệm chuyên môn liên quan');
-    const company = jd.company || (isEn ? 'Your Company' : 'Quý công ty');
-    const position = jd.position || (isEn ? 'the open position' : 'vị trí tuyển dụng');
+    const candidateName = profile?.fullName || (isEn ? '[Your name]' : '[Tên của bạn]');
+    const candidateSkills = profile?.skills?.length ? profile.skills.join(', ') : (isEn ? '[skills you can verify]' : '[kỹ năng bạn có thể xác nhận]');
+    const company = jd.company || (isEn ? '[Company name]' : '[Tên công ty]');
+    const position = jd.position || (isEn ? '[Target position]' : '[Vị trí ứng tuyển]');
 
     let coverLetter = '';
     let shortPitch = '';
 
     if (isEn) {
       coverLetter = `Dear Hiring Team at ${company},\n\n` +
-        `I am writing to express my strong interest in the ${position} position at ${company}. With my background in ${candidateSkills} and a proven track record of delivering measurable results, I am confident in my ability to make an immediate, positive impact on your team.\n\n` +
-        `Throughout my career, I have dedicated myself to solving core challenges and continuously optimizing processes. What excites me most about ${company} is your commitment to high standards and sustainable growth. My experience aligning with your requirements positions me well to help drive your upcoming goals.\n\n` +
-        `I would welcome the opportunity to discuss how my skill set and dedication can contribute to ${company}'s ongoing success.\n\n` +
+        `I am applying for the ${position} position. The skills listed in my profile include ${candidateSkills}.\n\n` +
+        `Relevant example: [Add a specific responsibility, action, and result that you can verify].\n\n` +
+        `Why this role interests me: [Add a reason based on information you have reviewed].\n\n` +
+        `I would welcome the opportunity to discuss my experience and the role.\n\n` +
         `Thank you for your time and consideration.\n\n` +
-        `Sincerely,\n${candidateName}\n${candidatePhone} | ${candidateEmail}`;
+        `Sincerely,\n${candidateName}`;
 
-      shortPitch = `Hi Hiring Team, I recently noticed your opening for ${position} at ${company}. With proven expertise in ${candidateSkills}, I believe my background aligns closely with what you are seeking. I would love to connect and share how I can contribute!`;
+      shortPitch = `Hi Hiring Team, I am interested in the ${position} role at ${company}. [Add one relevant example from your experience.] I would be glad to share my CV for your review. — ${candidateName}`;
     } else {
       coverLetter = `Kính gửi: Bộ phận Tuyển dụng & Ban Lãnh đạo ${company},\n\n` +
-        `Tôi tên là ${candidateName}. Tôi viết thư này để bày tỏ nguyện vọng được ứng tuyển vào vị trí ${position} tại ${company}.\n\n` +
-        `Với nền tảng chuyên môn vững chắc về ${candidateSkills}, cùng kinh nghiệm giải quyết các bài toán thực tế và tinh thần trách nhiệm cao, tôi tin rằng mình có thể nhanh chóng hòa nhập và đóng góp hiệu quả vào các mục tiêu phát triển của quý công ty.\n\n` +
-        `Qua tìm hiểu, tôi đặc biệt ấn tượng với định hướng phát triển cũng như môi trường làm việc chuyên nghiệp tại ${company}. Tôi mong muốn có cơ hội được tham gia trực tiếp vào việc nâng cao hiệu quả vận hành và tạo ra những giá trị bền vững cho doanh nghiệp.\n\n` +
-        `Tôi rất mong có cơ hội được trao đổi chi tiết hơn trong một buổi phỏng vấn trực tiếp hoặc online cùng quý công ty.\n\n` +
+        `Tôi tên là ${candidateName}, ứng tuyển vào vị trí ${position}. Các kỹ năng trong hồ sơ của tôi gồm: ${candidateSkills}.\n\n` +
+        `Ví dụ kinh nghiệm liên quan: [Bổ sung trách nhiệm, hành động và kết quả cụ thể mà bạn có thể xác nhận].\n\n` +
+        `Lý do quan tâm tới vị trí này: [Bổ sung thông tin bạn đã tự tìm hiểu].\n\n` +
+        `Tôi mong có cơ hội trao đổi thêm về kinh nghiệm và yêu cầu của vị trí.\n\n` +
         `Xin chân thành cảm ơn quý công ty đã dành thời gian xem xét hồ sơ của tôi.\n\n` +
-        `Trân trọng,\n${candidateName}\nSố điện thoại: ${candidatePhone}\nEmail: ${candidateEmail}`;
+        `Trân trọng,\n${candidateName}`;
 
-      shortPitch = `Kính chào anh/chị tuyển dụng tại ${company}, em là ${candidateName}. Em có kinh nghiệm thực chiến về ${candidateSkills} và rất quan tâm đến vị trí ${position}. Em xin phép gửi CV ứng tuyển và rất mong có cơ hội được trao đổi thêm cùng anh/chị!`;
+      shortPitch = `Kính chào anh/chị tuyển dụng tại ${company}, tôi là ${candidateName} và quan tâm tới vị trí ${position}. [Bổ sung một ví dụ kinh nghiệm liên quan mà bạn có thể xác nhận.] Tôi xin gửi CV để anh/chị tham khảo.`;
     }
 
     const highlights = [
-      `Cá nhân hóa theo đúng vị trí "${position}" tại ${company}`,
-      `Nhấn mạnh các thế mạnh cốt lõi: ${candidateSkills}`,
-      `Văn phong chuyên nghiệp, chuẩn mực chuẩn tuyển dụng ATS`
+      `Vị trí ứng tuyển: ${position}`,
+      `Công ty: ${company}`,
+      isEn ? 'Add and verify your own experience before using' : 'Bổ sung và xác nhận trải nghiệm của bạn trước khi dùng'
     ];
 
     return {

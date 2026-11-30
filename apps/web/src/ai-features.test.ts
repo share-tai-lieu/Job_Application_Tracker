@@ -96,7 +96,7 @@ describe('aiRepository ATS match and Cover letter generation', () => {
     expect(res.keywordBreakdown.length).toBeGreaterThan(0);
   });
 
-  it('generateCoverLetter creates bilingual tailored cover letters and pitches', async () => {
+  it('generateCoverLetter creates bilingual drafts with placeholders for candidate-verified details', async () => {
     vi.stubGlobal('localStorage', mockStorage);
     await profileRepository.save({
       fullName: 'Pham Thu Thao',
@@ -114,6 +114,9 @@ describe('aiRepository ATS match and Cover letter generation', () => {
     expect(viLetter.coverLetter).toContain('Pham Thu Thao');
     expect(viLetter.coverLetter).toContain('MoMo');
     expect(viLetter.coverLetter).toContain('Senior Product Manager');
+    expect(viLetter.coverLetter).toContain('[Bổ sung trách nhiệm, hành động và kết quả cụ thể mà bạn có thể xác nhận]');
+    expect(viLetter.coverLetter).not.toContain('đóng góp hiệu quả vào các mục tiêu');
+    expect(viLetter.coverLetter).not.toContain('chuẩn ATS');
     expect(viLetter.shortPitch).toContain('Pham Thu Thao');
     expect(viLetter.highlights.length).toBeGreaterThan(0);
 
@@ -124,6 +127,9 @@ describe('aiRepository ATS match and Cover letter generation', () => {
     });
     expect(enLetter.coverLetter).toContain('Dear Hiring Team at Shopee');
     expect(enLetter.coverLetter).toContain('Pham Thu Thao');
+    expect(enLetter.coverLetter).toContain('[Add a specific responsibility, action, and result that you can verify]');
+    expect(enLetter.coverLetter).not.toContain('proven track record');
+    expect(enLetter.coverLetter).not.toContain('sustainable growth');
     expect(enLetter.shortPitch).toContain('Lead Technical PM');
     expect(enLetter.highlights.length).toBeGreaterThan(0);
   });

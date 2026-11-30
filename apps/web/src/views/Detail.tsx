@@ -156,7 +156,7 @@ export default function Detail({
           aria-controls="ai-panel"
           onClick={() => onTab('ai')}
         >
-          <Sparkles size={14} />Trợ lý AI & ATS
+          <Sparkles size={14} />Hỗ trợ ứng tuyển
         </button>
       </div>
 
@@ -276,9 +276,7 @@ export default function Detail({
         </section>
       )}
 
-      {tab === 'ai' && (
-        <AiAssistantPanel app={app} notify={notify} />
-      )}
+      <AiAssistantPanel key={app.id} app={app} notify={notify} hidden={tab !== 'ai'} />
 
 
 

@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import {
   Sparkles,
-  CheckCircle2,
-  AlertTriangle,
   Copy,
   Check,
   RefreshCw,
@@ -10,54 +8,45 @@ import {
   Info,
   FileText,
   Send,
-  Award
+  BookOpen
 } from 'lucide-react';
 import type { Application } from '../domain';
 import { aiRepository } from '../data';
-import type { AtsMatchResultDTO, CoverLetterResultDTO } from '@jobtrack/contract';
+import type { CoverLetterResultDTO } from '@jobtrack/contract';
 import { Button } from './ui';
 
 export default function AiAssistantPanel({
   app,
-  notify
+  notify,
+  hidden = false
 }: {
   app: Application;
   notify?: (message: string, isError?: boolean) => void;
+  hidden?: boolean;
 }) {
-  const [atsResult, setAtsResult] = useState<AtsMatchResultDTO | null>(null);
-  const [atsLoading, setAtsLoading] = useState(false);
-  const [atsError, setAtsError] = useState('');
-
   const [letterResult, setLetterResult] = useState<CoverLetterResultDTO | null>(null);
   const [letterLoading, setLetterLoading] = useState(false);
   const [letterError, setLetterError] = useState('');
   const [language, setLanguage] = useState<'vi' | 'en'>('vi');
+  const [retryLanguage, setRetryLanguage] = useState<'vi' | 'en' | null>(null);
+  const [draftLetter, setDraftLetter] = useState('');
+  const [draftPitch, setDraftPitch] = useState('');
 
   const [copiedLetter, setCopiedLetter] = useState(false);
   const [copiedPitch, setCopiedPitch] = useState(false);
+  const letterDraftChanged = Boolean(letterResult && (draftLetter !== letterResult.coverLetter || draftPitch !== letterResult.shortPitch));
 
-  async function handleAnalyzeAts() {
-    setAtsLoading(true);
-    setAtsError('');
-    try {
-      const res = await aiRepository.analyzeAtsMatch({
-        company: app.company,
-        position: app.position,
-        notes: app.jobDescription || app.notes || ''
-      });
-      setAtsResult(res);
-    } catch (err) {
-      const msg = (err as Error).message || 'Không thể phân tích độ phù hợp ATS.';
-      setAtsError(msg);
-      notify?.(msg, true);
-    } finally {
-      setAtsLoading(false);
-    }
+  function openResumeComparison() {
+    const query = new URLSearchParams({ appId: app.id });
+    location.hash = `f/resumeOptimizer?${query}`;
   }
 
   async function handleGenerateCoverLetter(lang = language) {
+    if (letterLoading) return;
+    if (letterDraftChanged && !window.confirm('Tạo bản nháp mới sẽ thay nội dung bạn đã chỉnh sửa. Tiếp tục?')) return;
     setLetterLoading(true);
     setLetterError('');
+    setRetryLanguage(lang);
     try {
       const res = await aiRepository.generateCoverLetter({
         company: app.company,
@@ -66,6 +55,10 @@ export default function AiAssistantPanel({
         language: lang
       });
       setLetterResult(res);
+      setDraftLetter(res.coverLetter);
+      setDraftPitch(res.shortPitch);
+      setLanguage(lang);
+      setRetryLanguage(null);
     } catch (err) {
       const msg = (err as Error).message || 'Không thể tạo thư ứng tuyển.';
       setLetterError(msg);
@@ -73,6 +66,15 @@ export default function AiAssistantPanel({
     } finally {
       setLetterLoading(false);
     }
+  }
+
+  function handleLanguageSelection(lang: 'vi' | 'en') {
+    if (!letterResult) {
+      setLanguage(lang);
+      if (letterError) setRetryLanguage(lang);
+      return;
+    }
+    if (language !== lang) void handleGenerateCoverLetter(lang);
   }
 
   async function copyToClipboard(text: string, type: 'letter' | 'pitch') {
@@ -91,23 +93,16 @@ export default function AiAssistantPanel({
     }
   }
 
-  function getScoreColorClass(score: number): string {
-    if (score >= 80) return 'score-excellent';
-    if (score >= 65) return 'score-good';
-    if (score >= 50) return 'score-fair';
-    return 'score-low';
-  }
-
   return (
-    <div className="ai-assistant-container" role="tabpanel" id="ai-panel" aria-labelledby="ai-tab">
+    <div className="ai-assistant-container" role="tabpanel" id="ai-panel" aria-labelledby="ai-tab" hidden={hidden}>
       <div className="ai-header-banner">
         <div className="ai-header-icon">
           <Sparkles size={24} />
         </div>
         <div>
-          <h2>Trợ lý AI & ATS Thông minh</h2>
+          <h2>Hỗ trợ ứng tuyển</h2>
           <p>
-            Tự động đối chiếu kỹ năng trong hồ sơ ứng viên với yêu cầu của vị trí <strong>{app.position}</strong> tại <strong>{app.company}</strong>, đề xuất chiến lược tối ưu và soạn thảo thư ứng tuyển chuyên nghiệp.
+            Soạn bản nháp thư để bạn rà soát và mở công cụ đối chiếu CV với mô tả của vị trí <strong>{app.position}</strong> tại <strong>{app.company}</strong>.
           </p>
         </div>
       </div>
@@ -116,135 +111,44 @@ export default function AiAssistantPanel({
         <section className="ai-card ats-analyzer-card">
           <div className="ai-card-header">
             <div>
-              <h3>Phân tích Độ phù hợp ATS</h3>
-              <p>Đối chiếu từ khóa kỹ năng giữa CV và mô tả công việc</p>
+              <h3>Đối chiếu CV với JD</h3>
+              <p>So sánh cụm từ trong CV bạn cung cấp với mô tả công việc.</p>
             </div>
-            {atsResult && (
-              <Button kind="ghost" disabled={atsLoading} onClick={handleAnalyzeAts}>
-                <RefreshCw size={14} className={atsLoading ? 'spin' : ''} />
-                Phân tích lại
-              </Button>
-            )}
           </div>
 
-          {!atsResult && !atsLoading && (
-            <div className="ai-cta-placeholder">
-              <p>
-                Hệ thống sẽ quét các kỹ năng công nghệ trong hồ sơ cá nhân của bạn, so khớp với tiêu chuẩn tuyển dụng và tính toán tỷ lệ tương thích.
-              </p>
-              {atsError && <p className="ai-error-text">{atsError}</p>}
-              <Button onClick={handleAnalyzeAts}>
-                <Sparkles size={16} />
-                Chạy phân tích ATS ngay
+          <div className="ai-cta-placeholder">
+            <p>
+              Chọn hoặc tải CV trong công cụ. Kết quả chỉ cho biết cụm từ xuất hiện trong hai văn bản; không chấm điểm ATS hay dự đoán kết quả tuyển dụng.
+            </p>
+            <Button onClick={openResumeComparison}>
+                <FileText size={16} />
+                Mở đối chiếu CV & JD
               </Button>
-            </div>
-          )}
-
-          {atsLoading && (
-            <div className="ai-loading-box">
-              <LoaderCircle size={28} className="spin" />
-              <p>Đang phân tích từ khóa và tính điểm tương thích ATS...</p>
-            </div>
-          )}
-
-          {atsResult && !atsLoading && (
-            <div className="ats-results-view">
-              <div className="ats-score-row">
-                <div className={`ats-score-badge ${getScoreColorClass(atsResult.score)}`}>
-                  <span className="ats-score-number">{atsResult.score}</span>
-                  <span className="ats-score-unit">/100</span>
-                </div>
-                <div className="ats-fit-summary">
-                  <h4>Đánh giá: <span className="ats-fit-label">{atsResult.overallFit}</span></h4>
-                  <p>
-                    Khớp {atsResult.matchedSkills.length} trên tổng số {atsResult.matchedSkills.length + atsResult.missingSkills.length} kỹ năng quan trọng được nhận diện từ JD.
-                  </p>
-                </div>
-              </div>
-
-              <div className="ats-skills-breakdown">
-                <div className="skills-column">
-                  <h5>
-                    <CheckCircle2 size={16} className="text-success" />
-                    Kỹ năng đã có ({atsResult.matchedSkills.length})
-                  </h5>
-                  <div className="skills-tags">
-                    {atsResult.matchedSkills.length > 0 ? (
-                      atsResult.matchedSkills.map(skill => (
-                        <span key={skill} className="skill-chip skill-chip-matched">
-                          {skill}
-                        </span>
-                      ))
-                    ) : (
-                      <span className="skill-chip-empty">Chưa tìm thấy kỹ năng khớp trực tiếp trong hồ sơ</span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="skills-column">
-                  <h5>
-                    <AlertTriangle size={16} className="text-warning" />
-                    Kỹ năng cần bổ sung ({atsResult.missingSkills.length})
-                  </h5>
-                  <div className="skills-tags">
-                    {atsResult.missingSkills.length > 0 ? (
-                      atsResult.missingSkills.map(skill => (
-                        <span key={skill} className="skill-chip skill-chip-missing">
-                          {skill}
-                        </span>
-                      ))
-                    ) : (
-                      <span className="skill-chip-empty">Hồ sơ đã bao phủ đầy đủ các kỹ năng cốt lõi</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {atsResult.recommendations.length > 0 && (
-                <div className="ats-recommendations-box">
-                  <h5>Khuyến nghị tối ưu hồ sơ</h5>
-                  <ul>
-                    {atsResult.recommendations.map((rec, idx) => (
-                      <li key={idx}>{rec}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <div className="ai-disclaimer">
-                <Info size={14} />
-                <span>
-                  Điểm ATS mang tính chất tham khảo dựa trên đối chiếu từ khóa giữa JD và Hồ sơ ứng viên, không thay thế cho quyết định tuyển dụng thực tế.
-                </span>
-              </div>
-            </div>
-          )}
+          </div>
         </section>
 
-        <section className="ai-card cover-letter-card">
+        <section className="ai-card cover-letter-card" aria-busy={letterLoading}>
           <div className="ai-card-header">
             <div>
-              <h3>Thư ứng tuyển may đo (Cover Letter)</h3>
-              <p>Tạo thư trang trọng và tin nhắn ngắn gửi trực tiếp cho Nhà tuyển dụng</p>
+              <h3>Bản nháp thư ứng tuyển</h3>
+              <p>Mẫu thư có chỗ để bạn tự thêm trải nghiệm và lý do ứng tuyển đã kiểm chứng.</p>
             </div>
             <div className="lang-toggle-group">
               <button
                 type="button"
                 className={`lang-btn ${language === 'vi' ? 'active' : ''}`}
-                onClick={() => {
-                  setLanguage('vi');
-                  if (letterResult) void handleGenerateCoverLetter('vi');
-                }}
+                aria-pressed={language === 'vi'}
+                disabled={letterLoading}
+                onClick={() => handleLanguageSelection('vi')}
               >
                 Tiếng Việt
               </button>
               <button
                 type="button"
                 className={`lang-btn ${language === 'en' ? 'active' : ''}`}
-                onClick={() => {
-                  setLanguage('en');
-                  if (letterResult) void handleGenerateCoverLetter('en');
-                }}
+                aria-pressed={language === 'en'}
+                disabled={letterLoading}
+                onClick={() => handleLanguageSelection('en')}
               >
                 English
               </button>
@@ -254,12 +158,12 @@ export default function AiAssistantPanel({
           {!letterResult && !letterLoading && (
             <div className="ai-cta-placeholder">
               <p>
-                Sử dụng thông tin liên hệ, kỹ năng nổi bật và kinh nghiệm từ hồ sơ cá nhân của bạn để tạo ra một bức thư ứng tuyển chỉn chu, phù hợp với văn hóa của <strong>{app.company}</strong>.
+                Tạo mẫu theo công ty <strong>{app.company}</strong> và vị trí <strong>{app.position}</strong>. Nội dung không được gửi đi; hãy điền ví dụ thật và kiểm tra lại trước khi sử dụng.
               </p>
-              {letterError && <p className="ai-error-text">{letterError}</p>}
-              <Button onClick={() => void handleGenerateCoverLetter(language)}>
+              {letterError && <p className="ai-error-text" role="alert">{letterError}</p>}
+              <Button onClick={() => void handleGenerateCoverLetter(retryLanguage || language)}>
                 <FileText size={16} />
-                Soạn thư ứng tuyển ngay
+                {letterError ? `Thử lại (${retryLanguage === 'en' ? 'English' : 'Tiếng Việt'})` : 'Tạo bản nháp'}
               </Button>
             </div>
           )}
@@ -267,9 +171,11 @@ export default function AiAssistantPanel({
           {letterLoading && (
             <div className="ai-loading-box">
               <LoaderCircle size={28} className="spin" />
-              <p>Đang tổng hợp thông tin và viết thư ứng tuyển may đo...</p>
+              <p>Đang tạo bản nháp thư ứng tuyển…</p>
             </div>
           )}
+
+          {letterError && letterResult && <p className="ai-error-text" role="alert">{letterError}</p>}
 
           {letterResult && !letterLoading && (
             <div className="cover-letter-view">
@@ -286,19 +192,20 @@ export default function AiAssistantPanel({
 
               <div className="letter-section">
                 <div className="letter-section-header">
-                  <h4>Thư xin việc hoàn chỉnh</h4>
+                  <h4>Thư ứng tuyển</h4>
                   <Button
                     kind="secondary"
                     className="copy-btn"
-                    onClick={() => void copyToClipboard(letterResult.coverLetter, 'letter')}
+                    onClick={() => void copyToClipboard(draftLetter, 'letter')}
                   >
                     {copiedLetter ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                     {copiedLetter ? 'Đã sao chép' : 'Sao chép thư'}
                   </Button>
                 </div>
-                <div className="letter-content-box">
-                  <pre>{letterResult.coverLetter}</pre>
-                </div>
+                <label className="letter-content-box">
+                  <span className="sr-only">Bản nháp thư ứng tuyển</span>
+                  <textarea aria-label="Bản nháp thư ứng tuyển" value={draftLetter} onChange={e => setDraftLetter(e.target.value)} rows={10} />
+                </label>
               </div>
 
               <div className="pitch-section">
@@ -310,21 +217,27 @@ export default function AiAssistantPanel({
                   <Button
                     kind="secondary"
                     className="copy-btn"
-                    onClick={() => void copyToClipboard(letterResult.shortPitch, 'pitch')}
+                    onClick={() => void copyToClipboard(draftPitch, 'pitch')}
                   >
                     {copiedPitch ? <Check size={14} className="text-success" /> : <Copy size={14} />}
                     {copiedPitch ? 'Đã sao chép' : 'Sao chép tin nhắn'}
                   </Button>
                 </div>
-                <div className="pitch-content-box">
-                  <p>{letterResult.shortPitch}</p>
-                </div>
+                <label className="pitch-content-box">
+                  <span className="sr-only">Bản nháp tin nhắn ngắn</span>
+                  <textarea aria-label="Bản nháp tin nhắn ngắn" value={draftPitch} onChange={e => setDraftPitch(e.target.value)} rows={4} />
+                </label>
+
+              <div className="ai-disclaimer">
+                <Info size={14} />
+                <span>Mẫu không xác minh kinh nghiệm hay lý do ứng tuyển. Chỉnh sửa nội dung và chỉ giữ thông tin bạn có thể xác nhận.</span>
+              </div>
               </div>
 
               <div className="ai-card-footer-actions">
-                <Button kind="ghost" disabled={letterLoading} onClick={() => void handleGenerateCoverLetter(language)}>
+                <Button kind="ghost" disabled={letterLoading} onClick={() => void handleGenerateCoverLetter(retryLanguage || language)}>
                   <RefreshCw size={14} className={letterLoading ? 'spin' : ''} />
-                  Tạo phiên bản khác
+                  {letterError ? `Thử lại (${retryLanguage === 'en' ? 'English' : 'Tiếng Việt'})` : 'Tạo lại bản nháp'}
                 </Button>
               </div>
             </div>
@@ -334,17 +247,17 @@ export default function AiAssistantPanel({
         <section className="ai-card mock-coach-card">
           <div className="ai-card-header">
             <div className="ai-card-icon-wrapper">
-              <Award size={20} />
+              <BookOpen size={20} />
             </div>
             <div>
-              <h3>Huấn luyện viên Phỏng vấn AI · STAR Coach</h3>
-              <p>Thực hành trả lời câu hỏi phỏng vấn chuyên sâu theo JD và nhận điểm số rubric tức thì.</p>
+              <h3>Luyện trả lời phỏng vấn · STAR Coach</h3>
+              <p>Luyện với câu hỏi mẫu theo vị trí và dùng checklist STAR để tự rà soát câu trả lời.</p>
             </div>
           </div>
 
           <div className="ai-card-body">
             <p className="ai-card-description">
-              Tạo bộ câu hỏi theo chuyên môn (Kỹ thuật, Hành vi STAR, Tình huống thực tế và Câu hỏi hỏi lại HR), sau đó chấm điểm câu trả lời thử nghiệm của bạn với phân tích ưu điểm và góp ý chi tiết.
+              Các câu hỏi mẫu và phản hồi theo checklist chỉ hỗ trợ luyện tập; chúng không xác minh trải nghiệm hoặc đánh giá khả năng tuyển dụng.
             </p>
             <div className="ai-card-actions">
               <Button kind="primary" onClick={() => { location.hash = `f/coach?${new URLSearchParams({ appId: app.id, scope: 'application' })}`; }} className="launch-mock-btn">

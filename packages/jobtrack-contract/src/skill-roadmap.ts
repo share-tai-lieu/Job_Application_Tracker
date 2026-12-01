@@ -301,15 +301,6 @@ export function extractSkillsFromApplications(
     .slice(0, 4)
     .map(m => m.skill);
 
-  if (recommendedFocusSkills.length === 0 && missingSkills.length === 0 && totalDemandSkills > 0) {
-    const defaults = ['System Design', 'Kubernetes', 'Docker', 'PostgreSQL'];
-    for (const def of defaults) {
-      if (!matchedSkills.includes(def) && recommendedFocusSkills.length < 3) {
-        recommendedFocusSkills.push(def);
-      }
-    }
-  }
-
   return {
     coverageScore,
     matchedSkills,
@@ -323,7 +314,7 @@ export function extractSkillsFromApplications(
 
 export function generateCareerRoadmap(
   gapAnalysis: SkillGapAnalysisDTO,
-  targetRole = 'Senior Software Specialist'
+  targetRole = ''
 ): CareerRoadmapDTO {
   const focusSkills = gapAnalysis.recommendedFocusSkills;
   const milestones: LearningMilestoneDTO[] = [];
@@ -348,10 +339,8 @@ export function generateCareerRoadmap(
     const skillName = focusSkills[i % focusSkills.length] || 'Technical Mastery';
     const catalogItem = KNOWN_SKILL_CATALOG.find(k => k.name.toLowerCase() === skillName.toLowerCase()) || {
       name: skillName,
-      category: 'general' as SkillCategory,
-      curatedResources: [
-        { title: `${skillName} Practical Architecture Guide`, url: 'https://github.com', type: 'article' as const }
-      ]
+        category: 'general' as SkillCategory,
+        curatedResources: []
     };
 
     let title = '';
@@ -389,7 +378,7 @@ export function generateCareerRoadmap(
 
   return {
     id: `roadmap-${Date.now()}`,
-    title: `Lộ trình bứt phá: ${targetRole}`,
+    title: targetRole ? `Kế hoạch kỹ năng: ${targetRole}` : 'Kế hoạch kỹ năng',
     targetRole,
     durationWeeks: 4,
     milestones,
@@ -438,13 +427,13 @@ export type RoadmapGenerateValidationResult =
 
 export function validateRoadmapGenerateInput(input: unknown): RoadmapGenerateValidationResult {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
-    return { ok: true, data: { targetRole: 'Senior Software Specialist', focusSkills: [] } };
+    return { ok: true, data: { targetRole: '', focusSkills: [] } };
   }
 
   const body = input as Record<string, unknown>;
   const targetRole = typeof body.targetRole === 'string' && body.targetRole.trim()
     ? body.targetRole.trim()
-    : 'Senior Software Specialist';
+    : '';
 
   const focusSkills = Array.isArray(body.focusSkills)
     ? body.focusSkills.map(s => String(s || '').trim()).filter(Boolean)

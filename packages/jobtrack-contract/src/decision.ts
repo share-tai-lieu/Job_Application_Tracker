@@ -102,9 +102,9 @@ export interface EvaluatedOpportunity {
   company: string;
   position: string;
   status: string;
-  scores: Record<DecisionDimensionKey, number>;
-  compositeScore: number;
-  rank: number;
+  scores: Partial<Record<DecisionDimensionKey, number>>;
+  compositeScore: number | null;
+  rank: number | null;
   strengths: DecisionDimensionKey[];
   weaknesses: DecisionDimensionKey[];
 }
@@ -168,14 +168,19 @@ export function normalizeWeights(
 export function calculateCompositeScore(
   scores: Partial<Record<DecisionDimensionKey, number>>,
   weights: Record<DecisionDimensionKey, number>
-): number {
+): number | null {
   let composite = 0;
+  let appliedWeight = 0;
   for (const key of DECISION_DIMENSIONS) {
-    const score = Math.max(1, Math.min(10, Number(scores[key]) || 5));
+    const rawScore = scores[key];
+    if (typeof rawScore !== 'number' || !Number.isFinite(rawScore)) return null;
+    const score = Math.max(1, Math.min(10, rawScore));
     const weightFraction = (weights[key] || 0) / 100;
     composite += weightFraction * (score * 10);
+    appliedWeight += weightFraction;
   }
-  return Math.round(composite * 10) / 10;
+  if (appliedWeight === 0) return null;
+  return Math.round((composite / appliedWeight) * 10) / 10;
 }
 
 export function evaluateDecisionMatrix(
@@ -203,32 +208,23 @@ export function evaluateDecisionMatrix(
   }
 
   const evaluated: EvaluatedOpportunity[] = items.map((item) => {
-    const safeScores: Record<DecisionDimensionKey, number> = {
-      compensation: 5,
-      work_life_balance: 5,
-      career_growth: 5,
-      company_culture: 5,
-      commute_flexibility: 5,
-      leadership_team: 5,
-      tech_stack: 5
-    };
-
-    if (item.scores) {
-      for (const key of DECISION_DIMENSIONS) {
-        if (typeof item.scores[key] === 'number') {
-          safeScores[key] = Math.max(1, Math.min(10, Math.round(item.scores[key]!)));
-        }
+    const safeScores: Partial<Record<DecisionDimensionKey, number>> = {};
+    for (const key of DECISION_DIMENSIONS) {
+      const score = item.scores?.[key];
+      if (typeof score === 'number' && Number.isFinite(score)) {
+        safeScores[key] = Math.max(1, Math.min(10, Math.round(score)));
       }
     }
 
-    const compositeScore = calculateCompositeScore(safeScores, weights);
+    const complete = DECISION_DIMENSIONS.every(key => safeScores[key] !== undefined);
+    const compositeScore = complete ? calculateCompositeScore(safeScores, weights) : null;
     const strengths: DecisionDimensionKey[] = [];
     const weaknesses: DecisionDimensionKey[] = [];
 
     for (const key of DECISION_DIMENSIONS) {
-      if (safeScores[key] >= 8) {
+      if (safeScores[key] !== undefined && safeScores[key] >= 8) {
         strengths.push(key);
-      } else if (safeScores[key] <= 4) {
+      } else if (safeScores[key] !== undefined && safeScores[key] <= 4) {
         weaknesses.push(key);
       }
     }
@@ -240,7 +236,7 @@ export function evaluateDecisionMatrix(
       status: item.status,
       scores: safeScores,
       compositeScore,
-      rank: 1,
+      rank: null,
       strengths,
       weaknesses
     };
@@ -248,38 +244,47 @@ export function evaluateDecisionMatrix(
 
   const stillOpen = (status: string) => status !== 'Rejected' && status !== 'Withdrawn';
 
+  const originalOrder = new Map(items.map((item, index) => [item.id, index]));
+  const rankingAvailable = evaluated.every(item => item.compositeScore !== null);
   evaluated.sort((a, b) => {
     const aClosed = stillOpen(a.status) ? 0 : 1;
     const bClosed = stillOpen(b.status) ? 0 : 1;
     if (aClosed !== bClosed) return aClosed - bClosed;
-    return b.compositeScore - a.compositeScore;
+    if (rankingAvailable && a.compositeScore !== null && b.compositeScore !== null) return b.compositeScore - a.compositeScore;
+    return (originalOrder.get(a.id) ?? 0) - (originalOrder.get(b.id) ?? 0);
   });
 
-  evaluated.forEach((item, index) => {
-    item.rank = index + 1;
-  });
+  if (rankingAvailable) {
+    evaluated.forEach((item, index) => {
+      item.rank = index + 1;
+    });
+  }
 
-  const categoryWinners: CategoryWinner[] = DECISION_DIMENSIONS.map((dim) => {
-    let topItem = evaluated[0];
+  const categoryWinners: CategoryWinner[] = DECISION_DIMENSIONS.flatMap((dim) => {
+    const scored = evaluated.filter(item => item.scores[dim] !== undefined);
+    if (scored.length === 0) return [];
+    let topItem = scored[0];
     let topScore = topItem.scores[dim];
+    if (topScore === undefined) return [];
 
-    for (let i = 1; i < evaluated.length; i++) {
-      if (evaluated[i].scores[dim] > topScore) {
-        topScore = evaluated[i].scores[dim];
-        topItem = evaluated[i];
+    for (let i = 1; i < scored.length; i++) {
+      const score = scored[i].scores[dim];
+      if (score !== undefined && score > topScore) {
+        topScore = score;
+        topItem = scored[i];
       }
     }
 
-    return {
+    return [{
       dimension: dim,
       dimensionLabel: DIMENSION_METADATA[dim].label,
       winningOpportunityId: topItem.id,
       company: topItem.company,
       score: topScore
-    };
+    }];
   });
 
-  const bestOpen = evaluated.find(item => stillOpen(item.status));
+  const bestOpen = rankingAvailable ? evaluated.find(item => stillOpen(item.status)) : undefined;
 
   return {
     totalCompared: evaluated.length,
@@ -354,24 +359,18 @@ export function validateScorecardInput(
   }
 
   const scoresRaw = b.scores as Record<string, unknown>;
-  const safeScores: Record<DecisionDimensionKey, number> = {
-    compensation: 5,
-    work_life_balance: 5,
-    career_growth: 5,
-    company_culture: 5,
-    commute_flexibility: 5,
-    leadership_team: 5,
-    tech_stack: 5
-  };
+  const safeScores: Partial<Record<DecisionDimensionKey, number>> = {};
 
   for (const key of DECISION_DIMENSIONS) {
-    if (scoresRaw[key] !== undefined) {
-      const val = Number(scoresRaw[key]);
-      if (Number.isNaN(val) || val < 1 || val > 10) {
-        errors[`scores.${key}`] = `Điểm tiêu chí ${DIMENSION_METADATA[key].label} phải từ 1 đến 10.`;
-      } else {
-        safeScores[key] = Math.round(val);
-      }
+    if (scoresRaw[key] === undefined) {
+      errors[`scores.${key}`] = `Hãy chọn điểm cho tiêu chí ${DIMENSION_METADATA[key].label}.`;
+      continue;
+    }
+    const val = Number(scoresRaw[key]);
+    if (Number.isNaN(val) || val < 1 || val > 10) {
+      errors[`scores.${key}`] = `Điểm tiêu chí ${DIMENSION_METADATA[key].label} phải từ 1 đến 10.`;
+    } else {
+      safeScores[key] = Math.round(val);
     }
   }
 
@@ -395,7 +394,7 @@ export function validateScorecardInput(
   return {
     ok: true,
     data: {
-      scores: safeScores,
+      scores: safeScores as Record<DecisionDimensionKey, number>,
       notes
     }
   };

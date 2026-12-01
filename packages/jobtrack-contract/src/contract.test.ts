@@ -124,9 +124,8 @@ import {
   synthesizeSessionReport,
   validateStartSimulationInput,
   validateSubmitTurnInput,
-  generateVerificationFingerprint,
   synthesizePublicDossier,
-  verifyDossierIntegrity,
+  DEFAULT_DISPLAY_SETTINGS,
   validatePortfolioConfigInput,
   validateGenerateTokenInput,
   type PortfolioConfigDTO,
@@ -1412,6 +1411,52 @@ test('contract: validateMilestoneUpdateInput and validateRoadmapGenerateInput va
   assert.deepEqual(validGen.data?.focusSkills, ['Docker', 'AWS']);
 });
 
+test('decision matrix keeps missing personal ratings unscored and refuses an incomplete ranking', () => {
+  const partial = evaluateDecisionMatrix([
+    { id: 'a', company: 'A', position: 'Engineer', status: 'Offer', scores: { compensation: 9 } },
+    { id: 'b', company: 'B', position: 'Engineer', status: 'Interview', scores: { compensation: 8 } }
+  ]);
+
+  assert.equal(partial.topPickId, null);
+  assert.deepEqual(partial.categoryWinners.map(winner => winner.dimension), ['compensation']);
+  assert.ok(partial.opportunities.every(opportunity => opportunity.compositeScore === null && opportunity.rank === null));
+  assert.deepEqual(partial.opportunities.find(opportunity => opportunity.id === 'a')?.scores, { compensation: 9 });
+
+  const categoryWinner = evaluateDecisionMatrix([
+    { id: 'rated-first', company: 'Rated First', position: 'Engineer', status: 'Offer', scores: { compensation: 5 } },
+    { id: 'unrated-middle', company: 'Unrated Middle', position: 'Engineer', status: 'Offer', scores: {} },
+    { id: 'rated-last', company: 'Rated Last', position: 'Engineer', status: 'Offer', scores: { compensation: 10 } }
+  ]).categoryWinners[0];
+  assert.equal(categoryWinner?.winningOpportunityId, 'rated-last');
+  assert.equal(categoryWinner?.company, 'Rated Last');
+  assert.equal(categoryWinner?.score, 10);
+
+  const mixedCompleteScores = Object.fromEntries(DECISION_DIMENSIONS.map(dimension => [dimension, 7]));
+  const mixed = evaluateDecisionMatrix([
+    { id: 'partial-first', company: 'Partial', position: 'Engineer', status: 'Offer', scores: { compensation: 9 } },
+    { id: 'complete-second', company: 'Complete', position: 'Engineer', status: 'Offer', scores: mixedCompleteScores }
+  ]);
+  assert.deepEqual(mixed.opportunities.map(opportunity => opportunity.id), ['partial-first', 'complete-second']);
+
+  const closedWithHigherScore = Object.fromEntries(DECISION_DIMENSIONS.map(dimension => [dimension, 10]));
+  const openWithLowerScore = Object.fromEntries(DECISION_DIMENSIONS.map(dimension => [dimension, 5]));
+  const closedAndOpen = evaluateDecisionMatrix([
+    { id: 'rejected', company: 'Rejected', position: 'Engineer', status: 'Rejected', scores: closedWithHigherScore },
+    { id: 'open', company: 'Open', position: 'Engineer', status: 'Offer', scores: openWithLowerScore }
+  ]);
+  assert.equal(closedAndOpen.topPickId, 'open');
+  assert.equal(closedAndOpen.opportunities.find(opportunity => opportunity.id === 'rejected')?.rank, 2);
+
+  const missing = validateScorecardInput({ scores: { compensation: 8 } });
+  assert.equal(missing.ok, false);
+  assert.ok(missing.errors['scores.work_life_balance']);
+
+  const complete = Object.fromEntries(DECISION_DIMENSIONS.map(dimension => [dimension, 7]));
+  const valid = validateScorecardInput({ scores: complete });
+  assert.equal(valid.ok, true);
+  if (valid.ok) assert.equal(Object.keys(valid.data.scores).length, DECISION_DIMENSIONS.length);
+});
+
 test('contract: detectEmailCategory accurately categorizes various recruitment emails', () => {
   const interviewRes = detectEmailCategory('Chúng tôi xin gửi thư mời phỏng vấn kỹ thuật vào 14:00 ngày mai', 'Thư mời phỏng vấn');
   assert.equal(interviewRes.category, 'interview_invitation');
@@ -1520,29 +1565,83 @@ test('contract: personalizeMessage replaces placeholders with provided recipient
 
 
 
-test('contract: generateVerificationFingerprint and verifyDossierIntegrity work deterministically', () => {
-  const payload = {
-    slug: 'tan-tech-lead',
-    targetRoles: ['Staff Engineer', 'Engineering Manager'],
-    topSkills: ['Go', 'Kubernetes', 'System Design'],
-    verifiedAt: '2026-10-25T00:00:00.000Z'
+test('contract: public dossier keeps profile fields and omits legacy heuristic claims', () => {
+  const displaySettings = {
+    showInterviews: true,
+    showSalaryExpectation: true,
+    showRoadmapProgress: true,
+    showTopSkills: true,
+    showSimulationScore: true,
+    anonymizeCandidateName: false
+  };
+  const config: PortfolioConfigDTO = {
+    id: 'portfolio-1',
+    slug: 'candidate-one',
+    title: 'Software Engineer',
+    bio: 'Profile summary',
+    targetRoles: ['Software Engineer'],
+    displaySettings,
+    isPublic: true,
+    createdAt: '2026-11-30T00:00:00.000Z',
+    updatedAt: '2026-11-30T00:00:00.000Z'
   };
 
-  const fp1 = generateVerificationFingerprint(payload);
-  const fp2 = generateVerificationFingerprint(payload);
+  const dossier = synthesizePublicDossier(
+    config,
+    'Candidate One',
+    [{ name: 'TypeScript', category: 'Language' }]
+  );
 
-  assert.equal(typeof fp1, 'string');
-  assert.equal(fp1.length, 64);
-  assert.equal(fp1, fp2);
-
-  const tamperedPayload = {
-    ...payload,
-    topSkills: ['Go', 'Kubernetes', 'Tampered Skill']
-  };
-  const fpTampered = generateVerificationFingerprint(tamperedPayload);
-  assert.notEqual(fp1, fpTampered);
+  assert.deepEqual(dossier.topSkills, [{ name: 'TypeScript', category: 'Language' }]);
+  assert.deepEqual(Object.keys(dossier).sort(), [
+    'bio',
+    'candidateName',
+    'location',
+    'salaryExpectation',
+    'slug',
+    'targetRoles',
+    'title',
+    'topSkills'
+  ]);
 });
 
+test('contract: new public dossier defaults require explicit sharing choices', () => {
+  assert.equal(DEFAULT_DISPLAY_SETTINGS.showInterviews, false);
+  assert.equal(DEFAULT_DISPLAY_SETTINGS.showSalaryExpectation, false);
+  assert.equal(DEFAULT_DISPLAY_SETTINGS.showRoadmapProgress, false);
+  assert.equal(DEFAULT_DISPLAY_SETTINGS.showTopSkills, false);
+  assert.equal(DEFAULT_DISPLAY_SETTINGS.showSimulationScore, false);
+  assert.equal(DEFAULT_DISPLAY_SETTINGS.anonymizeCandidateName, true);
+});
+
+test('contract: legacy partial dossier settings inherit private defaults', () => {
+  const config: PortfolioConfigDTO = {
+    id: 'portfolio-legacy',
+    slug: 'legacy-candidate',
+    title: 'Software Engineer',
+    bio: 'Profile summary',
+    salaryExpectation: '70M - 90M VNĐ',
+    targetRoles: ['Software Engineer'],
+    displaySettings: {} as PortfolioConfigDTO['displaySettings'],
+    isPublic: true,
+    createdAt: '2026-11-30T00:00:00.000Z',
+    updatedAt: '2026-11-30T00:00:00.000Z'
+  };
+
+  const privateDossier = synthesizePublicDossier(config, 'Candidate One', [{ name: 'TypeScript', category: 'Language' }]);
+  assert.equal(privateDossier.candidateName, 'Kỹ sư C*** (Software Engineer)');
+  assert.deepEqual(privateDossier.topSkills, []);
+  assert.equal(privateDossier.salaryExpectation, null);
+
+  const partialDossier = synthesizePublicDossier(
+    { ...config, displaySettings: { showTopSkills: true, anonymizeCandidateName: false } as PortfolioConfigDTO['displaySettings'] },
+    'Candidate One',
+    [{ name: 'TypeScript', category: 'Language' }]
+  );
+  assert.equal(partialDossier.candidateName, 'Candidate One');
+  assert.deepEqual(partialDossier.topSkills, [{ name: 'TypeScript', category: 'Language' }]);
+  assert.equal(partialDossier.salaryExpectation, null);
+});
 
 test('contract: validatePortfolioConfigInput and validateGenerateTokenInput validate rules strictly', () => {
   const validConfig = validatePortfolioConfigInput({
@@ -2006,6 +2105,25 @@ test('contract: a roadmap with nothing to analyse returns no milestones', () => 
   const filled = generateCareerRoadmap(withGap);
   assert.ok(filled.milestones.length > 0, 'a real gap still produces a plan');
   assert.equal(filled.milestones.at(0)?.skill, 'Kubernetes');
+  assert.equal(filled.targetRole, '', 'a target role must be supplied explicitly');
+  assert.equal(filled.title, 'Kế hoạch kỹ năng');
+});
+
+test('skill analysis does not invent focus skills or resources when no actual gaps remain', () => {
+  const analysis = extractSkillsFromApplications(
+    [{ company: 'Example Co', position: 'React TypeScript Developer', notes: 'Builds with React and TypeScript.' }],
+    ['React', 'TypeScript']
+  );
+
+  assert.deepEqual(analysis.missingSkills, []);
+  assert.deepEqual(analysis.recommendedFocusSkills, []);
+  assert.equal(generateCareerRoadmap(analysis).milestones.length, 0);
+
+  const customSkillPlan = generateCareerRoadmap({
+    ...analysis,
+    recommendedFocusSkills: ['Uncatalogued Platform Tool']
+  });
+  assert.deepEqual(customSkillPlan.milestones.flatMap(milestone => milestone.resources), []);
 });
 
 test('contract: computeAtsScore returns null when resume and JD are both empty', () => {

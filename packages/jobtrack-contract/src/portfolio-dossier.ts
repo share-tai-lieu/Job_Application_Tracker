@@ -1,5 +1,3 @@
-import { canonicalIntentHash } from './hasher.ts';
-
 export interface PortfolioDisplaySettings {
   showInterviews: boolean;
   showSalaryExpectation: boolean;
@@ -10,12 +8,12 @@ export interface PortfolioDisplaySettings {
 }
 
 export const DEFAULT_DISPLAY_SETTINGS: PortfolioDisplaySettings = {
-  showInterviews: true,
-  showSalaryExpectation: true,
-  showRoadmapProgress: true,
-  showTopSkills: true,
-  showSimulationScore: true,
-  anonymizeCandidateName: false
+  showInterviews: false,
+  showSalaryExpectation: false,
+  showRoadmapProgress: false,
+  showTopSkills: false,
+  showSimulationScore: false,
+  anonymizeCandidateName: true
 };
 
 export interface PortfolioConfigDTO {
@@ -40,7 +38,6 @@ export interface PortfolioConfigDTO {
 export interface DossierSkillItemDTO {
   name: string;
   category: string;
-  verified: boolean;
 }
 
 export interface DossierRoadmapProgressDTO {
@@ -64,13 +61,7 @@ export interface PublicDossierViewDTO {
   location?: string | null;
   targetRoles: string[];
   topSkills: DossierSkillItemDTO[];
-  roadmapProgress?: DossierRoadmapProgressDTO | null;
-  simulationReadiness?: DossierSimulationReadinessDTO | null;
-  activeInterviewsCount?: number | null;
   salaryExpectation?: string | null;
-  verificationFingerprint: string;
-  verifiedAt: string;
-  isVerified: boolean;
 }
 
 export interface ShareTokenDTO {
@@ -97,28 +88,23 @@ export interface GenerateTokenInputDTO {
   expiryDays?: number;
 }
 
-export function generateVerificationFingerprint(payload: {
-  slug: string;
-  targetRoles: string[];
-  topSkills: string[];
-  verifiedAt: string;
-}): string {
-  const bytes = canonicalIntentHash('portfolio:verify', payload);
-  return Array.from(bytes)
-    .map(b => b.toString(16).padStart(2, '0'))
-    .join('');
+function normalizeDisplaySettings(value: unknown): PortfolioDisplaySettings {
+  const settings: PortfolioDisplaySettings = { ...DEFAULT_DISPLAY_SETTINGS };
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return settings;
+
+  const stored = value as Record<string, unknown>;
+  for (const key of Object.keys(DEFAULT_DISPLAY_SETTINGS) as Array<keyof PortfolioDisplaySettings>) {
+    if (typeof stored[key] === 'boolean') settings[key] = stored[key] as boolean;
+  }
+  return settings;
 }
 
 export function synthesizePublicDossier(
   config: PortfolioConfigDTO,
   candidateName: string,
-  skills: DossierSkillItemDTO[],
-  roadmap: DossierRoadmapProgressDTO | null,
-  simulation: DossierSimulationReadinessDTO | null,
-  interviewsCount: number,
-  nowIso: string = new Date().toISOString()
+  skills: DossierSkillItemDTO[]
 ): PublicDossierViewDTO {
-  const settings = config.displaySettings || DEFAULT_DISPLAY_SETTINGS;
+  const settings = normalizeDisplaySettings(config.displaySettings);
 
   let displayName = candidateName.trim();
   if (settings.anonymizeCandidateName) {
@@ -128,22 +114,7 @@ export function synthesizePublicDossier(
   }
 
   const topSkills = settings.showTopSkills ? skills : [];
-  const roadmapProgress = settings.showRoadmapProgress ? roadmap : null;
-  const simulationReadiness = settings.showSimulationScore ? simulation : null;
-  const activeInterviewsCount = settings.showInterviews ? interviewsCount : null;
   const salaryExpectation = settings.showSalaryExpectation ? (config.salaryExpectation || null) : null;
-
-  const hasEvidence =
-    topSkills.length > 0 ||
-    (roadmapProgress !== null && roadmapProgress.completedMilestones > 0) ||
-    simulationReadiness !== null;
-
-  const fingerprint = generateVerificationFingerprint({
-    slug: config.slug,
-    targetRoles: config.targetRoles,
-    topSkills: topSkills.map(s => s.name),
-    verifiedAt: nowIso
-  });
 
   return {
     candidateName: displayName,
@@ -153,25 +124,8 @@ export function synthesizePublicDossier(
     location: config.location || null,
     targetRoles: config.targetRoles,
     topSkills,
-    roadmapProgress,
-    simulationReadiness,
-    activeInterviewsCount,
-    salaryExpectation,
-    verificationFingerprint: fingerprint,
-    verifiedAt: nowIso,
-    isVerified: hasEvidence
+    salaryExpectation
   };
-}
-
-export function verifyDossierIntegrity(dossier: PublicDossierViewDTO): boolean {
-  if (!dossier || !dossier.verificationFingerprint) return false;
-  const expected = generateVerificationFingerprint({
-    slug: dossier.slug,
-    targetRoles: dossier.targetRoles,
-    topSkills: dossier.topSkills.map(s => s.name),
-    verifiedAt: dossier.verifiedAt
-  });
-  return expected === dossier.verificationFingerprint;
 }
 
 export function validatePortfolioConfigInput(input: unknown): { valid: boolean; errors: string[] } {

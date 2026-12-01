@@ -1,4 +1,4 @@
-import { cloneElement, isValidElement, useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from 'react';
+import { Children, Fragment, cloneElement, isValidElement, useEffect, useId, useRef, type AriaAttributes, type ButtonHTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import { ArrowUpRight, BriefcaseBusiness, X } from 'lucide-react';
 import { labels, type Status } from '../domain';
 
@@ -25,11 +25,30 @@ export function Empty({ title, children, action }: { title: string; children: Re
 
 export function Field({ label, error, help, children }: { label: string; error?: string; help?: string; children: ReactNode }) {
   const id = useId();
-  const control = isValidElement(children) ? cloneElement(children as ReactElement<Record<string, unknown>>, {
-    id, 'aria-invalid': error ? true : undefined,
-    'aria-describedby': error || help ? `${id}-help` : undefined,
-  }) : children;
-  return <div className={`field ${error ? 'field-error' : ''}`}><label htmlFor={id}>{label}</label>{control}{(error || help) && <small id={`${id}-help`} role={error ? 'alert' : undefined}>{error || help}</small>}</div>;
+  const descriptionId = error || help ? `${id}-help` : undefined;
+  type ControlProps = AriaAttributes & { id?: string; type?: string; children?: ReactNode };
+  let controlId = id;
+  let connected = false;
+  function enhance(control: ReactElement<ControlProps>) {
+    controlId = control.props.id || id;
+    connected = true;
+    const descriptions = [control.props['aria-describedby'], descriptionId].filter(Boolean).join(' ').split(/\s+/).filter(Boolean);
+    return cloneElement(control, {
+      id: controlId,
+      'aria-invalid': error ? true : control.props['aria-invalid'],
+      'aria-describedby': [...new Set(descriptions)].join(' ') || undefined,
+    });
+  }
+  function connect(nodes: ReactNode): ReactNode {
+    return Children.map(nodes, node => {
+      if (connected || !isValidElement<ControlProps>(node)) return node;
+      if (node.type === 'select' || node.type === 'textarea' || node.type === 'input' && node.props.type?.toLowerCase() !== 'hidden') return enhance(node);
+      if (typeof node.type === 'string' || node.type === Fragment) return cloneElement(node, {}, connect(node.props.children));
+      return node;
+    });
+  }
+  const control = isValidElement<ControlProps>(children) && typeof children.type !== 'string' && children.type !== Fragment ? enhance(children) : connect(children);
+  return <div className={`field ${error ? 'field-error' : ''}`}><label htmlFor={controlId}>{label}</label>{control}{(error || help) && <small id={descriptionId} role={error ? 'alert' : undefined}>{error || help}</small>}</div>;
 }
 
 export function Dialog({ title, children, onClose, wide = false, busy = false, inline = false, page = false }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean; busy?: boolean; inline?: boolean; page?: boolean }) {

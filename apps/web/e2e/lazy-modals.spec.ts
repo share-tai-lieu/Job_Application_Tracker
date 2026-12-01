@@ -57,8 +57,9 @@ test.describe('G0.6 — lazily loaded modals still render', () => {
     await page.goto('/#f/trash');
     await waitForChunkSettled(page);
 
-    const featurePage = page.locator('.feature-page[data-feature="trash"]');
+    const featurePage = page.locator('section.feature-route[data-feature="trash"]');
     await expect(featurePage).toBeVisible();
+    await expect(featurePage.locator('.feature-content')).toBeVisible();
 
     const text = await featurePage.innerText();
     expect(text.trim().length, 'trash feature rendered no text after lazy load').toBeGreaterThan(10);
@@ -69,8 +70,9 @@ test.describe('G0.6 — lazily loaded modals still render', () => {
     await page.goto('/#f/pro');
     await waitForChunkSettled(page);
 
-    const featurePage = page.locator('.feature-page[data-feature="pro"]');
+    const featurePage = page.locator('section.feature-route[data-feature="pro"]');
     await expect(featurePage).toBeVisible();
+    await expect(featurePage.locator('.feature-content')).toBeVisible();
 
     const text = await featurePage.innerText();
     expect(text.trim().length, 'pro feature rendered no text after lazy load').toBeGreaterThan(10);

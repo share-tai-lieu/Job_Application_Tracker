@@ -1,0 +1,124 @@
+{
+  "baselineCommit": "288cf0f86c1dc849781d15e64e65cf48e058e5c5",
+  "sourceDigest": "3c3413ad113f5d888c8cd0f41ed9c4aab767fbad144e3320f48313bdc35f3b66",
+  "files": [
+    {
+      "path": "apps/web/src/components/ChatWidget.tsx",
+      "sha256": "1fe257a859a3cf5776f2f7feba7e012d0fc03ecbeedfc3d61c6a86e9bc645a09"
+    },
+    {
+      "path": "apps/web/src/components/ImportCsvModal.tsx",
+      "sha256": "4c95283b56447815d5f977e14565fd53f12f1c2e27b1d94a314fd47f00010ef1"
+    },
+    {
+      "path": "apps/web/src/components/ImportLinkModal.tsx",
+      "sha256": "8da2e979d414bd6421ccf79276a0438fa60deb75f84e522ff066a70bbf661ff7"
+    },
+    {
+      "path": "apps/web/src/components/InterviewSimulationModal.tsx",
+      "sha256": "d5daf2ec2ac3857ec5bfbf9c3c76e37dc603741cb59e7e6c97ec0111959d4389"
+    },
+    {
+      "path": "apps/web/src/views/FeaturePage.tsx",
+      "sha256": "e706b8ff05b2ac5e07913b2659338428d154aa308bcfdba7d71c4a417c04388b"
+    },
+    {
+      "path": "apps/web/src/jobtrack.css",
+      "sha256": "21e03f8aa742321a79e4202e8c0b67190c0f0cec632c7cdd72d503a5d77224f6"
+    },
+    {
+      "path": "apps/web/src/plan-guard.test.ts",
+      "sha256": "1f02262529959a64a906b0ad3b70616d6c7c52242d176b177bf3d562b6523793"
+    },
+    {
+      "path": "apps/web/e2e/contextual-chat.spec.ts",
+      "sha256": "f6b5cadd9527e7d16c18837656acc5ced817a98b385874e632e7830a9861bce4"
+    },
+    {
+      "path": "apps/web/e2e/overlay-lifecycle.spec.ts",
+      "sha256": "f53d8303cc14c5ca7b128e4a98cd0bb52bdc35e4bb39e64316aa2c2379aaf2e2"
+    },
+    {
+      "path": "apps/web/e2e/focused-navigation.spec.ts",
+      "sha256": "1f92cdf7c641316adc76f5047364feea6394825fca8470fe34918e3468616bd9"
+    },
+    {
+      "path": "apps/web/e2e/email-ingest-honesty.spec.ts",
+      "sha256": "1715371ae588d582b377a98e73748dec92733f503ee7bd63af57455b89bb78a0"
+    },
+    {
+      "path": "apps/web/e2e/lazy-modals.spec.ts",
+      "sha256": "79732f9074fbf2b54f0dbc24bc7920cb4fc4bcadf54074ba9fcc558df75736c5"
+    }
+  ],
+  "inventory": {
+    "cssSha256": "21e03f8aa742321a79e4202e8c0b67190c0f0cec632c7cdd72d503a5d77224f6",
+    "productionFiles": 90,
+    "declaredUnique": 309,
+    "usedUnique": 212,
+    "undeclared": [],
+    "withoutLiteralConsumer": 97,
+    "fontSizes": 42,
+    "radii": 27,
+    "shadows": 59,
+    "important": 69
+  },
+  "performance": {
+    "baselineCommit": "163c46d201529431c9a52fc50a32afd961f7c10c",
+    "method": "Same installed dependency/toolchain, selected tracked source-only archive without dotenv or private context; isolated fresh output directories; median of three sequential npm web builds per source",
+    "results": [
+      {
+        "name": "before-f1",
+        "samplesMs": [
+          2140,
+          1590,
+          1656
+        ],
+        "medianMs": 1656,
+        "js": 1407588,
+        "css": 264855,
+        "gzipJs": 415647,
+        "gzipCss": 45937
+      },
+      {
+        "name": "after",
+        "samplesMs": [
+          1912,
+          1891,
+          2131
+        ],
+        "medianMs": 1912,
+        "js": 1291474,
+        "css": 279870,
+        "gzipJs": 385491,
+        "gzipCss": 49071
+      }
+    ],
+    "bundleRatio": 0.9395501072383334,
+    "buildMedianRatio": 1.1545893719806763
+  },
+  "checkAll": {
+    "exitCode": 0,
+    "contract": 128,
+    "api": 393,
+    "mcp": 5,
+    "extension": 17,
+    "web": 218,
+    "agentLoop": 3,
+    "total": 764
+  },
+  "regression": {
+    "initialPassed": 225,
+    "initialStaleExpectationFailures": 6,
+    "affectedPassedBeforeTimerTestCorrection": 37,
+    "finalOverlayPassed": 8,
+    "distinctPassed": 232
+  },
+  "accessibility": {
+    "auditedStates": 68,
+    "axeSeriousCritical": 0,
+    "pageOverflow": 0,
+    "incompleteContrastReports": 17
+  },
+  "logsDirectory": "F:/Temp/jobtrack-takeover-20261201"
+}

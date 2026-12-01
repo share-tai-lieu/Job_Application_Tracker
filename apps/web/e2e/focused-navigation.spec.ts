@@ -30,11 +30,15 @@ for (const width of [390, 768, 1440]) {
     await page.getByRole('button', { name: 'Mở công cụ và tài khoản', exact: true }).click();
     const tools = page.getByRole('dialog', { name: 'Công cụ và tài khoản', exact: true });
     await expect(tools).toBeVisible();
-    await tools.getByRole('link', { name: 'Thùng rác', exact: true }).click();
+    await tools.getByRole('button', { name: 'Tài khoản & cài đặt', exact: true }).click();
     await expect(tools).not.toBeVisible();
+    await expect(page).toHaveURL(/#settings$/);
+    await page.getByRole('navigation', { name: 'Nhóm cài đặt' }).getByRole('link', { name: 'Dữ liệu', exact: true }).click();
+    await expect(page).toHaveURL(/#settings\/data$/);
+    await page.getByRole('button', { name: 'Mở thùng rác', exact: true }).click();
     await expect(page).toHaveURL(/#f\/trash$/);
     await page.goBack();
-    await expect(page).toHaveURL(/#f\/dossier$/);
+    await expect(page).toHaveURL(/#settings\/data$/);
     await page.goto('/#applications');
     await page.locator('.page-heading details summary').click();
     await page.getByRole('link', { name: 'Phân tích ứng tuyển', exact: true }).click();

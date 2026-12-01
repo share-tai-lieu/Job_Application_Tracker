@@ -1,4 +1,5 @@
 import { FeatureSurface } from './FeatureSurface';
+import { useWorkspaceGuard, type RegisterWorkspaceGuard } from './useWorkspaceGuard';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
@@ -22,6 +23,7 @@ import { getPacingDurationSeconds } from '../domain';
 interface InterviewSimulationModalProps {
   isOpen?: boolean;
   page?: boolean;
+  registerGuard?: RegisterWorkspaceGuard;
   onClose: () => void;
 }
 
@@ -69,7 +71,7 @@ function getSelfReviewPrompts(track: SimulationTrack): string[] {
   return ['Bối cảnh và các bên liên quan đã rõ chưa?', 'Bạn đã giải thích cách trao đổi hoặc xử lý khác biệt chưa?', 'Kết quả và bài học đã được nêu chưa?'];
 }
 
-export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> = ({ isOpen = true, page = false, onClose }) => {
+export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> = ({ isOpen = true, page = false, onClose, registerGuard }) => {
   const [sessions, setSessions] = useState<SimulationSessionDTO[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'setup' | 'arena' | 'report'>('setup');
@@ -92,6 +94,18 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const mounted = useRef(true);
+  const activeIdRef = useRef(activeSessionId);
+  activeIdRef.current = activeSessionId;
+  const busy = loading || evaluating;
+  const dirty = viewMode === 'arena' ? !lastTurnEvaluation && Boolean(answerText.trim()) : viewMode === 'setup' && Boolean(targetRole.trim() || targetCompany.trim());
+  const canLeave = useWorkspaceGuard(dirty, busy, registerGuard);
+  const close = () => { if (canLeave()) { stopTimer(); onClose(); } };
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -148,6 +162,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
     setLoadError(null);
     try {
       const data = await simulationRepository.listSessions();
+      if (!mounted.current) return;
       setSessions(data);
       if (data.length > 0 && !activeSessionId) {
         setActiveSessionId(data[0].id);
@@ -161,6 +176,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
 
   async function handleStartSession(e?: React.FormEvent) {
     if (e) e.preventDefault();
+    if (busy) return;
     if (!targetRole.trim() || !targetCompany.trim()) {
       setError('Vui lòng nhập vị trí và công ty mục tiêu.');
       return;
@@ -176,6 +192,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
         difficulty,
         pacingMode
       });
+      if (!mounted.current) return;
       setSessions(prev => [created, ...prev]);
       setActiveSessionId(created.id);
       setViewMode('arena');
@@ -188,7 +205,8 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
   }
 
   async function handleSubmitTurn() {
-    if (!activeSession) return;
+    if (!activeSession || busy) return;
+    const submittedSessionId = activeSession.id;
     if (!answerText.trim()) {
       setError('Vui lòng nhập câu trả lời trước khi nộp.');
       return;
@@ -204,19 +222,15 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
         timeTakenSeconds: secondsElapsed
       });
 
+      if (!mounted.current || activeIdRef.current !== submittedSessionId) return;
       setSessions(prev => prev.map(s => (s.id === updatedSession.id ? updatedSession : s)));
       setLastTurnEvaluation(evaluation);
-
-      if (updatedSession.status === 'completed') {
-        setTimeout(() => {
-          setViewMode('report');
-        }, 1800);
-      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không thể chấm điểm câu trả lời.');
+      if (!mounted.current || activeIdRef.current !== submittedSessionId) return;
+      setError(err instanceof Error ? err.message : 'Không thể lưu câu trả lời.');
       setIsTimerRunning(true);
     } finally {
-      setEvaluating(false);
+      if (mounted.current) setEvaluating(false);
     }
   }
 
@@ -226,9 +240,11 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
   }
 
   async function handleDeleteSession(id: string) {
-    if (!confirm('Bạn có chắc chắn muốn xóa phiên phỏng vấn này?')) return;
+    if (!canLeave() || !confirm('Bạn có chắc chắn muốn xóa phiên phỏng vấn này?')) return;
+    setLoading(true);
     try {
       await simulationRepository.deleteSession(id);
+      if (!mounted.current) return;
       setSessions(prev => prev.filter(s => s.id !== id));
       if (activeSessionId === id) {
         const remaining = sessions.filter(s => s.id !== id);
@@ -241,6 +257,8 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Không thể xóa phiên phỏng vấn.');
+    } finally {
+      if (mounted.current) setLoading(false);
     }
   }
 
@@ -256,7 +274,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
   if (!isOpen) return null;
 
   return (
-    <FeatureSurface page={page} backdropClassName="simulation-modal-backdrop" onClose={onClose}>
+    <FeatureSurface page={page} backdropClassName="simulation-modal-backdrop" onClose={close}>
       <div className="simulation-modal-container" onClick={e => e.stopPropagation()}>
         <div className="simulation-modal-header">
           <div className="simulation-header-title-box">
@@ -278,14 +296,19 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
             <button
               type="button"
               className="simulation-new-btn"
+              disabled={busy}
               onClick={() => {
+                if (!canLeave()) return;
+                stopTimer();
+                setAnswerText('');
+                setLastTurnEvaluation(null);
                 setViewMode('setup');
                 setActiveSessionId(null);
               }}
             >
               <Plus size={16} /> Phiên Mới
             </button>
-            {!page && (<button type="button" className="simulation-close-btn" onClick={onClose}>
+            {!page && (<button type="button" className="simulation-close-btn" aria-label="Đóng luyện phỏng vấn" disabled={busy} onClick={close}>
               <X size={20} />
             </button>)}
           </div>
@@ -301,7 +324,19 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                   <div
                     key={s.id}
                     className={`simulation-session-pill ${isSelected ? 'active' : ''}`}
+                  >
+                    <button
+                    type="button"
+                    className="text-link"
+                    aria-label={`Mở phiên ${s.targetCompany} ${s.targetRole}`}
+                    aria-pressed={isSelected}
+                    disabled={busy}
                     onClick={() => {
+                      if (isSelected || !canLeave()) return;
+                      stopTimer();
+                      setAnswerText('');
+                      setLastTurnEvaluation(null);
+                      setError(null);
                       setActiveSessionId(s.id);
                       if (s.status === 'completed') {
                         setViewMode('report');
@@ -313,9 +348,11 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                     <span className="pill-company">{s.targetCompany}</span>
                     <span className="pill-role">{s.targetRole}</span>
                     <span className={`pill-status-dot ${s.status}`} />
+                    </button>
                     <button
                       type="button"
                       className="pill-del-btn"
+                      disabled={busy}
                       aria-label={`Xóa phiên ${s.targetCompany} ${s.targetRole}`}
                       onClick={e => {
                         e.stopPropagation();
@@ -357,6 +394,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                     <button
                       key={idx}
                       type="button"
+                        disabled={busy}
                       className="simulation-preset-card"
                       onClick={() => {
                         setTargetRole(p.role);
@@ -385,6 +423,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                   <div className="form-group">
                     <label className="form-label" htmlFor="simulation-target-role">Vị trí ứng tuyển (Target Role)</label>
                     <input
+                      disabled={busy}
                       id="simulation-target-role"
                       type="text"
                       className="form-input"
@@ -398,6 +437,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                   <div className="form-group">
                     <label className="form-label" htmlFor="simulation-target-company">Công ty mục tiêu (Target Company)</label>
                     <input
+                      disabled={busy}
                       id="simulation-target-company"
                       type="text"
                       className="form-input"
@@ -421,6 +461,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                       <button
                         key={t.id}
                         type="button"
+                        disabled={busy}
                         className={`radio-chip ${track === t.id ? 'selected' : ''}`}
                         onClick={() => setTrack(t.id as SimulationTrack)}
                       >
@@ -444,6 +485,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                         <button
                           key={d.id}
                           type="button"
+                        disabled={busy}
                           className={`segmented-item ${difficulty === d.id ? 'active' : ''}`}
                           onClick={() => setDifficulty(d.id as SimulationDifficulty)}
                         >
@@ -464,6 +506,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                         <button
                           key={p.id}
                           type="button"
+                        disabled={busy}
                           className={`segmented-item ${pacingMode === p.id ? 'active' : ''}`}
                           onClick={() => setPacingMode(p.id as SimulationPacingMode)}
                         >
@@ -475,7 +518,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                 </div>
 
                 <div className="simulation-submit-row mt-4">
-                  <button type="submit" className="simulation-start-submit-btn" disabled={loading}>
+                  <button type="submit" className="simulation-start-submit-btn" disabled={busy}>
                     {loading ? (
                       <RotateCcw className="spin-icon" size={18} />
                     ) : (
@@ -607,6 +650,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                   </div>
                   <textarea
                     id="simulation-answer"
+                    disabled={busy}
                     className="arena-textarea"
                     value={answerText}
                     onChange={e => setAnswerText(e.target.value)}
@@ -619,7 +663,8 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                     <button
                       type="button"
                       className="arena-abandon-btn"
-                      onClick={() => setViewMode('setup')}
+                      disabled={busy}
+                      onClick={() => { if (canLeave()) { stopTimer(); setAnswerText(''); setActiveSessionId(null); setViewMode('setup'); } }}
                     >
                       Thoát phiên
                     </button>
@@ -682,7 +727,12 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                     <button
                       type="button"
                       className="report-new-btn"
+                      disabled={busy}
                       onClick={() => {
+                        if (!canLeave()) return;
+                        stopTimer();
+                        setAnswerText('');
+                        setLastTurnEvaluation(null);
                         setViewMode('setup');
                         setActiveSessionId(null);
                       }}
@@ -692,6 +742,7 @@ export const InterviewSimulationModal: React.FC<InterviewSimulationModalProps> =
                     <button
                       type="button"
                       className="report-delete-btn"
+                      disabled={busy}
                       onClick={() => handleDeleteSession(activeSession.id)}
                     >
                       <Trash2 size={16} /> Xóa Kết Quả Phiên Này

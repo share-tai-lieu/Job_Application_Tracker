@@ -1,8 +1,8 @@
 # KẾ HOẠCH C2 — JobTrack Internal Design System
 
 Ngày cập nhật: 2026-12-01
-Trạng thái: **đã thay thế kế hoạch Astryx; chưa thêm dependency UI mới**.
-Baseline triển khai: `9eb6abe`.
+Trạng thái: **D0 đã hoàn tất ngày 2026-12-01; D1–D7 còn là các increment tiếp theo; chưa thêm dependency UI mới**.
+Baseline tiếp quản: `288cf0f` cùng patch digest trong [báo cáo F/W–D0](../qa-reports/FW-D0-TAKEOVER-20261201.md). Baseline lịch sử trước đổi plan: `9eb6abe`.
 
 File này giữ tên cũ để không làm mất liên kết trong các báo cáo trước. Nội dung hiện tại là kế hoạch dùng design system nội bộ của JobTrack.
 
@@ -112,7 +112,7 @@ Latest verified gates before this plan rewrite: web unit `217/217`, contract `12
 
 ## 4. Thứ tự tiếp theo
 
-1. Hoàn tất D0 bằng inventory token/primitive và baseline report trên HEAD `9eb6abe`.
+1. D0 đã hoàn tất: inventory, semantic-token guard và baseline trên source đợt tiếp quản; xem báo cáo F/W–D0.
 2. Chọn một primitive/surface nhỏ cho D1; không sửa toàn bộ CSS cùng lượt.
 3. Tiếp tục các mục còn mở của F4/W4, sau đó chạy D5–D7 chung.
 4. Chỉ sau khi D7 pass mới xem xét dọn backlog QA cũ hoặc mở một plan riêng cho tính năng mới.

@@ -3,6 +3,7 @@ import { Globe, LoaderCircle, CheckCircle2, AlertTriangle, ArrowRight, ExternalL
 import { repository } from '../data';
 import { duplicate, emptyDraft, instantToLocal, type Application, type Draft } from '../domain';
 import { Button, Dialog } from './ui';
+import { useUnsaved } from './useUnsaved';
 import type { UrlImportExtractResult, WorkMode } from '@jobtrack/contract';
 
 interface ImportLinkModalProps {
@@ -22,6 +23,8 @@ export default function ImportLinkModal({ apps, onClose, onSaved, onOpenExisting
     ...emptyDraft,
     status: 'Saved' // AI10.3: Default status is 'Saved' (Đã lưu)
   });
+
+  const guard = useUnsaved(Boolean(url.trim() || extracted), onClose, loading || saving);
 
   async function handleAnalyze() {
     const trimmed = url.trim();
@@ -128,7 +131,8 @@ export default function ImportLinkModal({ apps, onClose, onSaved, onOpenExisting
   const isConflictActive = existingConflict && !['Rejected', 'Withdrawn'].includes(existingConflict.status);
 
   return (
-    <Dialog title="Nhập tin tuyển dụng từ link" onClose={onClose} busy={loading || saving} wide>
+    <Dialog title="Nhập tin tuyển dụng từ link" onClose={guard.close} busy={loading || saving} wide>
+      {guard.warning}
       <div className="dialog-body">
         {!extracted ? (
           <div>
@@ -189,6 +193,7 @@ export default function ImportLinkModal({ apps, onClose, onSaved, onOpenExisting
               <button
                 type="button"
                 className="text-link"
+                disabled={loading || saving}
                 onClick={() => {
                   setExtracted(null);
                   setError('');
@@ -345,7 +350,7 @@ export default function ImportLinkModal({ apps, onClose, onSaved, onOpenExisting
       </div>
 
       <footer className="dialog-actions">
-        <Button kind="secondary" disabled={loading || saving} onClick={onClose}>
+        <Button kind="secondary" disabled={loading || saving} onClick={guard.close}>
           Hủy
         </Button>
         {extracted && (

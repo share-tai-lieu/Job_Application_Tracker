@@ -50,6 +50,22 @@ describe('plan guard — css token resolution', () => {
   const cssPath = resolve(__dirname, 'jobtrack.css');
   const css = readFileSync(cssPath, 'utf8');
 
+  test('internal design system keeps all semantic foundations explicitly declared', () => {
+    const foundations = [
+      'color-background-body', 'color-background-surface', 'color-background-sunken',
+      'color-text-primary', 'color-text-on-accent', 'color-text-secondary', 'color-text-tertiary',
+      'color-border', 'color-border-emphasized', 'color-accent', 'color-accent-hover',
+      'color-accent-muted', 'color-accent-emphasized', 'color-success', 'color-success-muted',
+      'color-warning', 'color-warning-muted', 'color-error', 'color-error-muted',
+      'color-info', 'color-info-muted', 'radius-badge', 'radius-field', 'radius-control',
+      'radius-panel', 'radius-dialog', 'shadow-low', 'shadow-med', 'shadow-high'
+    ];
+    const root = css.match(/:root\s*\{([\s\S]*?)\}/)?.[1] || '';
+    for (const name of foundations) {
+      expect(root, `missing semantic foundation --${name}`).toMatch(new RegExp(`--${name}\\s*:\\s*[^;\\s][^;]*;`));
+    }
+  });
+
   test('every var(--token) used is declared in :root', () => {
     const rootMatch = css.match(/:root\s*\{([\s\S]*?)\}/);
     expect(rootMatch, ':root block not found').toBeTruthy();

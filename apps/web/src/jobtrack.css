@@ -843,12 +843,12 @@ h1,h2,h3,.dialog-header h2,.page-heading h1,.auth-form h2,.focus-panel h3,.sched
 .csv-tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .csv-col-tag{background:var(--white);border:1px solid var(--line);padding:3px 8px;border-radius:6px;font-size:11px;color:var(--ink)}
 .csv-preview-container{display:flex;flex-direction:column;gap:16px}
-.csv-file-header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--soft);border-radius:8px}
-.csv-file-meta{display:flex;align-items:center;gap:10px}
+.csv-file-header{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding:10px 14px;background:var(--soft);border-radius:8px}
+.csv-file-meta{display:flex;flex-wrap:wrap;min-width:0;align-items:center;gap:10px}
 .csv-file-icon{color:var(--primary)}
-.csv-filename{font-weight:600;font-size:13px;color:var(--ink)}
+.csv-filename{font-weight:600;font-size:13px;color:var(--ink);overflow-wrap:anywhere}
 .csv-total-pill{background:var(--white);padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line)}
-.csv-stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.csv-stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
 .csv-stat-card{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:8px;border:1px solid var(--line)}
 .csv-stat-card.stat-valid{background:var(--emerald-50);border-color:var(--emerald-200)}
 .csv-stat-card.stat-valid .stat-icon{color:var(--emerald-600)}

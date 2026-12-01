@@ -101,6 +101,18 @@ export default function ChatWidget({ open, onClose }: ChatWidgetProps) {
   ]);
   const [suggestedPrompts, setSuggestedPrompts] = useState<readonly string[]>(DEFAULT_SUGGESTED_CHAT_PROMPTS);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const conversationVersion = useRef(0);
+  const historyVersion = useRef(0);
+  const pendingOperation = useRef(false);
+  const [resetting, setResetting] = useState(false);
+  const [historyError, setHistoryError] = useState('');
+  const [resetError, setResetError] = useState('');
+  const [historyRetry, setHistoryRetry] = useState(0);
+
+  useEffect(() => () => {
+    conversationVersion.current += 1;
+    historyVersion.current += 1;
+  }, []);
 
   useEffect(() => {
     if (open) {
@@ -109,46 +121,70 @@ export default function ChatWidget({ open, onClose }: ChatWidgetProps) {
   }, [messages, open]);
 
   useEffect(() => {
-    if (open) {
-      void (async () => {
-        try {
-          const res = await chatRepository.getHistory();
-          if (res && res.messages && res.messages.length > 0) {
-            const mapped: ChatMessageItem[] = res.messages.map((m: ChatMessageDTO) => ({
-              id: m.id,
-              sender: m.sender === 'user' ? 'user' : 'assistant',
-              text: m.message,
-              timestamp: new Date(m.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-              receipts: m.receipts,
-              provenance: m.provenance
-            }));
-            setMessages(mapped);
-          }
-        } catch {
+    if (!open || pendingOperation.current) return;
+    let active = true;
+    const historyId = ++historyVersion.current;
+    const version = conversationVersion.current;
+    const current = () => active && historyId === historyVersion.current && version === conversationVersion.current;
+    setHistoryError('');
+    void (async () => {
+      try {
+        const res = await chatRepository.getHistory();
+        if (current() && res.messages.length > 0) {
+          setMessages(res.messages.map((m: ChatMessageDTO) => ({
+            id: m.id,
+            sender: m.sender === 'user' ? 'user' : 'assistant',
+            text: m.message,
+            timestamp: new Date(m.createdAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+            receipts: m.receipts,
+            provenance: m.provenance
+          })));
         }
-      })();
-    }
-  }, [open]);
+      } catch (error) {
+        if (current()) setHistoryError(error instanceof Error ? error.message : 'Không thể tải lịch sử trò chuyện.');
+      }
+    })();
+    return () => { active = false; };
+  }, [open, historyRetry]);
 
   async function handleReset() {
+    if (pendingOperation.current) return;
+    pendingOperation.current = true;
+    const version = ++conversationVersion.current;
+    historyVersion.current += 1;
+    setResetting(true);
+    setResetError('');
+    setHistoryError('');
     try {
-      await chatRepository.clearHistory();
-    } catch {
-    }
-    setMessages([
-      {
+      const result = await chatRepository.clearHistory();
+      if (!result.success) throw new Error('Không thể làm mới cuộc trò chuyện.');
+      if (version !== conversationVersion.current) return;
+      setMessages([{
         id: 'welcome-reset',
         sender: 'assistant',
         text: 'Cuộc trò chuyện đã được làm mới. Tôi có thể hỗ trợ gì cho bạn?',
         timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
         provenance: 'local_fallback'
+      }]);
+      setSuggestedPrompts(DEFAULT_SUGGESTED_CHAT_PROMPTS);
+    } catch (error) {
+      if (version === conversationVersion.current) setResetError(error instanceof Error ? error.message : 'Không thể làm mới cuộc trò chuyện.');
+    } finally {
+      if (version === conversationVersion.current) {
+        pendingOperation.current = false;
+        setResetting(false);
       }
-    ]);
+    }
   }
 
   async function handleSend(textToSend?: string) {
     const text = (textToSend || input).trim();
-    if (!text || loading) return;
+    if (!text || pendingOperation.current) return;
+    pendingOperation.current = true;
+    const version = ++conversationVersion.current;
+    historyVersion.current += 1;
+    setHistoryError('');
+    setResetError('');
 
     const userMsg: ChatMessageItem = {
       id: crypto.randomUUID(),
@@ -163,6 +199,7 @@ export default function ChatWidget({ open, onClose }: ChatWidgetProps) {
 
     try {
       const response = await chatRepository.chat(text);
+      if (version !== conversationVersion.current) return;
       const replyText = response.reply || 'Đã nhận yêu cầu.';
 
       const botMsg: ChatMessageItem = {
@@ -179,6 +216,7 @@ export default function ChatWidget({ open, onClose }: ChatWidgetProps) {
         setSuggestedPrompts(response.suggestedPrompts);
       }
     } catch (err) {
+      if (version !== conversationVersion.current) return;
       const errorMsg: ChatMessageItem = {
         id: crypto.randomUUID(),
         sender: 'assistant',
@@ -188,7 +226,10 @@ export default function ChatWidget({ open, onClose }: ChatWidgetProps) {
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
-      setLoading(false);
+      if (version === conversationVersion.current) {
+        pendingOperation.current = false;
+        setLoading(false);
+      }
     }
   }
 
@@ -219,6 +260,7 @@ export default function ChatWidget({ open, onClose }: ChatWidgetProps) {
                 className="icon-button"
                 aria-label="Làm mới cuộc trò chuyện"
                 title="Làm mới"
+                disabled={loading || resetting}
                 onClick={() => void handleReset()}
               >
                 <RefreshCw size={16} />
@@ -234,6 +276,8 @@ export default function ChatWidget({ open, onClose }: ChatWidgetProps) {
             </div>
           </header>
 
+          {historyError && <div role="alert">{historyError}<button type="button" disabled={loading || resetting} onClick={() => setHistoryRetry(value => value + 1)}>Thử tải lại lịch sử</button></div>}
+          {resetError && <p role="alert">{resetError}</p>}
           <div className="chat-messages" tabIndex={0} aria-live="polite">
             {messages.map((msg) => (
               <div
@@ -284,7 +328,7 @@ export default function ChatWidget({ open, onClose }: ChatWidgetProps) {
                   key={idx}
                   className="quick-prompt-chip"
                   onClick={() => void handleSend(q.prompt)}
-                  disabled={loading}
+                  disabled={loading || resetting}
                 >
                   <Icon size={13} />
                   <span>{q.label}</span>
@@ -302,16 +346,17 @@ export default function ChatWidget({ open, onClose }: ChatWidgetProps) {
           >
             <input
               type="text"
+              aria-label="Tin nhắn cho trợ lý JobTrack"
               placeholder="Hỏi về hồ sơ, deadline hoặc lịch phỏng vấn…"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              disabled={loading}
+              disabled={loading || resetting}
               autoFocus
             />
             <button
               type="submit"
               className="chat-send-btn"
-              disabled={loading || !input.trim()}
+              disabled={loading || resetting || !input.trim()}
               aria-label="Gửi tin nhắn"
             >
               <Send size={16} />

@@ -1,6 +1,7 @@
 import { useState, useRef, type ChangeEvent, type DragEvent } from 'react';
 import { UploadCloud, FileSpreadsheet, CheckCircle2, AlertTriangle, XCircle, FileText, AlertCircle } from 'lucide-react';
 import { Button, Dialog } from './ui';
+import { useUnsaved } from './useUnsaved';
 import { repository } from '../data';
 import {
   parseApplicationsFromCsv,
@@ -22,6 +23,8 @@ export default function ImportCsvModal({ onClose, onSuccess, existingApps = [] }
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const guard = useUnsaved(Boolean(preview), onClose, busy);
 
   function processCsvText(text: string, name: string) {
     setErrorMsg(null);
@@ -108,11 +111,12 @@ export default function ImportCsvModal({ onClose, onSuccess, existingApps = [] }
 
   return (
     <Dialog
-      onClose={onClose}
+      onClose={guard.close}
       title="Nhập hồ sơ hàng loạt từ file CSV"
       wide
       busy={busy}
     >
+      {guard.warning}
       <div className="csv-import-modal-body">
         {errorMsg && (
           <div className="csv-import-error-banner" role="alert">
@@ -130,7 +134,6 @@ export default function ImportCsvModal({ onClose, onSuccess, existingApps = [] }
             }}
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
           >
             <input
               ref={fileInputRef}
@@ -146,6 +149,7 @@ export default function ImportCsvModal({ onClose, onSuccess, existingApps = [] }
             <p className="csv-dropzone-hint">
               Hỗ trợ mã hóa UTF-8, định dạng RFC 4180 tiêu chuẩn, xuất từ Excel hoặc Google Sheets.
             </p>
+            <Button type="button" kind="secondary" onClick={() => fileInputRef.current?.click()}>Chọn tệp CSV</Button>
             <div className="csv-template-guide">
               <span className="csv-guide-label">Các cột tiêu chuẩn hỗ trợ:</span>
               <div className="csv-tags">
@@ -169,6 +173,7 @@ export default function ImportCsvModal({ onClose, onSuccess, existingApps = [] }
               </div>
               <Button
                 kind="ghost"
+                disabled={busy}
                 onClick={() => {
                   setPreview(null);
                   setFileName(null);
@@ -203,7 +208,7 @@ export default function ImportCsvModal({ onClose, onSuccess, existingApps = [] }
               </div>
             </div>
 
-            <div className="csv-table-wrapper">
+            <div className="csv-table-wrapper" role="region" aria-label="Xem trước dữ liệu CSV" tabIndex={0}>
               <table className="csv-preview-table">
                 <thead>
                   <tr>
@@ -263,6 +268,7 @@ export default function ImportCsvModal({ onClose, onSuccess, existingApps = [] }
                 <input
                   type="checkbox"
                   checked={skipDuplicates}
+                  disabled={busy}
                   onChange={e => setSkipDuplicates(e.target.checked)}
                 />
                 <span>Tự động bỏ qua các hồ sơ đã tồn tại trong hệ thống</span>
@@ -273,7 +279,7 @@ export default function ImportCsvModal({ onClose, onSuccess, existingApps = [] }
       </div>
 
       <div className="dialog-actions">
-        <Button kind="secondary" onClick={onClose} disabled={busy}>
+        <Button kind="secondary" onClick={guard.close} disabled={busy}>
           Hủy bỏ
         </Button>
         {preview && (

@@ -193,7 +193,7 @@ test('dirty back, sidebar and direct hash navigation can be cancelled without lo
 test('presets stay opt-in and the existing Radar tab remains accessible', async ({ page }) => {
   await enter(page);
   await expect(page.getByLabel('Nội dung thư tuyển dụng:')).toHaveValue('');
-  await page.getByRole('tab', { name: 'Rada việc làm', exact: true }).click();
+  await page.getByRole('tab', { name: 'Bộ lọc tìm việc', exact: true }).click();
   await expect(page.locator('.radar-embedded')).toBeVisible();
   await page.getByRole('tab', { name: 'Bóc tách email', exact: true }).click();
   await expect(page.getByLabel('Nội dung thư tuyển dụng:')).toHaveValue('');

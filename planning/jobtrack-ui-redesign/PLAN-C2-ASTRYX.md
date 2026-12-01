@@ -1,7 +1,7 @@
 # KẾ HOẠCH C2 — JobTrack Internal Design System
 
 Ngày cập nhật: 2026-12-01
-Trạng thái: **D0 đã hoàn tất ngày 2026-12-01; D1–D7 còn là các increment tiếp theo; chưa thêm dependency UI mới**.
+Trạng thái: **D0 và D1–D7 đã hoàn tất ngày 2026-12-01 trong phạm vi C2; không thêm dependency UI mới**. Nghiệm thu: [báo cáo D1–D7](../qa-reports/C2-D1-D7-20261201.md), code HEAD `86013e5`, check:all783 tests và main E2E260/260; giới hạn kiểm chứng được ghi trong báo cáo.
 Baseline tiếp quản: `288cf0f` cùng patch digest trong [báo cáo F/W–D0](../qa-reports/FW-D0-TAKEOVER-20261201.md). Baseline lịch sử trước đổi plan: `9eb6abe`.
 
 File này giữ tên cũ để không làm mất liên kết trong các báo cáo trước. Nội dung hiện tại là kế hoạch dùng design system nội bộ của JobTrack.
@@ -113,9 +113,9 @@ Latest verified gates before this plan rewrite: web unit `217/217`, contract `12
 ## 4. Thứ tự tiếp theo
 
 1. D0 đã hoàn tất: inventory, semantic-token guard và baseline trên source đợt tiếp quản; xem báo cáo F/W–D0.
-2. Chọn một primitive/surface nhỏ cho D1; không sửa toàn bộ CSS cùng lượt.
-3. Tiếp tục các mục còn mở của F4/W4, sau đó chạy D5–D7 chung.
-4. Chỉ sau khi D7 pass mới xem xét dọn backlog QA cũ hoặc mở một plan riêng cho tính năng mới.
+2. D1–D7 đã hoàn tất qua sáu increment; source digest, review độc lập và gate mới nhất nằm trong [báo cáo D1–D7](../qa-reports/C2-D1-D7-20261201.md).
+3. Giữ log/trace/ảnh nghiệm thu local; các prerequisite và giới hạn accessibility/coverage được ghi rõ trong báo cáo, không coi đó là chứng nhận mọi trạng thái.
+4. Backlog QA cũ hoặc tính năng mới cần scope/plan riêng; push/deploy là bước riêng theo yêu cầu.
 
 ## 5. Rollback và giới hạn
 

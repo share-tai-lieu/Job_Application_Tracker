@@ -1,0 +1,488 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-01",
+  "status": "PASS_SCOPED",
+  "plan": "planning/jobtrack-ui-redesign/PLAN-C2-ASTRYX.md",
+  "branch": "feat/fw-hardening-d0-20261201",
+  "baselineCommit": "d927038a0e9b752e20abc237ca3e89c29db9832e",
+  "codeHead": "86013e5fca0090ccd592c1919d8e1046b806c17e",
+  "commits": [
+    {
+      "commit": "bf61081",
+      "phase": "D1",
+      "change": "Field labels and nested control compatibility"
+    },
+    {
+      "commit": "9557821",
+      "phase": "D3",
+      "change": "Typed primary/mobile/drawer navigation registry"
+    },
+    {
+      "commit": "3b5f5d7",
+      "phase": "D3",
+      "change": "Unified feature metadata and legacy route compatibility"
+    },
+    {
+      "commit": "ff70c1c",
+      "phase": "D2",
+      "change": "Remove only the redundant exact text-blue rule"
+    },
+    {
+      "commit": "76b1eb9",
+      "phase": "D4/D5",
+      "change": "Roadmap lifecycle, write serialization and draft guards"
+    },
+    {
+      "commit": "86013e5",
+      "phase": "D6",
+      "change": "Scoped semantic contrast and toast touch target repairs"
+    }
+  ],
+  "sourceManifest": {
+    "baselineCommit": "d927038a0e9b752e20abc237ca3e89c29db9832e",
+    "scope": "15 changed code/test files; handoff docs excluded",
+    "sourceDigest": "895a90efd004962ce7dcddc81335329b67f21d4531e109f8776967af942782fc",
+    "files": [
+      {
+        "path": "apps/web/e2e/design-system-quality.spec.ts",
+        "bytes": 7988,
+        "sha256": "26df950f17b85c925f2aa45c6a5620abbd31700c3fdea960ba7afa1df0cb5363"
+      },
+      {
+        "path": "apps/web/e2e/focused-navigation.spec.ts",
+        "bytes": 5156,
+        "sha256": "9cb10465a80d7731c188e4f1c2e23901dd6c554a9221a1906460b33de845c6d7"
+      },
+      {
+        "path": "apps/web/e2e/primitives.spec.ts",
+        "bytes": 3699,
+        "sha256": "2be03bed5787ca720ec35e9f82ff4a505ef461f60c2707e04c58aec1b52553ab"
+      },
+      {
+        "path": "apps/web/e2e/roadmap-lifecycle.spec.ts",
+        "bytes": 16756,
+        "sha256": "e5a67449c4ceb82cf1cdbd1fa310908db9f7b1edb01a66789c2297d62993caca"
+      },
+      {
+        "path": "apps/web/src/JobTrack.tsx",
+        "bytes": 39904,
+        "sha256": "bf7ee1fac8097f88e5be0e12ee10c8ab7c45aa6dc3a34b6f8dad8ba850cfcfc4"
+      },
+      {
+        "path": "apps/web/src/components/MobileDrawer.tsx",
+        "bytes": 2487,
+        "sha256": "788d669c9d132061b2766c2408198280149ef0dfcf9c05a38f45979b15cac11f"
+      },
+      {
+        "path": "apps/web/src/components/ui.tsx",
+        "bytes": 4838,
+        "sha256": "5216ab02af6ef382859886146dd87171fd187cdb1e7c4b3c6ba4cb2133d8acdf"
+      },
+      {
+        "path": "apps/web/src/features.test.ts",
+        "bytes": 1686,
+        "sha256": "6d5751f844bf95539f8217b29ac88d5efe5a873ecd5460c4c5e23c8d8cd86cb7"
+      },
+      {
+        "path": "apps/web/src/features.ts",
+        "bytes": 1625,
+        "sha256": "83c5b482e1a60b3dfba5b8d8df638ab7a484cb4dca5c702756c0c960426f0a50"
+      },
+      {
+        "path": "apps/web/src/jobtrack.css",
+        "bytes": 265595,
+        "sha256": "876848fc332cca9a50594063a3ef52f252851a598fae7a190c0ed694e48204c8"
+      },
+      {
+        "path": "apps/web/src/navigation.test.ts",
+        "bytes": 2102,
+        "sha256": "c46b8556bd00eacc463c7642d0cb6cbbd5d8a73ef814bb893775ac719c6a2c93"
+      },
+      {
+        "path": "apps/web/src/navigation.ts",
+        "bytes": 2091,
+        "sha256": "c476cfaafa0a13acbdc9c6383e5c579b103f0eee6a5cf47dbede305cd2676904"
+      },
+      {
+        "path": "apps/web/src/ui.test.ts",
+        "bytes": 5062,
+        "sha256": "29afd46782b5b70607d330fb34fcc010e1959b3cd52b2281c44a1662223a9b2d"
+      },
+      {
+        "path": "apps/web/src/views/AnalyticsWorkspace.tsx",
+        "bytes": 1108,
+        "sha256": "57f5aa49261ac26f8b2fab4d188371d9125b37740fb5c324b6336101a0eb6173"
+      },
+      {
+        "path": "apps/web/src/views/CareerRoadmapView.tsx",
+        "bytes": 20281,
+        "sha256": "2c1f79e1b54bc09be8c80b0799faea2d26b19937566f83599baa458e08eb9fea"
+      }
+    ],
+    "codeHead": "86013e5fca0090ccd592c1919d8e1046b806c17e",
+    "crossUnitReview": {
+      "agent": "final_cross_unit_review",
+      "verdict": "PASS",
+      "matchedFileHashes": 15,
+      "scope": "source only; runtime gates pending"
+    }
+  },
+  "method": {
+    "rootSoleWriter": true,
+    "readOnlyLeadsAndSubagents": true,
+    "independentReview": true,
+    "planReviews": [
+      "c2_plan_completeness",
+      "c2_plan_feasibility",
+      "c2_plan_scope"
+    ],
+    "sourceReviewers": [
+      "p1_final_review",
+      "navigation_independent_review",
+      "d2_css_review",
+      "r4_independent_review",
+      "v6_independent_review",
+      "final_cross_unit_review"
+    ],
+    "sourceCrossUnitVerdict": "PASS",
+    "managedRunnerReceipts": false,
+    "reason": "Managed live isolation unready; native read-only review and controller-applied patches used"
+  },
+  "gates": {
+    "checkAll": {
+      "name": "check-all",
+      "exit": 0,
+      "signal": null,
+      "durationMs": 767205,
+      "tests": {
+        "contract": 128,
+        "api": 393,
+        "mcp": 5,
+        "extension": 17,
+        "web": 237,
+        "agentLoop": 3,
+        "total": 783
+      },
+      "builds": [
+        "contract",
+        "api",
+        "mcp",
+        "web"
+      ],
+      "architecture": "PASS"
+    },
+    "mainE2E": {
+      "name": "e2e",
+      "exit": 0,
+      "signal": null,
+      "durationMs": 834491,
+      "stats": {
+        "startTime": "2026-12-01T11:28:42.878Z",
+        "duration": 833209.9689999999,
+        "expected": 260,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "suites": [
+        "ai-assistant-review",
+        "coach-workspace",
+        "cv-facts-workspace",
+        "detail-context-workspaces",
+        "follow-up-workspace",
+        "focused-navigation",
+        "email-ingest-honesty",
+        "g35-ats-honesty",
+        "g35-dossier-honesty",
+        "g3-navigation",
+        "g3-verify",
+        "g4-feature-routes",
+        "g5-workspaces",
+        "g6-feature-honesty",
+        "g7-quality-gates",
+        "g7-transition-matrix",
+        "offer-workspace",
+        "tailor-workspace",
+        "lazy-modals",
+        "shell-colors",
+        "simulation-honesty",
+        "contextual-chat",
+        "overlay-lifecycle",
+        "primitives",
+        "roadmap-lifecycle",
+        "design-system-quality"
+      ]
+    },
+    "supplemental": {
+      "distinctPassed": 20,
+      "location": "F:/Temp/jobtrack-d1-d7-20261201/supplemental/d4-acceptance.spec.ts",
+      "firstRun": {
+        "startTime": "2026-12-01T11:43:50.932Z",
+        "duration": 66171.676,
+        "expected": 18,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      },
+      "focusedRecheck": {
+        "startTime": "2026-12-01T12:22:07.227Z",
+        "duration": 4079.8040000000005,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "productChangesForRecheck": false,
+      "corrections": [
+        "Offer trigger is outside detail-tools menu; leave menu closed so the pointer can reach it.",
+        "Company error text shares the alert with retry; assert alert contains the error and later disappears."
+      ],
+      "coverage": [
+        "Contextual Back/Forward, return focus and scroll at390/1440 for Company/Contacts/Offer/Tailor/Follow-up",
+        "Settings and legacy dossier history/reload/main focus",
+        "Company synthetic repository403 and successful same-context retry",
+        "Removed source contexts retain correct missing or draft state without fallback",
+        "Coach synthetic HTTP401 through real transport retains draft",
+        "Public demo reload/history and late token/null/recovery"
+      ]
+    },
+    "noComments": {
+      "worktree": {
+        "exit": 0,
+        "filesChecked": 556
+      },
+      "perIncrementStagedCounts": [
+        3,
+        5,
+        2,
+        1,
+        4,
+        2
+      ],
+      "checkAllStagedFiles": 0,
+      "note": "check:all staged0 is not evidence for committed source; per-increment staged checks and final worktree556 are the source evidence"
+    },
+    "diffCheck": {
+      "exit": 0
+    },
+    "performance": {
+      "baselineCommit": "d927038a0e9b752e20abc237ca3e89c29db9832e",
+      "method": "selected public tracked source, shared installed dependencies, clean env, production/demo, fresh external outDirs, three sequential builds per source after other gates",
+      "results": [
+        {
+          "name": "d0",
+          "samples": [
+            {
+              "durationMs": 2071,
+              "js": 1412818,
+              "css": 277252,
+              "gzipJs": 425388,
+              "gzipCss": 48661,
+              "fonts": 231916
+            },
+            {
+              "durationMs": 1605,
+              "js": 1412818,
+              "css": 277252,
+              "gzipJs": 425388,
+              "gzipCss": 48661,
+              "fonts": 231916
+            },
+            {
+              "durationMs": 1616,
+              "js": 1412818,
+              "css": 277252,
+              "gzipJs": 425388,
+              "gzipCss": 48661,
+              "fonts": 231916
+            }
+          ],
+          "medianMs": 1616
+        },
+        {
+          "name": "d1-d7",
+          "samples": [
+            {
+              "durationMs": 1815,
+              "js": 1413712,
+              "css": 279935,
+              "gzipJs": 425372,
+              "gzipCss": 49082,
+              "fonts": 231916
+            },
+            {
+              "durationMs": 1763,
+              "js": 1413712,
+              "css": 279935,
+              "gzipJs": 425372,
+              "gzipCss": 49082,
+              "fonts": 231916
+            },
+            {
+              "durationMs": 1812,
+              "js": 1413712,
+              "css": 279935,
+              "gzipJs": 425372,
+              "gzipCss": 49082,
+              "fonts": 231916
+            }
+          ],
+          "medianMs": 1812
+        }
+      ],
+      "bundleRatio": 1.0021164803824694,
+      "buildRatio": 1.1212871287128714,
+      "passed": true
+    },
+    "quality": {
+      "stats": {
+        "startTime": "2026-12-01T11:28:42.878Z",
+        "duration": 833209.9689999999,
+        "expected": 260,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "specs": 260,
+      "broad": {
+        "auditedStates": 68,
+        "seriousCritical": 0,
+        "overflow": 0,
+        "incompleteContrastReports": 17,
+        "manualContrastFailures": 0
+      },
+      "primitives": {
+        "states": 10,
+        "widths": [
+          320,
+          390,
+          640,
+          768,
+          1440
+        ],
+        "minNormalContrast": 6.13222500302169,
+        "minErrorContrast": 6.13222500302169,
+        "minTargetWidth": 44,
+        "minTargetHeight": 44,
+        "overflow": 0,
+        "blueColors": [
+          "rgb(96, 165, 250)"
+        ],
+        "axe": [
+          {
+            "title": "production primitives retain contrast, targets and reflow in light at 1440",
+            "violations": 0,
+            "seriousCritical": 0,
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 1
+              }
+            ]
+          },
+          {
+            "title": "production primitives retain contrast, targets and reflow in dark at 1440",
+            "violations": 0,
+            "seriousCritical": 0,
+            "incomplete": [
+              {
+                "id": "color-contrast",
+                "nodes": 1
+              }
+            ]
+          }
+        ]
+      },
+      "toast": [
+        {
+          "title": "production toast preserves readable colors and a 44px close target in light",
+          "width": 44,
+          "height": 44,
+          "minContrast": 15.533284629590796
+        },
+        {
+          "title": "production toast preserves readable colors and a 44px close target in dark",
+          "width": 44,
+          "height": 44,
+          "minContrast": 14.363881630404235
+        }
+      ]
+    },
+    "database": {
+      "name": "jobtrack-c2-test-20261201-1826",
+      "id": "d0e8414e74600bba91c131f02dcd2016e86bfead783ae53b7dba9cd4d9021417",
+      "image": "postgres:16-alpine",
+      "imageId": "sha256:f377d590e5474681d4d7838635031a2b50647923b7abfa803ce9b5ff35d5c663",
+      "database": "jobtrack_c2_test",
+      "host": "127.0.0.1",
+      "port": 44621,
+      "tmpfs": "/var/lib/postgresql/data:rw,size=256m",
+      "label": "jobtrack.owner=c2-d1-d7-20261201",
+      "createdThisTurn": true,
+      "removed": true,
+      "cleanupVerifiedAt": "2026-12-01T12:24:35.464Z",
+      "cleanup": "Matched exact ID/name/label/image/tmpfs/runtime loopback port/auto-remove; stopped and verified absent",
+      "migrations": "existing migrations only on owned synthetic database",
+      "liveProviders": false,
+      "liveMail": false,
+      "livePayments": false
+    }
+  },
+  "limitations": [
+    "Scoped accessibility evidence, not a full WCAG certification; broad audits include17 incomplete contrast reports.",
+    "640px CSS viewport is a reflow proxy for1280 at200%, not an actual browser zoom certification.",
+    "Representative state/authorization cases plus actual API integration boundaries; not every possible state for every workspace.",
+    "49 status-pair matrix cases plus2 canceled reapplication cases are not49 successful writes or workspace-navigation transitions.",
+    "UI source removal fixtures are not a claim of backend soft-delete markers.",
+    "No dedicated new initial roadmap load-error test; background read-error retention/retry is tested.",
+    "Axe4.10.3 is resolved from F:/Temp/jobtrack-g7-a11y/node_modules/axe-core/axe.min.js, an existing external prerequisite; not a hermetic install.",
+    "No configured ESLint gate or coverage-thresholds file exists; existing gates were not weakened.",
+    "Code graph became unavailable/stale after edits; reviewers used bounded direct-source fallback where coverage was incomplete.",
+    "Full logs/screenshots/traces are machine-local external evidence under the artifact directory; summary metrics and15 source hashes are embedded here.",
+    "Existing Vite chunk-size warnings and demo pro-status fallback connection warnings remain non-failing."
+  ],
+  "preservation": {
+    "changedCodeFiles": 15,
+    "newRuntimeDependencies": 0,
+    "apiContractChanges": 0,
+    "schemaChanges": 0,
+    "protectedPolicyChanges": 0,
+    "existingGitignoreAndUntrackedPreserved": true,
+    "push": false,
+    "deploy": false
+  },
+  "artifactRoot": "F:/Temp/jobtrack-d1-d7-20261201",
+  "artifacts": [
+    "check-all.log",
+    "check-all-result.json",
+    "migration-result.json",
+    "e2e.log",
+    "e2e-report.json",
+    "supplemental-report.json",
+    "supplemental-recheck-report.json",
+    "quality-summary.json",
+    "visual-final/",
+    "screenshots/",
+    "performance-comparison.json",
+    "database-runtime.json",
+    "source-manifest.json",
+    "final-verification.json"
+  ],
+  "sourceManifestProvenance": {
+    "artifact": "F:/Temp/jobtrack-d1-d7-20261201/source-manifest.json",
+    "artifactSha256": "ad590636233233e8fdc2d08012ce8d19566c6495b8b9ae93936c03d258990912",
+    "aggregateDigestAlgorithm": "SHA256(files.map(f => f.path + '\\u0000' + f.sha256).join('\\n')); UTF-8, listed order, no final newline",
+    "aggregateDigest": "895a90efd004962ce7dcddc81335329b67f21d4531e109f8776967af942782fc",
+    "byteScope": "Raw bytes of the tested Windows worktree, not normalized git blob bytes",
+    "eolNormalization": {
+      "worktree": "CRLF",
+      "gitBlob": "LF",
+      "files": [
+        "apps/web/src/jobtrack.css",
+        "apps/web/src/views/AnalyticsWorkspace.tsx",
+        "apps/web/src/views/CareerRoadmapView.tsx"
+      ],
+      "verification": "All three match HEAD after CRLF-to-LF normalization; a fresh LF checkout changes their raw byte hashes"
+    }
+  }
+}

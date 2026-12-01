@@ -1,4 +1,4 @@
-import { useEffect, useState, useTransition } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Compass,
   CheckCircle2,
@@ -24,25 +24,36 @@ import type {
 import type { Application } from '../domain';
 import { careerRoadmapRepository } from '../data';
 import { Button, Dialog, Empty } from '../components/ui';
+import { useWorkspaceGuard, type RegisterWorkspaceGuard } from '../components/useWorkspaceGuard';
 
 interface Props {
   apps: Application[];
   onOpen?: (app: Application) => void;
   notify: (msg: string, error?: boolean) => void;
+  registerGuard?: RegisterWorkspaceGuard;
 }
 
-export function CareerRoadmapView({ apps, notify }: Props) {
+export function CareerRoadmapView({ apps, notify, registerGuard }: Props) {
   const [gapAnalysis, setGapAnalysis] = useState<SkillGapAnalysisDTO | null>(null);
   const [roadmap, setRoadmap] = useState<CareerRoadmapDTO | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [isPending, startTransition] = useTransition();
   const [generateModalOpen, setGenerateModalOpen] = useState(false);
   const [targetRoleInput, setTargetRoleInput] = useState('');
   const [focusSkillsInput, setFocusSkillsInput] = useState('');
   const [submittingGenerate, setSubmittingGenerate] = useState(false);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [generateError, setGenerateError] = useState('');
+  const mounted = useRef(false);
+  const readVersion = useRef(0);
+  const pendingWrite = useRef(false);
+  const openingDraft = useRef({ role: '', skills: '' });
+  const busy = submittingGenerate || updatingStatus;
+  const dirty = generateModalOpen && (targetRoleInput !== openingDraft.current.role || focusSkillsInput !== openingDraft.current.skills);
+  const canDiscard = useWorkspaceGuard(dirty, busy, registerGuard);
 
-  async function loadData() {
+  const loadData = useCallback(async () => {
+    const version = ++readVersion.current;
     setLoading(true);
     setLoadError('');
     try {
@@ -50,35 +61,70 @@ export function CareerRoadmapView({ apps, notify }: Props) {
         careerRoadmapRepository.getGapAnalysis(),
         careerRoadmapRepository.getRoadmap()
       ]);
+      if (!mounted.current || version !== readVersion.current) return;
       setGapAnalysis(gap);
       setRoadmap(activeRoadmap);
-      if (activeRoadmap?.targetRole) {
-        setTargetRoleInput(activeRoadmap.targetRole);
-      }
     } catch (err) {
+      if (!mounted.current || version !== readVersion.current) return;
       setLoadError((err as Error).message || 'Không thể tải kế hoạch kỹ năng.');
     } finally {
-      setLoading(false);
+      if (mounted.current && version === readVersion.current) setLoading(false);
     }
-  }
+  }, []);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; readVersion.current++; };
+  }, []);
 
   useEffect(() => {
     void loadData();
-  }, [apps.length]);
+  }, [apps, loadData]);
+
+  function acceptRoadmap(updated: CareerRoadmapDTO) {
+    readVersion.current++;
+    setRoadmap(updated);
+    setLoadError('');
+    setLoading(false);
+  }
+
+  function openGenerate() {
+    if (pendingWrite.current) return;
+    const role = roadmap?.targetRole ?? '';
+    openingDraft.current = { role, skills: '' };
+    setTargetRoleInput(role);
+    setFocusSkillsInput('');
+    setGenerateError('');
+    setGenerateModalOpen(true);
+  }
+
+  function closeGenerate() {
+    if (pendingWrite.current || !canDiscard()) return;
+    setGenerateModalOpen(false);
+    setGenerateError('');
+  }
 
   async function handleStatusChange(milestoneId: string, status: MilestoneStatus) {
+    if (pendingWrite.current) return;
+    pendingWrite.current = true;
+    setUpdatingStatus(true);
     try {
       const updated = await careerRoadmapRepository.updateMilestone(milestoneId, status);
-      setRoadmap(updated);
+      if (!mounted.current) return;
+      acceptRoadmap(updated);
       const statusLabel = status === 'completed' ? 'Hoàn thành' : status === 'in_progress' ? 'Đang học' : 'Chưa bắt đầu';
       notify(`Đã cập nhật cột mốc thành "${statusLabel}".`);
     } catch (err) {
-      notify((err as Error).message || 'Không thể cập nhật trạng thái cột mốc.', true);
+      if (mounted.current) notify((err as Error).message || 'Không thể cập nhật trạng thái cột mốc.', true);
+    } finally {
+      pendingWrite.current = false;
+      if (mounted.current) setUpdatingStatus(false);
     }
   }
 
   async function handleGenerateRoadmap(e: React.FormEvent) {
     e.preventDefault();
+    if (pendingWrite.current) return;
     const focusSkills = focusSkillsInput
       .split(',')
       .map(s => s.trim())
@@ -88,25 +134,35 @@ export function CareerRoadmapView({ apps, notify }: Props) {
       return;
     }
 
+    pendingWrite.current = true;
     setSubmittingGenerate(true);
+    setGenerateError('');
     try {
       const generated = await careerRoadmapRepository.generateRoadmap({
         targetRole: targetRoleInput.trim(),
         focusSkills: focusSkills.length > 0 ? focusSkills : undefined
       });
 
+      if (!mounted.current) return;
       if (generated.milestones.length === 0) {
-        notify('Chưa có kỹ năng để lập kế hoạch. Hãy nhập ít nhất một kỹ năng cần học.', true);
+        const message = 'Chưa có kỹ năng để lập kế hoạch. Hãy nhập ít nhất một kỹ năng cần học.';
+        setGenerateError(message);
+        notify(message, true);
         return;
       }
 
-      setRoadmap(generated);
+      acceptRoadmap(generated);
       setGenerateModalOpen(false);
       notify(`Đã tạo thành công lộ trình 4 tuần cho vị trí: ${generated.targetRole}`);
     } catch (err) {
-      notify((err as Error).message || 'Không thể tạo lộ trình mới.', true);
+      if (mounted.current) {
+        const message = (err as Error).message || 'Không thể tạo lộ trình mới.';
+        setGenerateError(message);
+        notify(message, true);
+      }
     } finally {
-      setSubmittingGenerate(false);
+      pendingWrite.current = false;
+      if (mounted.current) setSubmittingGenerate(false);
     }
   }
 
@@ -126,29 +182,31 @@ export function CareerRoadmapView({ apps, notify }: Props) {
 
   const requiresExplicitFocusSkills = (gapAnalysis?.recommendedFocusSkills.length ?? 0) === 0;
   const generateDialog = generateModalOpen ? (
-    <Dialog title="Tạo kế hoạch kỹ năng" onClose={() => setGenerateModalOpen(false)}>
+    <Dialog title="Tạo kế hoạch kỹ năng" onClose={closeGenerate} busy={busy}>
       <form onSubmit={handleGenerateRoadmap} className="generate-roadmap-form">
+        {generateError && <p className="notice notice-error" role="alert">{generateError}</p>}
         <div className="form-group">
           <label htmlFor="target-role-input">Vị trí mục tiêu:</label>
-          <input id="target-role-input" type="text" className="input" required value={targetRoleInput} onChange={e => setTargetRoleInput(e.target.value)} placeholder="VD: Senior React & Cloud Engineer, Staff Backend Specialist..." />
+          <input id="target-role-input" type="text" className="input" required disabled={busy} value={targetRoleInput} onChange={e => setTargetRoleInput(e.target.value)} placeholder="VD: Senior React & Cloud Engineer, Staff Backend Specialist..." />
         </div>
         <div className="form-group">
           <label htmlFor="focus-skills-input">Kỹ năng ưu tiên{requiresExplicitFocusSkills ? ' (bắt buộc)' : ' (tùy chọn)'}:</label>
-          <input id="focus-skills-input" type="text" className="input" required={requiresExplicitFocusSkills} value={focusSkillsInput} onChange={e => setFocusSkillsInput(e.target.value)} placeholder="VD: Docker, Kubernetes, System Design, GraphQL..." />
+          <input id="focus-skills-input" type="text" className="input" required={requiresExplicitFocusSkills} disabled={busy} value={focusSkillsInput} onChange={e => setFocusSkillsInput(e.target.value)} placeholder="VD: Docker, Kubernetes, System Design, GraphQL..." />
           <small className="field-hint">
             {requiresExplicitFocusSkills ? 'Chưa có kỹ năng được đề xuất; hãy nhập ít nhất một kỹ năng cần học.' : 'Để trống để dùng các kỹ năng được đề xuất từ hồ sơ ứng tuyển.'}
           </small>
         </div>
         <div className="dialog-actions">
-          <Button kind="secondary" type="button" onClick={() => setGenerateModalOpen(false)} disabled={submittingGenerate}>Hủy</Button>
-          <Button kind="primary" type="submit" disabled={submittingGenerate}><Sparkles size={16} /><span>{submittingGenerate ? 'Đang thiết kế lộ trình…' : 'Tạo lộ trình ngay'}</span></Button>
+          <Button kind="secondary" type="button" onClick={closeGenerate} disabled={busy}>Hủy</Button>
+          <Button kind="primary" type="submit" disabled={busy}><Sparkles size={16} /><span>{submittingGenerate ? 'Đang thiết kế lộ trình…' : 'Tạo lộ trình ngay'}</span></Button>
         </div>
       </form>
     </Dialog>
   ) : null;
 
-  if (loadError) return <section><h1>Kế hoạch kỹ năng</h1><Empty title="Chưa tải được kế hoạch kỹ năng" action={<Button onClick={() => void loadData()}>Thử lại</Button>}>{loadError}</Empty></section>;
-  if (!loading && (!roadmap || !roadmap.milestones.length)) return <section><h1>Kế hoạch kỹ năng</h1><Empty title="Chưa đủ dữ liệu để lập kế hoạch" action={<div className="empty-actions"><Button kind="primary" onClick={() => setGenerateModalOpen(true)}><Sparkles size={16} /> Tạo kế hoạch kỹ năng</Button><a className="button button-secondary" href="#applications">Bổ sung hồ sơ ứng tuyển</a></div>}>Thêm mô tả công việc và kỹ năng trong hồ sơ để xác định nội dung cần học.</Empty>{generateDialog}</section>;
+  const loadNotice = loadError ? <div className="notice notice-error" role="alert"><p>{loadError}</p><Button kind="secondary" disabled={loading || busy} onClick={() => void loadData()}>Thử lại</Button></div> : null;
+  if (loadError && !gapAnalysis && !roadmap) return <section><h1>Kế hoạch kỹ năng</h1><Empty title="Chưa tải được kế hoạch kỹ năng" action={<Button disabled={loading || busy} onClick={() => void loadData()}>Thử lại</Button>}>{loadError}</Empty>{generateDialog}</section>;
+  if (!loading && (!roadmap || !roadmap.milestones.length)) return <section><h1>Kế hoạch kỹ năng</h1>{loadNotice}<Empty title="Chưa đủ dữ liệu để lập kế hoạch" action={<div className="empty-actions"><Button kind="primary" onClick={openGenerate} disabled={busy}><Sparkles size={16} /> Tạo kế hoạch kỹ năng</Button><a className="button button-secondary" href="#applications">Bổ sung hồ sơ ứng tuyển</a></div>}>Thêm mô tả công việc và kỹ năng trong hồ sơ để xác định nội dung cần học.</Empty>{generateDialog}</section>;
   return (
     <div className="career-roadmap-view">
       <div className="view-header">
@@ -167,8 +225,8 @@ export function CareerRoadmapView({ apps, notify }: Props) {
         <div className="roadmap-header-actions">
           <Button
             kind="primary"
-            onClick={() => setGenerateModalOpen(true)}
-            disabled={loading}
+            onClick={openGenerate}
+            disabled={loading || busy}
           >
             <Sparkles size={16} />
             <span>Tạo lại kế hoạch</span>
@@ -178,13 +236,14 @@ export function CareerRoadmapView({ apps, notify }: Props) {
             className="icon-button roadmap-refresh-btn"
             title="Làm mới lộ trình"
             onClick={() => void loadData()}
-            disabled={loading}
+            disabled={loading || busy}
           >
             <RefreshCw size={17} className={loading ? 'spin' : ''} />
           </button>
         </div>
       </div>
 
+      {loadNotice}
       {loading && !roadmap ? (
         <div className="roadmap-loading-state">
           <RefreshCw size={24} className="spin text-blue-500" />
@@ -317,6 +376,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
                       <div className="milestone-status-controls">
                         <select
                           value={m.status}
+                          disabled={busy}
                           aria-label={`Trạng thái tuần ${m.week}`}
                           onChange={e => handleStatusChange(m.id, e.target.value as MilestoneStatus)}
                           className={`status-select ${m.status}`}

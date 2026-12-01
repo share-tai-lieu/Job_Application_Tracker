@@ -1,6 +1,8 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { repository, downloadApplicationsCsv } from './data';
-import type { Application } from './domain';
+import { emptyDraft, type Application, type Status } from './domain';
+import { ApiError } from './transport';
+import { KEY } from './repositories/storage';
 
 const map = new Map<string, string>();
 const mockStorage = {
@@ -22,7 +24,7 @@ afterEach(() => {
 
 describe('Bulk Operations & Timeline repository', () => {
   it('bulkUpdateStatus updates status for multiple applications in demo mode', async () => {
-    const list = await repository.list();
+    const list = seedQaApplications(['Saved', 'Saved']);
     expect(list.length).toBeGreaterThanOrEqual(2);
 
     const ids = [list[0].id, list[1].id];
@@ -112,5 +114,71 @@ describe('Bulk Operations & Timeline repository', () => {
 
     expect(() => downloadApplicationsCsv(mockApps, 'test.csv')).not.toThrow();
     expect(mockClick).toHaveBeenCalled();
+  });
+});
+
+function seedQaApplications(statuses: Status[]) {
+  const rows: Application[] = statuses.map((status, index) => ({
+    ...emptyDraft, id: 'qa-app-' + index, company: 'Synthetic QA ' + index, position: 'Engineer', status,
+    createdAt: '2026-11-01T00:00:00Z', updatedAt: '2026-11-05T00:00:00Z',
+    statusUpdatedAt: '2026-11-03T00:00:00Z', version: 7, interviews: [], priority: 'urgent', tags: [], scorecard: {}
+  }));
+  mockStorage.setItem(KEY, JSON.stringify(rows));
+  return rows;
+}
+
+describe('QA002 demo lifecycle safeguards', () => {
+  it('refuses an invalid single edit without writing storage', async () => {
+    const [record] = seedQaApplications(['Offer']);
+    const before = mockStorage.getItem(KEY);
+    await expect(repository.save({ ...record, status: 'Saved' }, record.id)).rejects.toMatchObject({ status: 409, code: 'invalid_transition' });
+    expect(mockStorage.getItem(KEY)).toBe(before);
+  });
+
+  for (const status of ['Rejected', 'Withdrawn'] as const) {
+    it('requires explicit confirmation to reopen ' + status, async () => {
+      const [record] = seedQaApplications([status]);
+      const before = mockStorage.getItem(KEY);
+      await expect(repository.save({ ...record, status: 'Applied' }, record.id)).rejects.toMatchObject({
+        status: 409, code: 'reapply_confirmation_required', existing: { id: record.id, status }
+      });
+      expect(mockStorage.getItem(KEY)).toBe(before);
+      await expect(repository.save({ ...record, status: 'Applied' }, record.id, { confirmReapply: false })).rejects.toBeInstanceOf(ApiError);
+      expect(mockStorage.getItem(KEY)).toBe(before);
+      const saved = await repository.save({ ...record, status: 'Applied' }, record.id, { confirmReapply: true });
+      expect(saved.status).toBe('Applied');
+      expect(saved.statusUpdatedAt).not.toBe(record.statusUpdatedAt);
+      expect(saved.priority).toBe('urgent');
+    });
+  }
+
+  it('preserves metadata and status timestamp on notes-only edits and permits initial Offer', async () => {
+    const [record] = seedQaApplications(['Offer']);
+    const saved = await repository.save({ ...record, notes: 'User edited note' }, record.id);
+    expect(saved).toMatchObject({ status: 'Offer', notes: 'User edited note', priority: 'urgent', version: 7, statusUpdatedAt: record.statusUpdatedAt });
+    const created = await repository.save({ ...emptyDraft, company: 'New synthetic', position: 'Engineer', status: 'Offer' });
+    expect(created.status).toBe('Offer');
+    expect(created.id).not.toBe(record.id);
+  });
+
+  it('partially updates only legal unique rows and leaves refused and noop records intact', async () => {
+    const rows = seedQaApplications(['Saved', 'Offer', 'Rejected', 'Withdrawn', 'Applied']);
+    const result = await repository.bulkUpdateStatus([...rows.map(r => r.id), rows[0].id, 'missing'], 'Applied');
+    expect(result.affectedCount).toBe(1);
+    expect(result.ids).toEqual([rows[0].id]);
+    expect(result.rejected).toHaveLength(3);
+    expect(result.rejected?.map(r => r.id)).toEqual(rows.slice(1, 4).map(r => r.id));
+    for (const rejection of result.rejected || []) expect(rejection).toMatchObject({ company: expect.any(String), position: 'Engineer', to: 'Applied', reason: expect.any(String) });
+    const stored = await repository.list();
+    for (const row of rows.slice(1)) expect(stored.find(r => r.id === row.id)).toEqual(row);
+    expect(stored.find(r => r.id === rows[0].id)).toMatchObject({ status: 'Applied', priority: 'urgent' });
+    expect(stored.find(r => r.id === rows[0].id)?.statusUpdatedAt).not.toBe(rows[0].statusUpdatedAt);
+  });
+
+  it('returns an empty effect for noops and missing IDs without rewriting storage', async () => {
+    const [record] = seedQaApplications(['Saved']);
+    const before = mockStorage.getItem(KEY);
+    expect(await repository.bulkUpdateStatus([record.id, record.id, 'missing'], 'Saved')).toMatchObject({ affectedCount: 0, ids: [] });
+    expect(mockStorage.getItem(KEY)).toBe(before);
   });
 });

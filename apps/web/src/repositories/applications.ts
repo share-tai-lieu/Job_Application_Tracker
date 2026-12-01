@@ -11,6 +11,9 @@ import {
 } from '../domain';
 import { fixture, demoDatasets, demoDatasetRecords } from '../demo';
 import {
+  canTransition,
+  requiresReapplyConfirmation,
+  describeInvalidTransition,
   wireApplicationToUI,
   uiDraftToWireMutation,
   wireInterviewToUI,
@@ -359,12 +362,24 @@ export const repository = {
       return wireApplicationToUI(wire) as Application;
     }
     const data = load();
-    if (id && !data.some(app => app.id === id)) throw Error('Hồ sơ đã bị xóa. Đóng form và tải lại danh sách.');
+    const existing = id ? data.find(app => app.id === id) : undefined;
+    if (id && !existing) throw Error('Hồ sơ đã bị xóa. Đóng form và tải lại danh sách.');
+    if (existing && existing.status !== draft.status) {
+      if (!canTransition(existing.status, draft.status)) {
+        throw new ApiError(describeInvalidTransition(existing.status, draft.status), 409, 'invalid_transition');
+      }
+      if (requiresReapplyConfirmation(existing.status, draft.status) && !options.confirmReapply) {
+        throw new ApiError('Vui lòng xác nhận ứng tuyển lại.', 409, 'reapply_confirmation_required', undefined, { id: existing.id, status: existing.status });
+      }
+    }
+    const now = new Date().toISOString();
     const record: Application = {
+      ...existing,
       ...draft,
       id: id || crypto.randomUUID(),
-      createdAt: id ? data.find(app => app.id === id)!.createdAt : new Date().toISOString(),
-      interviews: id ? data.find(app => app.id === id)!.interviews : []
+      createdAt: existing?.createdAt || now,
+      interviews: existing?.interviews || [],
+      statusUpdatedAt: existing?.status === draft.status ? existing.statusUpdatedAt : now
     };
     store(id ? data.map(app => (app.id === id ? record : app)) : [record, ...data]);
     return record;
@@ -489,16 +504,25 @@ export const repository = {
     if (demoMode) {
       const all = load();
       const idSet = new Set(ids);
-      let count = 0;
+      const affected: string[] = [];
+      const rejected: NonNullable<BulkOperationResultDTO['rejected']> = [];
+      const now = new Date().toISOString();
       const updated = all.map(a => {
-        if (idSet.has(a.id)) {
-          count++;
-          return { ...a, status, updatedAt: new Date().toISOString() };
+        if (!idSet.has(a.id) || a.status === status) return a;
+        const reason = !canTransition(a.status, status)
+          ? describeInvalidTransition(a.status, status)
+          : requiresReapplyConfirmation(a.status, status)
+            ? 'Mở từng hồ sơ và xác nhận ứng tuyển lại trước khi chuyển sang Đã nộp.'
+            : '';
+        if (reason) {
+          rejected.push({ id: a.id, company: a.company, position: a.position, from: a.status, to: status, reason });
+          return a;
         }
-        return a;
+        affected.push(a.id);
+        return { ...a, status, updatedAt: now, statusUpdatedAt: now };
       });
-      store(updated);
-      return { affectedCount: count, ids };
+      if (affected.length) store(updated);
+      return { affectedCount: affected.length, ids: affected, rejected };
     }
     return request<BulkOperationResultDTO>('/applications/bulk-status', {
       method: 'POST',

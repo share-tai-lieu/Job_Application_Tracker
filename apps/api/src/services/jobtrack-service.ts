@@ -629,6 +629,18 @@ export class JobTrackService {
           continue;
         }
 
+        if (requiresReapplyConfirmation(row.status, status)) {
+          rejected.push({
+            id: row.id,
+            company: row.company,
+            position: row.position,
+            from: row.status,
+            to: status,
+            reason: 'Mở từng hồ sơ và xác nhận ứng tuyển lại trước khi chuyển sang Đã nộp.'
+          });
+          continue;
+        }
+
         allowedIds.push(id);
       }
 

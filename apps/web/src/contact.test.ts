@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { contactRepository } from './data';
 import { ApiError } from './transport';
+import { CONTACTS_STORAGE_KEY, CONTACT_INTERACTIONS_STORAGE_KEY } from './repositories/contacts';
 
 const storageMap = new Map<string, string>();
 const localStorageMock = {
@@ -127,5 +128,59 @@ describe('Contact & Networking CRM Repository (demoMode)', () => {
     const list = await contactRepository.list();
     expect(list.some(c => c.id === 'cnt-demo-4')).toBe(false);
     await expect(contactRepository.get('cnt-demo-4')).rejects.toThrow(ApiError);
+  });
+});
+
+describe('QA047 chronological contact history', () => {
+  beforeEach(() => {
+    storageMap.clear();
+    vi.stubGlobal('localStorage', localStorageMock);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-01T12:00:00Z'));
+  });
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  async function seedContact(lastContactedAt?: string) {
+    const contact = await contactRepository.create({ name: 'Synthetic Contact', company: 'Synthetic Company', lastContactedAt: '2026-11-28T12:00:00Z' });
+    const rows = JSON.parse(storageMap.get(CONTACTS_STORAGE_KEY)!);
+    rows.find((row: { id: string }) => row.id === contact.id).lastContactedAt = lastContactedAt;
+    storageMap.set(CONTACTS_STORAGE_KEY, JSON.stringify(rows));
+    storageMap.set(CONTACT_INTERACTIONS_STORAGE_KEY, JSON.stringify({}));
+    return contact.id;
+  }
+
+  it('keeps an explicit newer date and list/detail health after first backfill and notes edit', async () => {
+    const latest = '2026-11-28T12:00:00.000Z';
+    const id = await seedContact(latest);
+    const before = (await contactRepository.get(id)).health;
+    await contactRepository.addInteraction(id, { channel: 'email', summary: 'Backfilled history', date: '2026-01-01T12:00:00Z' });
+    await contactRepository.update(id, { notes: 'Unrelated note edit' });
+    const detail = await contactRepository.get(id);
+    const list = (await contactRepository.list()).find(row => row.id === id)!;
+    expect(detail.contact.lastContactedAt).toBe(latest);
+    expect(detail.health).toEqual(before);
+    expect(detail.health).toEqual(list.health);
+    expect(detail.health.daysSinceLastContact).toBe(3);
+    expect(detail.contact.notes).toBe('Unrelated note edit');
+  });
+
+  it('initializes absent date then orders backfills and advances by actual offset-aware chronology', async () => {
+    const id = await seedContact();
+    const dates = ['2026-11-20T12:00:00Z', '2026-11-01T12:00:00Z', '2026-11-28T08:00:00-05:00', '2026-11-28T14:00:00+02:00', '2026-11-28T13:00:00Z'];
+    for (const date of dates) await contactRepository.addInteraction(id, { channel: 'email', summary: 'Synthetic history', date });
+    const detail = await contactRepository.get(id);
+    expect(new Date(detail.contact.lastContactedAt!).toISOString()).toBe('2026-11-28T13:00:00.000Z');
+    const times = detail.interactions.map(row => Date.parse(row.date));
+    expect(times).toEqual([...times].sort((a, b) => b - a));
+    expect(detail.health).toEqual((await contactRepository.list()).find(row => row.id === id)!.health);
+  });
+
+  it('sorts pre-existing stored history on retrieval and uses its newest event for detail health', async () => {
+    const id = await seedContact('2026-01-01T00:00:00Z');
+    const dates = ['2026-02-01T00:00:00Z', '2026-11-30T00:00:00Z', '2026-06-01T00:00:00Z'];
+    storageMap.set(CONTACT_INTERACTIONS_STORAGE_KEY, JSON.stringify({ [id]: dates.map((date, index) => ({ id: 'old-' + index, contactId: id, channel: 'email', summary: 'Stored history', date })) }));
+    const detail = await contactRepository.get(id);
+    expect(detail.interactions.map(row => row.date)).toEqual([dates[1], dates[2], dates[0]]);
+    expect(detail.health.daysSinceLastContact).toBe(1);
   });
 });

@@ -272,7 +272,7 @@ export default function PasswordSecurityModal({
               <Field
                 label='Gõ "XOA TAI KHOAN" để xác nhận'
                 error={deleteErrors.confirmation}
-                help="Không phân biệt hoa thường ở khoảng trắng, nhưng phải đúng chữ."
+                help="Phân biệt chữ hoa, chữ thường; bỏ qua khoảng trắng ở đầu và cuối."
               >
                 <input
                   disabled={deleting}

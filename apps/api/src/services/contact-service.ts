@@ -120,7 +120,10 @@ export class ContactService {
     );
 
     const interactions = interactionRows.map(this.mapInteractionRow);
-    const health = calculateRelationshipHealth(contact, interactions[0]?.date);
+    const latestDate = [contact.lastContactedAt, interactions[0]?.date]
+      .filter((date): date is string => Boolean(date))
+      .sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+    const health = calculateRelationshipHealth(contact, latestDate);
 
     return { contact, interactions, health };
   }
@@ -248,7 +251,7 @@ export class ContactService {
 
     await this.pool.query(
       `UPDATE contacts
-       SET last_contacted_at = $1, updated_at = CURRENT_TIMESTAMP
+       SET last_contacted_at = GREATEST(last_contacted_at, $1::timestamptz), updated_at = CURRENT_TIMESTAMP
        WHERE id = $2 AND user_id = $3`,
       [date, contactId, userId]
     );

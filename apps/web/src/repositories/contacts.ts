@@ -467,8 +467,11 @@ export const contactRepository = {
       const contact = contacts.find(c => c.id === id);
       if (!contact) throw new ApiError('Không tìm thấy người liên hệ.', 404);
       const allInteractions = loadDemoInteractions();
-      const interactions = allInteractions[id] || [];
-      const health = calculateRelationshipHealth(contact, interactions[0]?.date);
+      const interactions = [...(allInteractions[id] || [])].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+      const latestDate = [contact.lastContactedAt, interactions[0]?.date]
+        .filter((date): date is string => Boolean(date))
+        .sort((a, b) => Date.parse(b) - Date.parse(a))[0];
+      const health = calculateRelationshipHealth(contact, latestDate);
       return { contact, interactions, health };
     }
     return request<{ contact: ContactDTO; interactions: ContactInteractionDTO[]; health: RelationshipHealthDTO }>(`/contacts/${encodeURIComponent(id)}`);
@@ -581,10 +584,13 @@ export const contactRepository = {
         followUpDate: val.data.followUpDate,
         createdAt: new Date().toISOString()
       };
-      allInteractions[contactId] = [newInteraction, ...existing];
+      allInteractions[contactId] = [newInteraction, ...existing].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
       saveDemoInteractions(allInteractions);
 
-      contacts[cIdx].lastContactedAt = newInteraction.date;
+      const previousDate = contacts[cIdx].lastContactedAt;
+      contacts[cIdx].lastContactedAt = previousDate && Date.parse(previousDate) >= Date.parse(newInteraction.date)
+        ? previousDate
+        : newInteraction.date;
       contacts[cIdx].updatedAt = new Date().toISOString();
       saveDemoContacts(contacts);
 

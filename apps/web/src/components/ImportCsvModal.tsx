@@ -185,25 +185,25 @@ export default function ImportCsvModal({ onClose, onSuccess, existingApps = [] }
             </div>
 
             <div className="csv-stats-grid">
-              <div className="csv-stat-card stat-valid">
-                <CheckCircle2 size={18} className="stat-icon" />
+              <div className="csv-stat-card stat-valid" style={{ background: 'var(--color-success-muted)' }}>
+                <CheckCircle2 size={18} className="stat-icon" style={{ color: 'var(--color-success)' }} />
                 <div className="stat-text">
-                  <span className="stat-num">{validCount}</span>
-                  <span className="stat-desc">Hợp lệ để nhập</span>
+                  <span className="stat-num" style={{ color: 'var(--color-success)' }}>{validCount}</span>
+                  <span className="stat-desc" style={{ color: 'var(--color-text-secondary)' }}>Hợp lệ để nhập</span>
                 </div>
               </div>
-              <div className="csv-stat-card stat-duplicate">
-                <AlertTriangle size={18} className="stat-icon" />
+              <div className="csv-stat-card stat-duplicate" style={{ background: 'var(--color-warning-muted)' }}>
+                <AlertTriangle size={18} className="stat-icon" style={{ color: 'var(--color-warning)' }} />
                 <div className="stat-text">
-                  <span className="stat-num">{duplicateCount}</span>
-                  <span className="stat-desc">Bị trùng lặp</span>
+                  <span className="stat-num" style={{ color: 'var(--color-warning)' }}>{duplicateCount}</span>
+                  <span className="stat-desc" style={{ color: 'var(--color-text-secondary)' }}>Bị trùng lặp</span>
                 </div>
               </div>
-              <div className="csv-stat-card stat-error">
-                <XCircle size={18} className="stat-icon" />
+              <div className="csv-stat-card stat-error" style={{ background: 'var(--color-error-muted)' }}>
+                <XCircle size={18} className="stat-icon" style={{ color: 'var(--color-error)' }} />
                 <div className="stat-text">
-                  <span className="stat-num">{errorCount}</span>
-                  <span className="stat-desc">Lỗi định dạng</span>
+                  <span className="stat-num" style={{ color: 'var(--color-error)' }}>{errorCount}</span>
+                  <span className="stat-desc" style={{ color: 'var(--color-text-secondary)' }}>Lỗi định dạng</span>
                 </div>
               </div>
             </div>
@@ -223,9 +223,10 @@ export default function ImportCsvModal({ onClose, onSuccess, existingApps = [] }
                 </thead>
                 <tbody>
                   {preview.rows.map(row => {
-                    const rowType = !row.isValid ? 'error' : row.isDuplicate ? 'duplicate' : 'valid';
+                    const warnings = row.warnings || [];
+                    const rowType = !row.isValid ? 'error' : row.isDuplicate ? 'duplicate' : warnings.length ? 'warning' : 'valid';
                     return (
-                      <tr key={`row-${row.rowNumber}`} className={`row-${rowType}`}>
+                      <tr key={`row-${row.rowNumber}`} className={`row-${rowType}`} style={{ background: rowType === 'error' ? 'var(--color-error-muted)' : rowType === 'duplicate' ? 'var(--color-warning-muted)' : undefined }}>
                         <td className="cell-num">{row.rowNumber}</td>
                         <td className="cell-company">
                           <strong>{row.company || '(Thiếu tên)'}</strong>
@@ -245,6 +246,11 @@ export default function ImportCsvModal({ onClose, onSuccess, existingApps = [] }
                               <CheckCircle2 size={12} /> Hợp lệ
                             </span>
                           )}
+                          {rowType === 'warning' && (
+                            <span className="csv-check-badge badge-dup">
+                              <AlertTriangle size={12} /> Có cảnh báo
+                            </span>
+                          )}
                           {rowType === 'duplicate' && (
                             <span className="csv-check-badge badge-dup">
                               <AlertTriangle size={12} /> Trùng lặp
@@ -255,6 +261,7 @@ export default function ImportCsvModal({ onClose, onSuccess, existingApps = [] }
                               <XCircle size={12} /> {row.errors[0] || 'Lỗi'}
                             </span>
                           )}
+                          {warnings.map(warning => <p className="field-help notice notice-conflict" style={{ minWidth: '220px' }} key={warning}>{warning}</p>)}
                         </td>
                       </tr>
                     );

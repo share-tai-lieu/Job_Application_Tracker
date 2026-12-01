@@ -1,0 +1,396 @@
+{
+  "state": "SOURCE_AND_RUNTIME_VERIFIED_WITH_EXPLICIT_LIMITATIONS",
+  "date": "2026-12-01",
+  "baseline": "b3d72f4617215833a4e349e55c50e0105543f9ca",
+  "sourceManifest": {
+    "baseline": "b3d72f4617215833a4e349e55c50e0105543f9ca",
+    "digest": "7916ad067017855d2576a1435645a6dc5f3eead7750ffeaf286840b62ad17887",
+    "files": [
+      {
+        "path": "apps/web/vite.config.ts",
+        "sha256": "ae9c82b8ab0466fbe315372e440ca1fc63d9bb6636128f98969752c410bd23ad"
+      },
+      {
+        "path": "apps/web/src/repositories/pro.ts",
+        "sha256": "1770d86242d4b72f4f12612fb82fdb049808f8dd24e49b772120724a8f0ecaa9"
+      },
+      {
+        "path": "apps/web/src/pro-status.test.ts",
+        "sha256": "400cd63aa338bcfbaad4739dcee3b6ebd84c85f13a0156568ac0728f9a549ff6"
+      }
+    ]
+  },
+  "artifactRoot": "F:/Temp/jobtrack-closure-followup-20261201",
+  "fresh": {
+    "webUnit": {
+      "count": 260,
+      "result": "final-web-unit-result.json"
+    },
+    "proFocused": {
+      "count": 14,
+      "redDemoFailed": 8,
+      "redApiPassed": 6,
+      "greenPassed": 14
+    },
+    "productionBuild": {
+      "result": "final-production-result.json",
+      "nodeEnv": "production",
+      "maximumEmittedJavaScriptKb": 462.01,
+      "chunkWarningThresholdKb": 500,
+      "chunkWarning": false,
+      "lucideDirectiveWarnings": 0,
+      "warningSuppression": false
+    },
+    "productionSmoke": {
+      "sourceDigest": "7916ad067017855d2576a1435645a6dc5f3eead7750ffeaf286840b62ad17887",
+      "status": "PASS",
+      "flows": [
+        {
+          "width": 390,
+          "route": "dashboard",
+          "heading": "Hôm nay của bạn",
+          "svgVisible": true
+        },
+        {
+          "width": 390,
+          "route": "applications",
+          "heading": "Hồ sơ ứng tuyển",
+          "svgVisible": true
+        },
+        {
+          "width": 390,
+          "route": "application/preview-offer",
+          "heading": "Engineer",
+          "svgVisible": true
+        },
+        {
+          "width": 390,
+          "route": "f/offer?appId=preview-offer&panel=breakdown",
+          "heading": "Đánh giá Offer",
+          "svgVisible": true
+        },
+        {
+          "width": 390,
+          "route": "f/tailor?appId=preview-applied&panel=diff",
+          "heading": "May đo CV theo JD",
+          "svgVisible": true
+        },
+        {
+          "width": 390,
+          "route": "f/follow-up?appId=preview-applied&panel=draft",
+          "heading": "Soạn Follow-up",
+          "svgVisible": true
+        },
+        {
+          "width": 390,
+          "route": "f/resumeOptimizer?appId=preview-applied",
+          "heading": "Đối chiếu CV & JD",
+          "svgVisible": true
+        },
+        {
+          "width": 390,
+          "route": "settings/profile",
+          "heading": "Cài đặt",
+          "svgVisible": true
+        },
+        {
+          "width": 1440,
+          "route": "dashboard",
+          "heading": "Hôm nay của bạn",
+          "svgVisible": true
+        },
+        {
+          "width": 1440,
+          "route": "applications",
+          "heading": "Hồ sơ ứng tuyển",
+          "svgVisible": true
+        },
+        {
+          "width": 1440,
+          "route": "application/preview-offer",
+          "heading": "Engineer",
+          "svgVisible": true
+        },
+        {
+          "width": 1440,
+          "route": "f/offer?appId=preview-offer&panel=breakdown",
+          "heading": "Đánh giá Offer",
+          "svgVisible": true
+        },
+        {
+          "width": 1440,
+          "route": "f/tailor?appId=preview-applied&panel=diff",
+          "heading": "May đo CV theo JD",
+          "svgVisible": true
+        },
+        {
+          "width": 1440,
+          "route": "f/follow-up?appId=preview-applied&panel=draft",
+          "heading": "Soạn Follow-up",
+          "svgVisible": true
+        },
+        {
+          "width": 1440,
+          "route": "f/resumeOptimizer?appId=preview-applied",
+          "heading": "Đối chiếu CV & JD",
+          "svgVisible": true
+        },
+        {
+          "width": 1440,
+          "route": "settings/profile",
+          "heading": "Cài đặt",
+          "svgVisible": true
+        }
+      ],
+      "uncaught": [],
+      "assetFailures": [],
+      "proStatusRequests": [],
+      "externalRequests": [],
+      "previewExitCode": null,
+      "previewSignal": "SIGTERM"
+    },
+    "browser": {
+      "status": "PASS",
+      "count": 315,
+      "baselineCasesRetained": 315,
+      "missingCases": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "retried": 0,
+      "result": "final-browser-result.json",
+      "report": "final-browser-report.json"
+    },
+    "scopedContrast": {
+      "g7Reports": 68,
+      "g7Occurrences": 69,
+      "g7Samples": 97,
+      "textareaOccurrences": 6,
+      "textareaSamples": 26,
+      "rawIncompleteNodes": 57,
+      "allScopedMeasurementsPass": true,
+      "automaticZeroIncomplete": false,
+      "fullAccessibilityCertification": false
+    }
+  },
+  "reused": {
+    "qaArtifactRoot": "F:/Temp/jobtrack-qa-backlog-20261201",
+    "api": {
+      "count": 396,
+      "result": "final-api-all-result.json",
+      "log": "final-api-all.log",
+      "hashes": {
+        "result": "4c57b8627599334eb81f4b86f6ee9085036a60a5b485cec1075114ecead65e25",
+        "log": "9bb20feff15367bf19dfba68611a3f2d427a9894a8ad9f444da37758ab2db74d"
+      },
+      "sourceTree": "0fd88bc90cda1c1dfc886cfdbd99e8458029311c",
+      "contractTree": "6fe47a062d537aed547c95c101f4a868226eb248",
+      "rootLockBlob": "3e7a5d292b73cebd1881ac44bb6916e2d09ffdee",
+      "rerunInThisFollowup": false,
+      "databaseEvidence": "database-runtime.json",
+      "disposableDatabaseRemoved": true
+    },
+    "qaReconciliation": {
+      "originalIds": 48,
+      "priorResolved": 27,
+      "verifiedFixed": 4,
+      "runtimeVerified": 1,
+      "maintenanceDebt": 8,
+      "policyNonbugs": 8,
+      "newVerifiedFix": "QA-049",
+      "codeCommit": "441a8ebc40b409d60b00e2cd73aaff486cf482d6",
+      "docsCommit": "b3d72f4617215833a4e349e55c50e0105543f9ca"
+    }
+  },
+  "accessibility": {
+    "historicalScopedOccurrences": 75,
+    "historicalStates": 23,
+    "historicalSamples": 123,
+    "automaticZeroIncomplete": false,
+    "fullWcagCertification": false,
+    "freshRelevantRegression": "PASS_SCOPED"
+  },
+  "limitations": [
+    "Eight maintenance debts remain open.",
+    "QA047 does not repair historically inconsistent stored contact dates.",
+    "Demo/request mocks and production smoke are not full operational end-to-end or payment/provider certification.",
+    "Do not count the historical783 gate as a new API run."
+  ],
+  "lessons": [
+    "Set NODE_ENV=production for production bundle measurements; test-mode runtime invalidates bundle comparisons.",
+    "Keep historical acceptance reports intact and link current evidence explicitly."
+  ],
+  "delivery": {
+    "localOnly": true,
+    "push": false,
+    "deploy": false,
+    "patchAndReportInSameCommit": true
+  },
+  "review": {
+    "source": "PASS",
+    "sourceReceipt": "source-review.json",
+    "finalAcceptanceReceipt": "final-acceptance.json",
+    "commitRequiresIndependentPass": true
+  },
+  "validation": {
+    "state": "ROOT_VALIDATED_PENDING_INDEPENDENT_ACCEPTANCE",
+    "sourceDigest": "7916ad067017855d2576a1435645a6dc5f3eead7750ffeaf286840b62ad17887",
+    "fresh": {
+      "unitTests": 260,
+      "browserTests": 315,
+      "baselineBrowserRetained": 315,
+      "missingCases": 0,
+      "productionBuild": "PASS",
+      "emittedJavaScript": [
+        {
+          "file": "FeatureSurface-c415zFcg.js",
+          "kb": 0.22
+        },
+        {
+          "file": "rotate-ccw-0_ljCSuo.js",
+          "kb": 0.22
+        },
+        {
+          "file": "briefcase-Bh8jPJHy.js",
+          "kb": 0.24
+        },
+        {
+          "file": "play-B0NQ-MtU.js",
+          "kb": 0.4
+        },
+        {
+          "file": "rolldown-runtime-C0FnF6B9.js",
+          "kb": 1.29
+        },
+        {
+          "file": "TrashModal-BIOQBtx-.js",
+          "kb": 3.31
+        },
+        {
+          "file": "DossierConfigModal-BjAS4J-F.js",
+          "kb": 4.22
+        },
+        {
+          "file": "ResumeManagerModal-CcCj0PuA.js",
+          "kb": 9.83
+        },
+        {
+          "file": "TailorPage-CEDDG9Eq.js",
+          "kb": 12.86
+        },
+        {
+          "file": "FollowUpPage-D3bQn0I1.js",
+          "kb": 12.97
+        },
+        {
+          "file": "ProUpgradeModal-BYyFrhKJ.js",
+          "kb": 14.2
+        },
+        {
+          "file": "DecisionMatrixModal-DIC7kdNT.js",
+          "kb": 16.67
+        },
+        {
+          "file": "InterviewSimulationModal-CjqXBSTB.js",
+          "kb": 18.8
+        },
+        {
+          "file": "OfferPage-BcO7OC4d.js",
+          "kb": 20
+        },
+        {
+          "file": "EmailIngestModal-DPXvERnK.js",
+          "kb": 20.64
+        },
+        {
+          "file": "NetworkingContactsModal-DufgIw6R.js",
+          "kb": 23.84
+        },
+        {
+          "file": "CompanyIntelligenceModal-DlZDHgvI.js",
+          "kb": 23.89
+        },
+        {
+          "file": "jsx-runtime-DEWPC8oy.js",
+          "kb": 223.24
+        },
+        {
+          "file": "ResumeOptimizerModal-D8fOI0Wz.js",
+          "kb": 238.61
+        },
+        {
+          "file": "lib-CB0syL5w.js",
+          "kb": 308.07
+        },
+        {
+          "file": "index-BOLHL5Dm.js",
+          "kb": 462.01
+        }
+      ],
+      "maximumJavaScriptKb": 462.01,
+      "productionSmokeStates": 16,
+      "productionSmokeFlows": 2,
+      "proStatusRequests": 0,
+      "proxyStatusErrors": 0,
+      "contrast": {
+        "g7Reports": 68,
+        "g7Occurrences": 69,
+        "g7Samples": 97,
+        "textareaOccurrences": 6,
+        "textareaSamples": 26,
+        "rawIncompleteNodes": 57,
+        "allScopedMeasurementsPass": true,
+        "automaticZeroIncomplete": false,
+        "fullAccessibilityCertification": false
+      }
+    },
+    "reused": {
+      "apiTests": 396,
+      "apiInputsUnchanged": true,
+      "apiRerunInThisFollowup": false,
+      "priorDisposableDatabaseRemoved": true
+    },
+    "protectedPathsVerified": 5,
+    "evidenceHashes": [
+      {
+        "file": "final-production-result.json",
+        "sha256": "ebbb01ed2c30cf5e44350a4811cf7448f8d09d75e9efb9d92a27bc2af0f94605"
+      },
+      {
+        "file": "final-production.log",
+        "sha256": "6bbdabe560f3ceebfca988d3992a502af636ff462b7b8fd23e1034c972b728f2"
+      },
+      {
+        "file": "final-web-unit-result.json",
+        "sha256": "c669f551572e0fd8ceec1b049bfee6dfa888aa26239a1f7f97cd814b577fa67f"
+      },
+      {
+        "file": "final-web-unit.log",
+        "sha256": "cc64c3ee585ca20aff7e0b2ee6dd0e29b1bd72ab8960756c59214aa3c0b9c4f4"
+      },
+      {
+        "file": "green-pro-status-result.json",
+        "sha256": "589a4f630175c92c05a7d6389df11c13db96ec0abbf935aba3dafdf8a66d99bb"
+      },
+      {
+        "file": "red-pro-status-result.json",
+        "sha256": "0a58762888dca06e13c8899179a4664d016430a7dcacd2b40fff2c39deb9705b"
+      },
+      {
+        "file": "production-smoke-result.json",
+        "sha256": "49023fc471dcb1654415cc306b6d465a32947a5c3cd5a5c0af185a08e161c1a3"
+      },
+      {
+        "file": "final-browser-result.json",
+        "sha256": "f83a6d7bc62e0cca04dda88a368f7a24891844c5b176d8383195d8d4f9266a59"
+      },
+      {
+        "file": "final-browser-report.json",
+        "sha256": "d6986456815d2b0af21092266a9fc74620144a4bf6f977d12d12e8631d8d0009"
+      },
+      {
+        "file": "final-browser.log",
+        "sha256": "00efe65794646c16259002c27e1097c28a4e6d1581dc138d4aae4dc062662757"
+      }
+    ]
+  }
+}

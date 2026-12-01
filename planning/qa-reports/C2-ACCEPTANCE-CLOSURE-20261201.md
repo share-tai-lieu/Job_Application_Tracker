@@ -1,5 +1,7 @@
 # C2 — Acceptance closure, 2026-12-01
 
+> **Cập nhật trạng thái — 2026-12-01:** Đây là báo cáo lịch sử của lượt acceptance closure tại code `3eef1b1`. Các số 297 + 6, web 237, việc không chạy lại API/database và cảnh báo build/demo bên dưới mô tả đúng lượt gốc. Xem [cập nhật sau closure](C2-CLOSURE-FOLLOWUP-20261201.md) để lấy trạng thái hiện hành và phân biệt bằng chứng chạy mới với bằng chứng tái sử dụng trên source không đổi. [Đợt đối soát QA](QA-BACKLOG-RECONCILIATION-20261201.md) sau đó đã kiểm chứng API 396 trên PostgreSQL 16 tạm và đối soát đủ 48 ID; không ghi lại lịch sử gate này.
+
 Trạng thái: **PASS_SCOPED**. Đã khép các mục nghiệm thu còn thiếu sau D1–D7 trong phạm vi C2. Code commit: `3eef1b1503e98df84f1ed550b8b0caeb712f7bb1` trên `feat/fw-hardening-d0-20261201`; baseline `b2bd10cfbd586c4011b1ea0620cfda9358088d65`.
 
 Báo cáo này bổ sung và thay thế các giới hạn tương ứng về D4, Roadmap initial-read, contrast, zoom và axe portability trong [báo cáo D1–D7](C2-D1-D7-20261201.md). Báo cáo lịch sử được giữ nguyên. Số liệu và manifest đầy đủ: [JSON](C2-ACCEPTANCE-CLOSURE-20261201.json).

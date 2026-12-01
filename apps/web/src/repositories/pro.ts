@@ -293,24 +293,20 @@ export const PRO_ORDERS_KEY = 'jobtrack.pro.orders.v1';
 
 export const proRepository = {
   async getStatus(): Promise<ProStatusDTO> {
+    if (!demoMode) return request<ProStatusDTO>('/pro/status');
+    if (typeof localStorage === 'undefined') {
+      return { tier: 'free', isPro: false, expiresAt: null };
+    }
+    const raw = localStorage.getItem(PRO_STORAGE_KEY);
+    if (!raw) return { tier: 'free', isPro: false, expiresAt: null };
     try {
-      return await request<ProStatusDTO>('/pro/status');
-    } catch (err) {
-      if (!demoMode) throw err;
-      if (typeof localStorage === 'undefined') {
+      const parsed = JSON.parse(raw);
+      if (parsed.expiresAt && new Date(parsed.expiresAt).getTime() <= Date.now()) {
         return { tier: 'free', isPro: false, expiresAt: null };
       }
-      const raw = localStorage.getItem(PRO_STORAGE_KEY);
-      if (!raw) return { tier: 'free', isPro: false, expiresAt: null };
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed.expiresAt && new Date(parsed.expiresAt).getTime() <= Date.now()) {
-          return { tier: 'free', isPro: false, expiresAt: null };
-        }
-        return parsed;
-      } catch {
-        return { tier: 'free', isPro: false, expiresAt: null };
-      }
+      return parsed;
+    } catch {
+      return { tier: 'free', isPro: false, expiresAt: null };
     }
   },
 

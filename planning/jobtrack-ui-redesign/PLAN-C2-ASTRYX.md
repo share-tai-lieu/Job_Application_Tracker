@@ -1,7 +1,7 @@
 # KẾ HOẠCH C2 — JobTrack Internal Design System
 
 Ngày cập nhật: 2026-12-01
-Trạng thái: **D0, D1–D7 và các mục acceptance closure đã hoàn tất ngày 2026-12-01 trong phạm vi C2; không thêm dependency UI mới**. Nghiệm thu mới nhất: [báo cáo acceptance closure](../qa-reports/C2-ACCEPTANCE-CLOSURE-20261201.md), code `3eef1b1`, main E2E297/297 + supplemental6/6, web unit237/237 và build web PASS. Check:all783 là gate lịch sử trong [báo cáo D1–D7](../qa-reports/C2-D1-D7-20261201.md), không phải lượt API/database mới; giới hạn kiểm chứng được ghi rõ.
+Trạng thái: **D0, D1–D7 và các mục acceptance closure đã hoàn tất ngày 2026-12-01 trong phạm vi C2; không thêm dependency UI mới**. Trạng thái kiểm chứng hiện hành: [cập nhật sau closure](../qa-reports/C2-CLOSURE-FOLLOWUP-20261201.md). [Acceptance closure gốc](../qa-reports/C2-ACCEPTANCE-CLOSURE-20261201.md) tại code `3eef1b1` và gate `check:all` 783 tại code `86013e5` được giữ làm lịch sử. Backlog QA đã có [đối soát hiện hành](../qa-reports/QA-BACKLOG-RECONCILIATION-20261201.md), gồm các khoản nợ bảo trì còn mở và giới hạn kiểm chứng.
 Baseline tiếp quản: `288cf0f` cùng patch digest trong [báo cáo F/W–D0](../qa-reports/FW-D0-TAKEOVER-20261201.md). Baseline lịch sử trước đổi plan: `9eb6abe`.
 
 File này giữ tên cũ để không làm mất liên kết trong các báo cáo trước. Nội dung hiện tại là kế hoạch dùng design system nội bộ của JobTrack.
@@ -113,9 +113,9 @@ Latest verified gates before this plan rewrite: web unit `217/217`, contract `12
 ## 4. Thứ tự tiếp theo
 
 1. D0 đã hoàn tất: inventory, semantic-token guard và baseline trên source đợt tiếp quản; xem báo cáo F/W–D0.
-2. D1–D7 đã hoàn tất qua sáu increment. Các mục D4/Roadmap initial-read/contrast/zoom/axe portability còn thiếu đã được khép trong [báo cáo acceptance closure](../qa-reports/C2-ACCEPTANCE-CLOSURE-20261201.md); source digest, review độc lập và gate297 +6 được ghi riêng với gate lịch sử.
+2. D1–D7 đã hoàn tất qua sáu increment. Các mục D4/Roadmap initial-read/contrast/zoom/axe portability còn thiếu đã được khép trong [báo cáo acceptance closure](../qa-reports/C2-ACCEPTANCE-CLOSURE-20261201.md); source digest, review độc lập và gate297 +6 được ghi riêng với gate lịch sử. Trạng thái sau đợt đối soát QA và bằng chứng hiện hành nằm trong [cập nhật sau closure](../qa-reports/C2-CLOSURE-FOLLOWUP-20261201.md).
 3. Giữ log/trace/ảnh nghiệm thu local; các prerequisite và giới hạn accessibility/coverage được ghi rõ trong báo cáo, không coi đó là chứng nhận mọi trạng thái.
-4. Backlog QA cũ hoặc tính năng mới cần scope/plan riêng; push/deploy là bước riêng theo yêu cầu.
+4. Backlog QA cũ đã được [đối soát đủ 48 ID](../qa-reports/QA-BACKLOG-RECONCILIATION-20261201.md); 8 khoản nợ bảo trì còn mở và tính năng mới cần scope/plan riêng. Push/deploy là bước riêng theo yêu cầu.
 
 ## 5. Rollback và giới hạn
 

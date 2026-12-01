@@ -2202,7 +2202,6 @@ h1,h2,h3,.dialog-header h2,.page-heading h1,.auth-form h2,.focus-panel h3,.sched
 .succession-studio-container .milestone-card.completed{border-left-color:var(--emerald-500)}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
-.text-blue{color:var(--blue-400)}
 .cyber-studio-tab.active{color:var(--sky-400);background:rgba(56,189,248,0.1);border-bottom:2px solid var(--sky-400)}
 .priority-badge{padding:2px 6px;border-radius:4px;font-size:0.7rem;font-weight:700}
 .priority-badge.critical{background:rgba(239,68,68,0.2);color:var(--red-400)}

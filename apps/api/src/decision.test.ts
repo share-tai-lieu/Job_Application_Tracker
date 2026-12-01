@@ -209,6 +209,23 @@ test('decision: PUT and GET /api/applications/:id/scorecard updates and retrieve
   assert.equal(retrievedData.notes, 'Thực sự thích văn hóa engineering tự chủ');
 });
 
+test('decision: reading an unscored application returns no synthetic ratings', async () => {
+  const appId = await createApplication(userA.cookie, 'Example Labs', 'Engineer');
+  const getRes = await fetch(`${base}/api/applications/${appId}/scorecard`, {
+    headers: { Cookie: userA.cookie, Origin: origin }
+  });
+  assert.equal(getRes.status, 200);
+  const scorecard = await getRes.json() as { scorecard: Record<string, number> };
+  assert.deepEqual(scorecard.scorecard, {});
+
+  const partialRes = await fetch(`${base}/api/applications/${appId}/scorecard`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Cookie: userA.cookie, Origin: origin },
+    body: JSON.stringify({ scores: { compensation: 8 } })
+  });
+  assert.equal(partialRes.status, 422);
+});
+
 test('decision: GET /api/decision-matrix computes comparisons and category champions', async () => {
   const appGoogle = await createApplication(userA.cookie, 'Google', 'Senior SRE');
   const appVercel = await createApplication(userA.cookie, 'Vercel', 'Fullstack Engineer');
@@ -289,7 +306,15 @@ test('decision: multi-tenant isolation prevents cross-user scorecard access or m
       Origin: origin
     },
     body: JSON.stringify({
-      scores: { compensation: 10 }
+      scores: {
+        compensation: 10,
+        work_life_balance: 10,
+        career_growth: 10,
+        company_culture: 10,
+        commute_flexibility: 10,
+        leadership_team: 10,
+        tech_stack: 10
+      }
     })
   });
   assert.equal(updateAttempt.status, 404);
@@ -446,10 +471,14 @@ test('decision: a rejected opportunity is never presented as the best choice', a
   const matrix = await matrixRes.json() as {
     topPickId: string | null;
     totalCompared: number;
-    opportunities: Array<{ id: string; status: string }>;
+    opportunities: Array<{ id: string; status: string; compositeScore: number | null; rank: number | null }>;
+    categoryWinners: unknown[];
   };
 
-  assert.notEqual(matrix.topPickId, closedId, 'a rejected application cannot be the top pick');
-  assert.equal(matrix.topPickId, openId, 'the open opportunity must win');
+  assert.equal(matrix.topPickId, openId, 'a rejected application cannot be the top pick');
   assert.equal(matrix.totalCompared, 2, 'both are still compared and shown');
+  assert.ok(matrix.opportunities.every(opportunity => opportunity.compositeScore !== null && opportunity.rank !== null));
+  assert.equal(matrix.opportunities.find(opportunity => opportunity.id === openId)?.rank, 1);
+  assert.equal(matrix.opportunities.find(opportunity => opportunity.id === closedId)?.rank, 2);
+  assert.ok(matrix.categoryWinners.length > 0);
 });

@@ -6,8 +6,6 @@ import {
   type ShareTokenDTO,
   type UpdatePortfolioInputDTO,
   type DossierSkillItemDTO,
-  type DossierRoadmapProgressDTO,
-  type DossierSimulationReadinessDTO,
   DEFAULT_DISPLAY_SETTINGS,
   synthesizePublicDossier
 } from '@jobtrack/contract';
@@ -24,7 +22,7 @@ export async function initPortfolioTable(pool: Pool): Promise<void> {
       salary_expectation VARCHAR(100),
       target_roles JSONB NOT NULL DEFAULT '[]'::jsonb,
       display_settings JSONB NOT NULL DEFAULT '{}'::jsonb,
-      is_public BOOLEAN NOT NULL DEFAULT true,
+      is_public BOOLEAN NOT NULL DEFAULT false,
       share_token VARCHAR(128) UNIQUE,
       token_expires_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -43,6 +41,17 @@ export async function initPortfolioTable(pool: Pool): Promise<void> {
     );
     CREATE INDEX IF NOT EXISTS portfolio_access_logs_portfolio_idx ON portfolio_access_logs (portfolio_id, accessed_at DESC);
   `);
+}
+
+function mapDisplaySettings(value: unknown): PortfolioConfigDTO['displaySettings'] {
+  const settings: PortfolioConfigDTO['displaySettings'] = { ...DEFAULT_DISPLAY_SETTINGS };
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return settings;
+
+  const stored = value as Record<string, unknown>;
+  for (const key of Object.keys(DEFAULT_DISPLAY_SETTINGS) as Array<keyof PortfolioConfigDTO['displaySettings']>) {
+    if (typeof stored[key] === 'boolean') settings[key] = stored[key] as boolean;
+  }
+  return settings;
 }
 
 export class PortfolioService {
@@ -76,7 +85,7 @@ export class PortfolioService {
         id, user_id, slug, title, bio, location, salary_expectation,
         target_roles, display_settings, is_public, share_token, token_expires_at,
         created_at, updated_at
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, true, NULL, NULL, $10, $10)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, false, NULL, NULL, $10, $10)
       RETURNING *, 0 as access_count, NULL as last_accessed_at`,
       [
         newId,
@@ -148,7 +157,7 @@ export class PortfolioService {
 
     await this.pool.query(
       `UPDATE candidate_portfolios
-       SET share_token = $1, token_expires_at = $2, updated_at = $3
+       SET share_token = $1, token_expires_at = $2, is_public = true, updated_at = $3
        WHERE user_id = $4`,
       [token, expiresAt, now, userId]
     );
@@ -181,9 +190,15 @@ export class PortfolioService {
   ): Promise<PublicDossierViewDTO | null> {
     await initPortfolioTable(this.pool);
     const res = await this.pool.query(
-      `SELECT p.*, u.email as user_email
+        `SELECT p.id,
+          CASE WHEN p.display_settings ->> 'showTopSkills' = 'true' THEN p.user_id ELSE NULL END AS user_id,
+          p.slug, p.title, p.bio, p.location, p.salary_expectation, p.target_roles,
+          p.display_settings, p.token_expires_at,
+          CASE WHEN p.display_settings ->> 'anonymizeCandidateName' = 'false'
+            THEN (SELECT email FROM users WHERE id = p.user_id)
+            ELSE NULL
+          END AS user_email
        FROM candidate_portfolios p
-       JOIN users u ON u.id = p.user_id
        WHERE p.share_token = $1 AND p.is_public = true`,
       [token]
     );
@@ -203,21 +218,24 @@ export class PortfolioService {
       [logId, row.id, token, ipHash, userAgent || null]
     );
 
-    const userId = row.user_id as string;
-    const config = this.mapRow(row);
+    const config: PortfolioConfigDTO = {
+      id: row.id as string,
+      slug: row.slug as string,
+      title: row.title as string,
+      bio: (row.bio as string) || '',
+      location: (row.location as string) || null,
+      salaryExpectation: (row.salary_expectation as string) || null,
+      targetRoles: (Array.isArray(row.target_roles) ? row.target_roles : []) as string[],
+      displaySettings: mapDisplaySettings(row.display_settings),
+      isPublic: true,
+      tokenExpiresAt: row.token_expires_at ? new Date(row.token_expires_at as string).toISOString() : null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
 
-    const userAppsRes = await this.pool.query(
-      `SELECT COUNT(*)::int as active_interviews
-       FROM interviews i
-       JOIN applications a ON a.id = i.application_id
-       WHERE a.user_id = $1 AND i.status = 'Scheduled' AND i.at >= NOW()`,
-      [userId]
-    );
-    const activeInterviewsCount = (userAppsRes.rows[0]?.active_interviews as number) || 0;
-
-    const skills = await this.collectVerifiedSkills(userId);
-    const roadmap = await this.collectRoadmapProgress(userId, config);
-    const simulation = await this.collectSimulationReadiness(userId);
+    const skills = config.displaySettings.showTopSkills && typeof row.user_id === 'string'
+      ? await this.collectProfileSkills(row.user_id)
+      : [];
 
     const candidateEmail = (row.user_email as string) || '';
     const candidateName = candidateEmail.split('@')[0].replace(/[._-]/g, ' ').toUpperCase() || 'Ứng Viên JobTrack';
@@ -225,14 +243,11 @@ export class PortfolioService {
     return synthesizePublicDossier(
       config,
       candidateName,
-      skills,
-      roadmap,
-      simulation,
-      activeInterviewsCount
+      skills
     );
   }
 
-  private async collectVerifiedSkills(userId: string): Promise<DossierSkillItemDTO[]> {
+  private async collectProfileSkills(userId: string): Promise<DossierSkillItemDTO[]> {
     const collected: DossierSkillItemDTO[] = [];
     const seen = new Set<string>();
 
@@ -243,7 +258,7 @@ export class PortfolioService {
       const key = name.toLowerCase();
       if (seen.has(key)) return;
       seen.add(key);
-      collected.push({ name, category, verified: true });
+      collected.push({ name, category });
     };
 
     const profileExists = await this.pool.query<{ exists: boolean }>(
@@ -283,64 +298,6 @@ export class PortfolioService {
     return collected.slice(0, 12);
   }
 
-  private async collectRoadmapProgress(
-    userId: string,
-    config: PortfolioConfigDTO
-  ): Promise<DossierRoadmapProgressDTO | null> {
-    const roadmapExists = await this.pool.query<{ exists: boolean }>(
-      `SELECT (to_regclass('public.career_roadmaps') IS NOT NULL) AS exists`
-    );
-    if (!roadmapExists.rows[0]?.exists) return null;
-
-    const res = await this.pool.query<{ target_role: string; milestones: unknown }>(
-      `SELECT target_role, milestones FROM career_roadmaps
-       WHERE user_id = $1
-       ORDER BY updated_at DESC LIMIT 1`,
-      [userId]
-    );
-    if (!res.rowCount || !res.rows[0]) return null;
-
-    const milestones = Array.isArray(res.rows[0].milestones) ? res.rows[0].milestones as Array<{ status?: unknown }> : [];
-    if (milestones.length === 0) return null;
-
-    const completed = milestones.filter(m => m && (m.status === 'completed' || m.status === 'done')).length;
-    const progressPercent = Math.round((completed / milestones.length) * 100);
-
-    return {
-      targetRole: res.rows[0].target_role || config.targetRoles[0] || '',
-      progressPercent,
-      completedMilestones: completed,
-      totalMilestones: milestones.length
-    };
-  }
-
-  private async collectSimulationReadiness(userId: string): Promise<DossierSimulationReadinessDTO | null> {
-    const simExists = await this.pool.query<{ exists: unknown }>(
-      `SELECT to_regclass('public.interview_simulation_sessions') AS exists`
-    );
-    if (!simExists.rows[0]?.exists) return null;
-
-    const simRes = await this.pool.query<{ report: unknown; track: unknown; updated_at: unknown }>(
-      `SELECT report, track, updated_at FROM interview_simulation_sessions
-       WHERE user_id = $1 AND status = 'completed' AND report IS NOT NULL
-       ORDER BY updated_at DESC LIMIT 1`,
-      [userId]
-    );
-    if (!simRes.rowCount || !simRes.rows[0]) return null;
-
-    const report = simRes.rows[0].report as { readinessGrade?: unknown; overallScore?: unknown } | null;
-    if (!report) return null;
-
-    const rawScore = typeof report.overallScore === 'number' ? report.overallScore : null;
-    if (rawScore === null || !Number.isFinite(rawScore)) return null;
-
-    return {
-      grade: (report.readinessGrade as DossierSimulationReadinessDTO['grade']) || 'Needs Practice',
-      score: Math.max(0, Math.min(100, Math.round(rawScore))),
-      track: typeof simRes.rows[0].track === 'string' ? simRes.rows[0].track as string : 'system_design'
-    };
-  }
-
   private mapRow(row: Record<string, unknown>): PortfolioConfigDTO {
     return {
       id: row.id as string,
@@ -351,7 +308,7 @@ export class PortfolioService {
       location: (row.location as string) || null,
       salaryExpectation: (row.salary_expectation as string) || null,
       targetRoles: (Array.isArray(row.target_roles) ? row.target_roles : []) as string[],
-      displaySettings: (row.display_settings || DEFAULT_DISPLAY_SETTINGS) as PortfolioConfigDTO['displaySettings'],
+      displaySettings: mapDisplaySettings(row.display_settings),
       isPublic: Boolean(row.is_public),
       shareToken: (row.share_token as string) || null,
       tokenExpiresAt: row.token_expires_at ? new Date(row.token_expires_at as string).toISOString() : null,

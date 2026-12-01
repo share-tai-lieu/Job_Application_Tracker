@@ -1516,11 +1516,14 @@ app.post('/api/ai/chat', auth, async (req, res, next) => {
       decisionService.getDecisionMatrix(userId).catch(() => null)
     ]);
 
-    const topOpportunity = matrix && matrix.opportunities.length > 0
+    const topOpportunityRow = matrix?.opportunities.find(
+      opportunity => opportunity.id === matrix.topPickId && opportunity.compositeScore !== null
+    );
+    const topOpportunity = topOpportunityRow && topOpportunityRow.compositeScore !== null
       ? {
-          company: matrix.opportunities[0].company,
-          position: matrix.opportunities[0].position,
-          score: matrix.opportunities[0].compositeScore
+          company: topOpportunityRow.company,
+          position: topOpportunityRow.position,
+          score: topOpportunityRow.compositeScore
         }
       : undefined;
 

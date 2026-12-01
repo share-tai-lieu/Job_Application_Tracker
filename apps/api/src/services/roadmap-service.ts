@@ -212,9 +212,11 @@ export class RoadmapService {
       gap.recommendedFocusSkills = options.focusSkills;
     }
 
-    const targetRole = options.targetRole && options.targetRole.trim()
-      ? options.targetRole.trim()
-      : 'Senior Software Specialist';
+    if (gap.recommendedFocusSkills.length === 0) {
+      fail(422, 'Nhập ít nhất một kỹ năng cần học để tạo kế hoạch.', 'invalid_request');
+    }
+
+    const targetRole = options.targetRole?.trim() || '';
 
     const generated = generateCareerRoadmap(gap, targetRole);
     const newId = randomUUID();

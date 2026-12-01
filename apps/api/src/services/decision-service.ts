@@ -3,6 +3,7 @@ import {
   type DecisionDimensionKey,
   type ApplicationScorecardInput,
   type DecisionMatrixComparison,
+  DECISION_DIMENSIONS,
   DEFAULT_WEIGHT_PROFILE,
   normalizeWeights,
   evaluateDecisionMatrix
@@ -121,7 +122,7 @@ export class DecisionService {
     id: string;
     company: string;
     position: string;
-    scorecard: Record<DecisionDimensionKey, number>;
+    scorecard: Partial<Record<DecisionDimensionKey, number>>;
     notes?: string;
   } | null> {
     await this.ensureSchema();
@@ -138,19 +139,11 @@ export class DecisionService {
     const rawScorecard = row.scorecard || {};
     const notes = typeof rawScorecard._notes === 'string' ? rawScorecard._notes : undefined;
 
-    const safeScores: Record<DecisionDimensionKey, number> = {
-      compensation: 5,
-      work_life_balance: 5,
-      career_growth: 5,
-      company_culture: 5,
-      commute_flexibility: 5,
-      leadership_team: 5,
-      tech_stack: 5
-    };
+    const safeScores: Partial<Record<DecisionDimensionKey, number>> = {};
 
-    for (const key of Object.keys(safeScores) as DecisionDimensionKey[]) {
-      if (typeof rawScorecard[key] === 'number') {
-        safeScores[key] = rawScorecard[key];
+    for (const key of DECISION_DIMENSIONS) {
+      if (typeof rawScorecard[key] === 'number' && Number.isFinite(rawScorecard[key])) {
+        safeScores[key] = Math.max(1, Math.min(10, Math.round(rawScorecard[key])));
       }
     }
 

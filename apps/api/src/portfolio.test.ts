@@ -97,7 +97,13 @@ test('portfolio: GET /api/portfolio initializes default config and PUT updates i
   assert.ok(initial.id);
   assert.equal(initial.userId, userA.userId);
   assert.ok(initial.slug.startsWith('candidate-'));
-  assert.equal(initial.displaySettings.showInterviews, true);
+  assert.equal(initial.isPublic, false);
+  assert.equal(initial.displaySettings.showInterviews, false);
+  assert.equal(initial.displaySettings.showSalaryExpectation, false);
+  assert.equal(initial.displaySettings.showRoadmapProgress, false);
+  assert.equal(initial.displaySettings.showTopSkills, false);
+  assert.equal(initial.displaySettings.showSimulationScore, false);
+  assert.equal(initial.displaySettings.anonymizeCandidateName, true);
 
   const updateRes = await fetch(`${base}/api/portfolio`, {
     method: 'PUT',
@@ -113,6 +119,7 @@ test('portfolio: GET /api/portfolio initializes default config and PUT updates i
       salaryExpectation: '100,000 - 130,000 USD',
       targetRoles: ['Lead Architect', 'Staff Engineer'],
       displaySettings: {
+        showTopSkills: true,
         showSalaryExpectation: false,
         anonymizeCandidateName: true
       }
@@ -122,11 +129,12 @@ test('portfolio: GET /api/portfolio initializes default config and PUT updates i
   const updated = await updateRes.json() as PortfolioConfigDTO;
   assert.equal(updated.title, 'Senior Solutions Architect');
   assert.equal(updated.location, 'Singapore');
+  assert.equal(updated.displaySettings.showTopSkills, true);
   assert.equal(updated.displaySettings.showSalaryExpectation, false);
   assert.equal(updated.displaySettings.anonymizeCandidateName, true);
 });
 
-test('portfolio: a candidate with no skills, roadmap or simulation gets an unverified dossier', async () => {
+test('portfolio: public profile omits heuristic readiness fields for an empty account', async () => {
   const tokenRes = await fetch(`${base}/api/portfolio/token`, {
     method: 'POST',
     headers: {
@@ -143,16 +151,17 @@ test('portfolio: a candidate with no skills, roadmap or simulation gets an unver
   assert.equal(publicRes.status, 200);
   const dossier = await publicRes.json() as PublicDossierViewDTO;
 
-  assert.equal(dossier.isVerified, false, 'an empty account must not claim verification');
   assert.deepEqual(dossier.topSkills, [], 'no skill may be invented');
-  assert.ok(
-    !dossier.roadmapProgress || dossier.roadmapProgress.completedMilestones === 0,
-    'an untouched roadmap must not read as progress'
-  );
-  assert.equal(dossier.simulationReadiness, null, 'no interview score may be invented');
+  assert.equal(dossier.salaryExpectation, null);
+  assert.equal('roadmapProgress' in dossier, false);
+  assert.equal('simulationReadiness' in dossier, false);
+  assert.equal('activeInterviewsCount' in dossier, false);
+  assert.equal('isVerified' in dossier, false);
+  assert.equal('verificationFingerprint' in dossier, false);
+  assert.equal('verifiedAt' in dossier, false);
 });
 
-test('portfolio: real skills and roadmap milestones reach the public dossier', async () => {
+test('portfolio: public profile preserves profile skills but omits roadmap-derived metrics', async () => {
   await pool.query(
     `INSERT INTO candidate_profiles (user_id, full_name, email, skills)
      VALUES ($1, $2, $3, $4::text[])
@@ -193,15 +202,76 @@ test('portfolio: real skills and roadmap milestones reach the public dossier', a
   const publicRes = await fetch(`${base}/api/public/dossier/${tokenData.token}`);
   const dossier = await publicRes.json() as PublicDossierViewDTO;
 
-  assert.equal(dossier.isVerified, true, 'evidence on file means the dossier is verifiable');
   assert.deepEqual(dossier.topSkills.map(s => s.name).sort(), ['Kubernetes', 'Rust']);
-  assert.ok(dossier.roadmapProgress, 'roadmap progress must come from the stored roadmap');
-  assert.equal(dossier.roadmapProgress?.progressPercent, 50);
-  assert.equal(dossier.roadmapProgress?.completedMilestones, 2);
-  assert.equal(dossier.roadmapProgress?.totalMilestones, 4);
+  assert.equal('roadmapProgress' in dossier, false);
+  assert.equal('simulationReadiness' in dossier, false);
+  assert.equal('activeInterviewsCount' in dossier, false);
+  assert.equal('isVerified' in dossier, false);
+  assert.equal('verificationFingerprint' in dossier, false);
+  assert.equal('verifiedAt' in dossier, false);
 });
 
-test('portfolio: POST /api/portfolio/token generates token and GET /api/public/dossier/:token returns verified view', async () => {
+test('portfolio: legacy public toggles stay stored without exposing heuristic fields', async () => {
+  const tokenRes = await fetch(`${base}/api/portfolio/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Origin: origin, Cookie: userB.cookie },
+    body: JSON.stringify({ expiryDays: 30 })
+  });
+  assert.equal(tokenRes.status, 201);
+  const tokenData = await tokenRes.json() as ShareTokenDTO;
+
+  const initialRes = await fetch(`${base}/api/portfolio`, {
+    headers: { Origin: origin, Cookie: userB.cookie }
+  });
+  const initial = await initialRes.json() as PortfolioConfigDTO;
+  const updateRes = await fetch(`${base}/api/portfolio`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Origin: origin, Cookie: userB.cookie },
+    body: JSON.stringify({
+      displaySettings: {
+        showInterviews: true,
+        showRoadmapProgress: true,
+        showSimulationScore: true
+      }
+    })
+  });
+  assert.equal(updateRes.status, 200);
+  const updated = await updateRes.json() as PortfolioConfigDTO;
+  assert.equal(updated.displaySettings.showInterviews, true);
+  assert.equal(updated.displaySettings.showRoadmapProgress, true);
+  assert.equal(updated.displaySettings.showSimulationScore, true);
+  assert.equal(updated.shareToken, initial.shareToken);
+  assert.equal(updated.shareToken, tokenData.token);
+  const dossierRes = await fetch(`${base}/api/public/dossier/${tokenData.token}`);
+  assert.equal(dossierRes.status, 200);
+  const dossier = await dossierRes.json() as PublicDossierViewDTO;
+  assert.equal('roadmapProgress' in dossier, false);
+  assert.equal('simulationReadiness' in dossier, false);
+  assert.equal('activeInterviewsCount' in dossier, false);
+  assert.equal('isVerified' in dossier, false);
+  assert.equal('verificationFingerprint' in dossier, false);
+  assert.equal('verifiedAt' in dossier, false);
+});
+
+test('portfolio: POST /api/portfolio/token generates a minimal public view', async () => {
+  const settingsRes = await fetch(`${base}/api/portfolio`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Origin: origin, Cookie: userA.cookie },
+    body: JSON.stringify({
+      displaySettings: {
+        showInterviews: true,
+        showSalaryExpectation: true,
+        showRoadmapProgress: true,
+        showTopSkills: true,
+        showSimulationScore: true,
+        anonymizeCandidateName: true
+      }
+    })
+  });
+  assert.equal(settingsRes.status, 200);
+  const settings = await settingsRes.json() as PortfolioConfigDTO;
+  assert.ok(Object.values(settings.displaySettings).every(value => value === true));
+
   const tokenRes = await fetch(`${base}/api/portfolio/token`, {
     method: 'POST',
     headers: {
@@ -222,10 +292,12 @@ test('portfolio: POST /api/portfolio/token generates token and GET /api/public/d
   const publicDossier = await publicRes.json() as PublicDossierViewDTO;
   assert.equal(publicDossier.title, 'Senior Solutions Architect');
   assert.equal(publicDossier.location, 'Singapore');
-  assert.equal(publicDossier.salaryExpectation, null);
+  assert.equal(publicDossier.salaryExpectation, '100,000 - 130,000 USD');
   assert.ok(publicDossier.candidateName.startsWith('Kỹ sư'));
-  assert.ok(publicDossier.verificationFingerprint.length === 64);
-  assert.equal(typeof publicDossier.isVerified, 'boolean');
+  assert.equal('verificationFingerprint' in publicDossier, false);
+  assert.equal('isVerified' in publicDossier, false);
+  assert.equal('simulationReadiness' in publicDossier, false);
+  assert.equal('activeInterviewsCount' in publicDossier, false);
 
   const portRes = await fetch(`${base}/api/portfolio`, {
     headers: { Origin: origin, Cookie: userA.cookie }

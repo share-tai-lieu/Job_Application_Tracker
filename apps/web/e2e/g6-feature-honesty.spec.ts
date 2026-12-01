@@ -22,6 +22,91 @@ test('email ingestion starts blank and preserves the explicit review step', asyn
   await expect(page.getByRole('button', { name: 'Phân tích & Lập đề xuất' })).toBeDisabled();
 });
 
+test('job filters remain manageable without claiming that JobTrack scans external sources', async ({ page }) => {
+  await enterDemo(page);
+  await page.goto('/#f/email');
+  await page.getByRole('tab', { name: 'Bộ lọc tìm việc', exact: true }).click();
+  await expect(page.getByText('Lưu tiêu chí để tham khảo.', { exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Quét ngay', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Thêm bộ lọc', exact: true })).toBeVisible();
+});
+
+test('decision matrix leaves missing personal ratings blank and does not claim a winner', async ({ page }) => {
+  await enterDemo(page);
+  await page.evaluate(async () => {
+    const { repository } = await import('/src/data.ts');
+    const apps = await repository.list() as Array<Record<string, unknown>>;
+    for (const app of apps) {
+      if (!app.deletedAt) app.scorecard = {};
+    }
+    localStorage.setItem('jobtrack.design.v1', JSON.stringify(apps));
+  });
+  await page.reload();
+  await page.goto('/#f/decision');
+
+  const matrix = page.locator('.decision-matrix-modal');
+  await expect(matrix.getByRole('status').filter({ hasText: 'Chưa có xếp hạng tổng thể' })).toBeVisible();
+  await expect(matrix.getByText('LỰA CHỌN TỐI ƯU NHẤT (#1)', { exact: true })).toHaveCount(0);
+  await expect(matrix.getByText('Chưa chấm', { exact: true }).first()).toBeVisible();
+  await matrix.getByRole('button', { name: 'Chấm điểm cơ hội', exact: true }).click();
+  await expect(matrix.getByLabel('Lương thưởng & Phúc lợi điểm')).toHaveValue('');
+  await expect(matrix.getByRole('button', { name: 'Lưu phiếu điểm', exact: true })).toBeDisabled();
+});
+
+test('decision category winners show rated coverage and preserve it in the copied summary', async ({ page }) => {
+  await enterDemo(page);
+  await page.evaluate(async () => {
+    const { repository } = await import('/src/data.ts');
+    const apps = await repository.list() as Array<Record<string, unknown>>;
+    for (const app of apps) {
+      if (!app.deletedAt) app.scorecard = {};
+    }
+    const interviewApp = apps.find(app => app.status === 'Interview' && !app.deletedAt);
+    if (interviewApp) interviewApp.scorecard = { compensation: 8 };
+    localStorage.setItem('jobtrack.design.v1', JSON.stringify(apps));
+  });
+  await page.reload();
+  await page.goto('/#f/decision');
+
+  const matrix = page.locator('.decision-matrix-modal');
+  await expect(matrix.locator('.dm-champ-coverage')).toHaveText('1/2 cơ hội đã chấm');
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (value: string) => {
+          (window as unknown as { copiedSummary: string }).copiedSummary = value;
+        }
+      }
+    });
+  });
+  await matrix.getByRole('button', { name: 'Sao chép tóm tắt đánh giá' }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { copiedSummary: string }).copiedSummary))
+    .toContain('1/2');
+});
+
+test('roadmap empty state requires a user skill before reporting a generated plan', async ({ page }) => {
+  await enterDemo(page);
+  await page.evaluate(() => {
+    localStorage.setItem('jobtrack.design.v1', '[]');
+    localStorage.removeItem('jobtrack.career_roadmap.v1');
+  });
+  await page.reload();
+  await page.goto('/#analytics/skills');
+  await expect(page.locator('.empty-state')).toBeVisible();
+  await page.locator('.empty-actions button').click();
+
+  const role = page.locator('#target-role-input');
+  const skills = page.locator('#focus-skills-input');
+  await role.fill('Staff Engineer');
+  await expect(skills).toHaveAttribute('required', '');
+  await page.locator('.generate-roadmap-form button[type="submit"]').click();
+  expect(await skills.evaluate((input: HTMLInputElement) => input.checkValidity())).toBe(false);
+  await skills.fill('Kubernetes');
+  await page.locator('.generate-roadmap-form button[type="submit"]').click();
+  await expect(page.locator('.roadmap-timeline-section')).toBeVisible();
+});
+
 test('interview setup requires user-provided role and company', async ({ page }) => {
   await enterDemo(page);
   await page.goto('/#f/simulation');

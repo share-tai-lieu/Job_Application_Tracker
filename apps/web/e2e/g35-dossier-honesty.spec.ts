@@ -122,8 +122,17 @@ test('legacy revoke requires confirmation, preserves errors and blocks duplicate
   expect(await page.evaluate(() => (window as any).legacyForbiddenCalls)).toBe(0);
 });
 
-test('an existing synthetic public link still opens without the retired editor', async ({ page }) => {
-  await page.goto('/#dossier/demo-share-token-12345');
+test('an explicitly shared synthetic profile opens without the retired editor', async ({ page }) => {
+  await page.goto('/#dashboard');
+  const token = await page.evaluate(async () => {
+    const { portfolioRepository } = await import('/src/data.ts');
+    await portfolioRepository.updatePortfolio({
+      isPublic: true,
+      displaySettings: { anonymizeCandidateName: false }
+    });
+    return (await portfolioRepository.generateToken()).token;
+  });
+  await page.goto(`/#dossier/${token}`);
   await expect(page.locator('article.public-dossier-card')).toBeVisible();
   await expect(page.locator('article.public-dossier-card h1')).toHaveText('Nhật Tân');
   await expect(page.locator('#dossier-title, #dossier-slug')).toHaveCount(0);

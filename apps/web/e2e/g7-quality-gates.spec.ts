@@ -70,6 +70,12 @@ for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const results = [];
     for (const route of routes) {
+      if (route === 'f/dossier') {
+        await page.evaluate(async () => {
+          const { portfolioRepository } = await import('/src/data.ts');
+          await portfolioRepository.generateToken();
+        });
+      }
       await page.goto(`/#${route}`);
       results.push(await audit(page, route, width));
       if (route === 'f/resume' && width === 390) {
@@ -98,6 +104,24 @@ for (const width of [390, 768, 1440]) {
     expect(failures, JSON.stringify(failures)).toEqual([]);
   });
 }
+
+test('G7 reflow remains within the viewport at 320px and desktop 200% zoom width', async ({ page }) => {
+  const routes = ['dashboard', 'settings', 'analytics/skills', 'f/decision', 'f/email', 'f/dossier'];
+  for (const width of [320, 640]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of routes) {
+      await page.goto(`/#${route}`);
+      await expect(page.locator('main h1')).toBeVisible();
+      const dimensions = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth
+      }));
+      expect(dimensions.document, `${route} document width at ${width}px`).toBeLessThanOrEqual(dimensions.viewport + 1);
+      expect(dimensions.body, `${route} body width at ${width}px`).toBeLessThanOrEqual(dimensions.viewport + 1);
+    }
+  }
+});
 
 test('G7 expanded forms remain accessible', async ({ page }) => {
   test.setTimeout(120000);
@@ -189,6 +213,10 @@ test('G7 expanded forms remain accessible', async ({ page }) => {
   await page.goto('/#f/simulation');
   await page.getByRole('button', { name: 'Phiên Mới' }).click();
   results.push(await audit(page, 'simulation-setup', 1440));
+  await page.evaluate(async () => {
+    const { portfolioRepository } = await import('/src/data.ts');
+    await portfolioRepository.generateToken();
+  });
   await page.goto('/#f/dossier');
   await expect(page.getByRole('button', { name: 'Hủy liên kết chia sẻ', exact: true })).toBeVisible();
   await expect(page.locator('#dossier-slug')).toHaveCount(0);

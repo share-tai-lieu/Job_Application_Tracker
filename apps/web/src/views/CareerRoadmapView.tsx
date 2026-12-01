@@ -79,17 +79,26 @@ export function CareerRoadmapView({ apps, notify }: Props) {
 
   async function handleGenerateRoadmap(e: React.FormEvent) {
     e.preventDefault();
+    const focusSkills = focusSkillsInput
+      .split(',')
+      .map(s => s.trim())
+      .filter(Boolean);
+    if (focusSkills.length === 0 && (gapAnalysis?.recommendedFocusSkills.length ?? 0) === 0) {
+      notify('Nhập ít nhất một kỹ năng cần học để tạo kế hoạch.', true);
+      return;
+    }
+
     setSubmittingGenerate(true);
     try {
-      const focusSkills = focusSkillsInput
-        .split(',')
-        .map(s => s.trim())
-        .filter(Boolean);
-
       const generated = await careerRoadmapRepository.generateRoadmap({
         targetRole: targetRoleInput.trim(),
         focusSkills: focusSkills.length > 0 ? focusSkills : undefined
       });
+
+      if (generated.milestones.length === 0) {
+        notify('Chưa có kỹ năng để lập kế hoạch. Hãy nhập ít nhất một kỹ năng cần học.', true);
+        return;
+      }
 
       setRoadmap(generated);
       setGenerateModalOpen(false);
@@ -115,8 +124,31 @@ export function CareerRoadmapView({ apps, notify }: Props) {
     }
   }
 
+  const requiresExplicitFocusSkills = (gapAnalysis?.recommendedFocusSkills.length ?? 0) === 0;
+  const generateDialog = generateModalOpen ? (
+    <Dialog title="Tạo kế hoạch kỹ năng" onClose={() => setGenerateModalOpen(false)}>
+      <form onSubmit={handleGenerateRoadmap} className="generate-roadmap-form">
+        <div className="form-group">
+          <label htmlFor="target-role-input">Vị trí mục tiêu:</label>
+          <input id="target-role-input" type="text" className="input" required value={targetRoleInput} onChange={e => setTargetRoleInput(e.target.value)} placeholder="VD: Senior React & Cloud Engineer, Staff Backend Specialist..." />
+        </div>
+        <div className="form-group">
+          <label htmlFor="focus-skills-input">Kỹ năng ưu tiên{requiresExplicitFocusSkills ? ' (bắt buộc)' : ' (tùy chọn)'}:</label>
+          <input id="focus-skills-input" type="text" className="input" required={requiresExplicitFocusSkills} value={focusSkillsInput} onChange={e => setFocusSkillsInput(e.target.value)} placeholder="VD: Docker, Kubernetes, System Design, GraphQL..." />
+          <small className="field-hint">
+            {requiresExplicitFocusSkills ? 'Chưa có kỹ năng được đề xuất; hãy nhập ít nhất một kỹ năng cần học.' : 'Để trống để dùng các kỹ năng được đề xuất từ hồ sơ ứng tuyển.'}
+          </small>
+        </div>
+        <div className="dialog-actions">
+          <Button kind="secondary" type="button" onClick={() => setGenerateModalOpen(false)} disabled={submittingGenerate}>Hủy</Button>
+          <Button kind="primary" type="submit" disabled={submittingGenerate}><Sparkles size={16} /><span>{submittingGenerate ? 'Đang thiết kế lộ trình…' : 'Tạo lộ trình ngay'}</span></Button>
+        </div>
+      </form>
+    </Dialog>
+  ) : null;
+
   if (loadError) return <section><h1>Kế hoạch kỹ năng</h1><Empty title="Chưa tải được kế hoạch kỹ năng" action={<Button onClick={() => void loadData()}>Thử lại</Button>}>{loadError}</Empty></section>;
-  if (!loading && (!roadmap || !roadmap.milestones.length)) return <section><h1>Kế hoạch kỹ năng</h1><Empty title="Chưa đủ dữ liệu để lập kế hoạch" action={<a className="button button-primary" href="#applications">Bổ sung hồ sơ ứng tuyển</a>}>Thêm mô tả công việc và kỹ năng trong hồ sơ để xác định nội dung cần học.</Empty></section>;
+  if (!loading && (!roadmap || !roadmap.milestones.length)) return <section><h1>Kế hoạch kỹ năng</h1><Empty title="Chưa đủ dữ liệu để lập kế hoạch" action={<div className="empty-actions"><Button kind="primary" onClick={() => setGenerateModalOpen(true)}><Sparkles size={16} /> Tạo kế hoạch kỹ năng</Button><a className="button button-secondary" href="#applications">Bổ sung hồ sơ ứng tuyển</a></div>}>Thêm mô tả công việc và kỹ năng trong hồ sơ để xác định nội dung cần học.</Empty>{generateDialog}</section>;
   return (
     <div className="career-roadmap-view">
       <div className="view-header">
@@ -127,7 +159,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
           <div>
             <h1>Kế hoạch kỹ năng</h1>
             <p className="roadmap-subtitle">
-              Phân tích khoảng trống kỹ năng từ hồ sơ ứng tuyển và tự động xây dựng lộ trình 4 tuần bứt phá
+              Đối chiếu từ khóa trong chức danh và ghi chú ứng tuyển với kỹ năng bạn đã nhập. Kế hoạch 4 tuần và số giờ là khung mẫu để bạn tự điều chỉnh.
             </p>
           </div>
         </div>
@@ -139,7 +171,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
             disabled={loading}
           >
             <Sparkles size={16} />
-            <span>Tái tạo lộ trình</span>
+            <span>Tạo lại kế hoạch</span>
           </Button>
           <button
             type="button"
@@ -156,7 +188,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
       {loading && !roadmap ? (
         <div className="roadmap-loading-state">
           <RefreshCw size={24} className="spin text-blue-500" />
-          <p>Đang quét hồ sơ ứng tuyển và trích xuất kỹ năng thị trường…</p>
+          <p>Đang đối chiếu từ khóa kỹ năng…</p>
         </div>
       ) : (
         <div className="roadmap-content">
@@ -165,7 +197,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
               <div className="card-header">
                 <div className="card-title-group">
                   <Award size={18} className="text-emerald-500" />
-                  <h2>Độ phù hợp kỹ năng (Skill Coverage)</h2>
+                    <h2>Mức trùng từ khóa</h2>
                 </div>
                 <span className="coverage-badge">
                   {gapAnalysis?.coverageScore ?? 0}%
@@ -184,7 +216,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
                     Đã phân tích <strong>{gapAnalysis?.totalApplicationsAnalyzed ?? apps.length}</strong> hồ sơ ứng tuyển
                   </span>
                   <span>
-                    {(gapAnalysis?.coverageScore ?? 0) >= 70 ? 'Phù hợp cao' : 'Cần bồi dưỡng'}
+                    {(gapAnalysis?.coverageScore ?? 0) >= 70 ? 'Nhiều từ khóa đã khớp' : 'Còn từ khóa chưa khớp'}
                   </span>
                 </div>
               </div>
@@ -210,7 +242,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
               <div className="card-header">
                 <div className="card-title-group">
                   <Target size={18} className="text-amber-500" />
-                  <h2>Khoảng trống kỹ năng cần bổ sung</h2>
+                  <h2>Từ khóa chưa thấy trong hồ sơ kỹ năng</h2>
                 </div>
                 <span className="missing-count-badge">
                   {gapAnalysis?.missingSkills.length ?? 0} kỹ năng
@@ -218,7 +250,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
               </div>
 
               <p className="card-desc">
-                Các công nghệ được nhà tuyển dụng trong pipeline của bạn yêu cầu nhiều nhất:
+                Từ khóa được phát hiện trong chức danh và ghi chú của các hồ sơ ứng tuyển. Số lần đếm số hồ sơ nhắc đến, không xác định yêu cầu bắt buộc.
               </p>
 
               <div className="skill-demands-list">
@@ -231,22 +263,22 @@ export function CareerRoadmapView({ apps, notify }: Props) {
                       </div>
                       <div className="demand-meta">
                         <span className="demand-count-tag">
-                          {d.count} cty ({d.targetCompanies.slice(0, 2).join(', ')})
+                          {d.count} hồ sơ ({d.targetCompanies.slice(0, 2).join(', ')})
                         </span>
                         <span className={`proficiency-tag ${d.proficiency}`}>
-                          {d.proficiency === 'required' ? 'Bắt buộc' : 'Ưu tiên'}
+                          {d.proficiency === 'required' ? 'Lặp lại' : 'Được nhắc đến'}
                         </span>
                       </div>
                     </div>
                   ))
                 ) : (gapAnalysis?.totalApplicationsAnalyzed ?? 0) === 0 ? (
                   <div className="empty-gap-notice">
-                    <span>Chưa có hồ sơ nào để phân tích. Thêm hồ sơ ứng tuyển để xem kỹ năng nào đang được yêu cầu.</span>
+                    <span>Chưa có hồ sơ nào để đối chiếu. Thêm hồ sơ ứng tuyển để xem các từ khóa được nhắc trong chức danh và ghi chú.</span>
                   </div>
                 ) : (
                   <div className="empty-gap-notice">
                     <CheckCircle2 size={20} className="text-emerald-500" />
-                    <span>Hồ sơ của bạn đã đáp ứng đầy đủ các yêu cầu kỹ thuật trong {gapAnalysis?.totalApplicationsAnalyzed} hồ sơ đang có.</span>
+                    <span>Các từ khóa phát hiện đều trùng với kỹ năng trong hồ sơ bạn đã nhập.</span>
                   </div>
                 )}
               </div>
@@ -259,7 +291,8 @@ export function CareerRoadmapView({ apps, notify }: Props) {
                 <div>
                   <h2>{roadmap.title}</h2>
                   <p className="target-role-sub">
-                    Mục tiêu: <strong>{roadmap.targetRole}</strong> · Thời lượng: {roadmap.durationWeeks} tuần
+                    {roadmap.targetRole ? <>Mục tiêu: <strong>{roadmap.targetRole}</strong> · </> : 'Chưa chọn vị trí mục tiêu · '}
+                    Thời lượng khung: {roadmap.durationWeeks} tuần
                   </p>
                 </div>
                 <div className="overall-progress-box">
@@ -305,7 +338,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
                       </span>
                       <span className="hours-tag">
                         <Clock size={12} />
-                        {m.estimatedHours} giờ học
+                        {m.estimatedHours} giờ tham khảo
                       </span>
                     </div>
 
@@ -314,24 +347,28 @@ export function CareerRoadmapView({ apps, notify }: Props) {
                         <BookOpen size={14} />
                         <span>Tài nguyên học tập gợi ý</span>
                       </h4>
-                      <ul className="resources-list">
-                        {m.resources.map((r, rIdx) => (
-                          <li key={rIdx}>
-                            <a
-                              href={r.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="resource-link"
-                            >
-                              <span className="resource-type-pill">
-                                {getResourceTypeLabel(r.type)}
-                              </span>
-                              <span className="resource-title">{r.title}</span>
-                              <ExternalLink size={13} className="ext-icon" />
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
+                      {m.resources.length > 0 ? (
+                        <ul className="resources-list">
+                          {m.resources.map((r, rIdx) => (
+                            <li key={rIdx}>
+                              <a
+                                href={r.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="resource-link"
+                              >
+                                <span className="resource-type-pill">
+                                  {getResourceTypeLabel(r.type)}
+                                </span>
+                                <span className="resource-title">{r.title}</span>
+                                <ExternalLink size={13} className="ext-icon" />
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="muted-text">Chưa có tài liệu được xác minh cho kỹ năng này.</p>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -341,64 +378,7 @@ export function CareerRoadmapView({ apps, notify }: Props) {
         </div>
       )}
 
-      {generateModalOpen && (
-        <Dialog
-          title="Tái tạo Lộ trình Sự nghiệp AI"
-          onClose={() => setGenerateModalOpen(false)}
-        >
-          <form onSubmit={handleGenerateRoadmap} className="generate-roadmap-form">
-            <div className="form-group">
-              <label htmlFor="target-role-input">Vị trí mục tiêu:</label>
-              <input
-                id="target-role-input"
-                type="text"
-                className="input"
-                required
-                value={targetRoleInput}
-                onChange={e => setTargetRoleInput(e.target.value)}
-                placeholder="VD: Senior React & Cloud Engineer, Staff Backend Specialist..."
-              />
-              <small className="field-hint">
-                Thuật toán sẽ tự động điều chỉnh độ khó và nội dung các tuần phù hợp với cấp độ này.
-              </small>
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="focus-skills-input">Kỹ năng ưu tiên bứt phá (phân cách bằng dấu phẩy):</label>
-              <input
-                id="focus-skills-input"
-                type="text"
-                className="input"
-                value={focusSkillsInput}
-                onChange={e => setFocusSkillsInput(e.target.value)}
-                placeholder="VD: Docker, Kubernetes, System Design, GraphQL..."
-              />
-              <small className="field-hint">
-                Để trống nếu muốn hệ thống tự động suy luận từ các công ty bạn đang ứng tuyển.
-              </small>
-            </div>
-
-            <div className="dialog-actions">
-              <Button
-                kind="secondary"
-                type="button"
-                onClick={() => setGenerateModalOpen(false)}
-                disabled={submittingGenerate}
-              >
-                Hủy
-              </Button>
-              <Button
-                kind="primary"
-                type="submit"
-                disabled={submittingGenerate}
-              >
-                <Sparkles size={16} />
-                <span>{submittingGenerate ? 'Đang thiết kế lộ trình…' : 'Tạo lộ trình ngay'}</span>
-              </Button>
-            </div>
-          </form>
-        </Dialog>
-      )}
+      {generateDialog}
     </div>
   );
 }

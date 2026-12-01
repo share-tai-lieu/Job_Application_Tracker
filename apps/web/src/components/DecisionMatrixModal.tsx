@@ -57,15 +57,7 @@ export function DecisionMatrixModal({
   const [filterStage, setFilterStage] = useState<'all' | 'interview_offer'>('interview_offer');
   const [selectedAppIds, setSelectedAppIds] = useState<string[]>([]);
   const [editingAppId, setEditingAppId] = useState<string>('');
-  const [editingScores, setEditingScores] = useState<Record<DecisionDimensionKey, number>>({
-    compensation: 5,
-    work_life_balance: 5,
-    career_growth: 5,
-    company_culture: 5,
-    commute_flexibility: 5,
-    leadership_team: 5,
-    tech_stack: 5
-  });
+  const [editingScores, setEditingScores] = useState<Partial<Record<DecisionDimensionKey, number>>>({});
   const [editingNotes, setEditingNotes] = useState('');
 
   const activeApps = applications.filter((a) => !a.deletedAt);
@@ -111,19 +103,11 @@ export function DecisionMatrixModal({
     const target = applications.find((a) => a.id === editingAppId);
     if (!target) return;
 
-    const safe: Record<DecisionDimensionKey, number> = {
-      compensation: 5,
-      work_life_balance: 5,
-      career_growth: 5,
-      company_culture: 5,
-      commute_flexibility: 5,
-      leadership_team: 5,
-      tech_stack: 5
-    };
+    const safe: Partial<Record<DecisionDimensionKey, number>> = {};
 
     if (target.scorecard) {
       for (const k of DECISION_DIMENSIONS) {
-        if (typeof target.scorecard[k] === 'number') {
+        if (typeof target.scorecard[k] === 'number' && Number.isFinite(target.scorecard[k])) {
           safe[k] = target.scorecard[k];
         }
       }
@@ -192,10 +176,14 @@ export function DecisionMatrixModal({
 
   async function handleSaveScorecard() {
     if (!editingAppId) return;
+    if (!DECISION_DIMENSIONS.every(key => editingScores[key] !== undefined)) {
+      notify?.('Chọn điểm cho đủ 7 tiêu chí trước khi lưu.', true);
+      return;
+    }
     setSavingScores(true);
     try {
       await decisionRepository.updateScorecard(editingAppId, {
-        scores: editingScores,
+        scores: editingScores as Record<DecisionDimensionKey, number>,
         notes: editingNotes.trim() || undefined
       });
       notify?.('Đã cập nhật phiếu điểm cho cơ hội.');
@@ -209,40 +197,55 @@ export function DecisionMatrixModal({
     }
   }
 
-  function handleCopySummary() {
+  async function handleCopySummary() {
     if (!matrix || matrix.opportunities.length === 0) return;
     const lines = [
       '# KẾT QUẢ ĐÁNH GIÁ MA TRẬN QUYẾT ĐỊNH NGHỀ NGHIỆP',
-      `Ngày phân tích: ${new Date(matrix.analyzedAt).toLocaleDateString('vi-VN')}`,
-      '',
-      `Top cơ hội dẫn đầu: ${matrix.opportunities[0].company} - ${matrix.opportunities[0].position} (${matrix.opportunities[0].compositeScore}/100)`,
-      '',
-      '## Bảng xếp hạng cơ hội:'
+      `Ngày phân tích: ${new Date(matrix.analyzedAt).toLocaleDateString('vi-VN')}`
     ];
 
-    matrix.opportunities.forEach((op) => {
-      lines.push(`${op.rank}. ${op.company} (${op.position}) — ${op.compositeScore}/100 [Trạng thái: ${op.status}]`);
-      if (op.strengths.length > 0) {
-        lines.push(`   - Điểm mạnh: ${op.strengths.map((s) => DIMENSION_METADATA[s].label).join(', ')}`);
-      }
-      if (op.weaknesses.length > 0) {
-        lines.push(`   - Điểm cần cân nhắc: ${op.weaknesses.map((w) => DIMENSION_METADATA[w].label).join(', ')}`);
-      }
-    });
+    if (matrix.opportunities.every(op => op.compositeScore !== null)) {
+      const topPick = matrix.opportunities.find(op => op.id === matrix.topPickId);
+      if (topPick) lines.push('', `Đứng đầu theo trọng số cá nhân: ${topPick.company} - ${topPick.position} (${topPick.compositeScore}/100)`);
+      lines.push('', '## Xếp hạng theo trọng số cá nhân:');
+      matrix.opportunities.forEach((op) => {
+        lines.push(`${op.rank}. ${op.company} (${op.position}) — ${op.compositeScore}/100 [Trạng thái: ${op.status}]`);
+        if (op.strengths.length > 0) lines.push(`   - Điểm cá nhân cao: ${op.strengths.map((s) => DIMENSION_METADATA[s].label).join(', ')}`);
+        if (op.weaknesses.length > 0) lines.push(`   - Điểm cá nhân thấp: ${op.weaknesses.map((w) => DIMENSION_METADATA[w].label).join(', ')}`);
+      });
+    } else {
+      lines.push('', 'Chưa xếp hạng: còn tiêu chí chưa được bạn tự chấm điểm.');
+      matrix.opportunities.forEach((op) => {
+        const missing = DECISION_DIMENSIONS.filter(dim => op.scores[dim] === undefined).length;
+        const scores = DECISION_DIMENSIONS.flatMap(dim => {
+          const score = op.scores[dim];
+          return score === undefined ? [] : [`${DIMENSION_METADATA[dim].label}: ${score}/10`];
+        });
+        lines.push('', `${op.company} (${op.position}) [Trạng thái: ${op.status}] — còn thiếu ${missing} tiêu chí`);
+        lines.push(...scores);
+      });
+    }
 
-    lines.push('');
-    lines.push('## Dẫn đầu từng tiêu chí:');
-    matrix.categoryWinners.forEach((w) => {
-      lines.push(`- ${w.dimensionLabel}: ${w.company} (${w.score}/10)`);
-    });
+    if (matrix.categoryWinners.length > 0) {
+      lines.push('', '## Điểm cao nhất theo tiêu chí đã đủ dữ liệu:');
+      matrix.categoryWinners.forEach((w) => {
+        const ratedCount = matrix.opportunities.filter((op) => op.scores[w.dimension] !== undefined).length;
+        lines.push(`- ${w.dimensionLabel}: ${w.company} (${w.score}/10, ${ratedCount}/${matrix.totalCompared} cơ hội đã chấm)`);
+      });
+    }
 
-    navigator.clipboard.writeText(lines.join('\n'));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
-    notify?.('Đã sao chép tóm tắt đánh giá vào bộ nhớ tạm.');
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+      notify?.('Đã sao chép tóm tắt đánh giá vào bộ nhớ tạm.');
+    } catch {
+      notify?.('Không thể sao chép tóm tắt. Hãy kiểm tra quyền truy cập bộ nhớ tạm.', true);
+    }
   }
 
-  const topPick = matrix && matrix.opportunities.length > 0 ? matrix.opportunities[0] : null;
+  const topPick = matrix?.opportunities.find(op => op.id === matrix.topPickId) ?? null;
+  const unscoredOpportunities = matrix?.opportunities.filter(op => op.compositeScore === null) ?? [];
 
   if (!isOpen) return null;
 
@@ -327,7 +330,7 @@ export function DecisionMatrixModal({
                       <Trophy size={28} />
                     </div>
                     <div className="dm-winner-details">
-                      <div className="dm-winner-badge">LỰA CHỌN TỐI ƯU NHẤT (#1)</div>
+                        <div className="dm-winner-badge">ĐỨNG ĐẦU THEO TRỌNG SỐ CÁ NHÂN</div>
                       <h3 className="dm-winner-title">
                         {topPick.company} — <span className="dm-winner-pos">{topPick.position}</span>
                       </h3>
@@ -336,7 +339,7 @@ export function DecisionMatrixModal({
                       </p>
                       {topPick.strengths.length > 0 && (
                         <div className="dm-winner-strengths">
-                          <span>Điểm vượt trội:</span>
+                            <span>Tiêu chí bạn chấm cao:</span>
                           {topPick.strengths.map((str) => (
                             <span key={str} className="dm-strength-pill">
                               {DIMENSION_METADATA[str].label}
@@ -352,6 +355,16 @@ export function DecisionMatrixModal({
                   </div>
                 )}
 
+                {unscoredOpportunities.length > 0 && (
+                  <div className="dm-incomplete-note" role="status">
+                    <span>Còn {unscoredOpportunities.length} cơ hội chưa được chấm đủ 7 tiêu chí. Chưa có xếp hạng tổng thể.</span>
+                    <Button kind="secondary" onClick={() => {
+                      setEditingAppId(unscoredOpportunities[0].id);
+                      setActiveTab('scorecard');
+                    }}>Tiếp tục chấm điểm</Button>
+                  </div>
+                )}
+
                 {matrix && matrix.categoryWinners.length > 0 && (
                   <div className="dm-category-champions">
                     <h4 className="dm-section-subtitle">
@@ -363,6 +376,9 @@ export function DecisionMatrixModal({
                           <span className="dm-champ-dim">{w.dimensionLabel}</span>
                           <strong className="dm-champ-company">{w.company}</strong>
                           <span className="dm-champ-score">{w.score}/10</span>
+                          <span className="dm-champ-coverage">
+                            {matrix.opportunities.filter((op) => op.scores[w.dimension] !== undefined).length}/{matrix.totalCompared} cơ hội đã chấm
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -370,7 +386,7 @@ export function DecisionMatrixModal({
                 )}
 
                 {matrix && matrix.opportunities.length > 0 ? (
-                  <div className="dm-matrix-table-wrapper">
+                  <div className="dm-matrix-table-wrapper" role="region" aria-label="Bảng so sánh cơ hội, cuộn ngang khi cần" tabIndex={0}>
                     <table className="dm-table">
                       <thead>
                         <tr>
@@ -380,12 +396,12 @@ export function DecisionMatrixModal({
                             <th key={op.id} className="dm-col-op">
                               <div className="dm-th-company">
                                 <span className={`dm-rank-pill ${op.rank === 1 ? 'rank-1' : ''}`}>
-                                  #{op.rank}
+                                  {op.rank === null ? 'Chưa xếp hạng' : `#${op.rank}`}
                                 </span>
                                 <strong>{op.company}</strong>
                               </div>
                               <div className="dm-th-position">{op.position}</div>
-                              <div className="dm-th-score">{op.compositeScore} điểm</div>
+                              <div className="dm-th-score">{op.compositeScore === null ? 'Chưa đủ điểm' : `${op.compositeScore} điểm`}</div>
                             </th>
                           ))}
                         </tr>
@@ -406,7 +422,7 @@ export function DecisionMatrixModal({
                                 <span className="dm-weight-badge">{weightVal}%</span>
                               </td>
                               {matrix.opportunities.map((op) => {
-                                const score = op.scores[dim];
+                                  const score = op.scores[dim];
                                 const isWinner = winner?.winningOpportunityId === op.id;
 
                                 return (
@@ -415,17 +431,12 @@ export function DecisionMatrixModal({
                                     className={`dm-td-score ${isWinner ? 'is-champ' : ''}`}
                                   >
                                     <div className="dm-cell-score">
-                                      <span className="dm-score-val">{score}/10</span>
+                                      <span className="dm-score-val">{score === undefined ? 'Chưa chấm' : `${score}/10`}</span>
                                       {isWinner && <Award size={14} className="dm-champ-icon" />}
                                     </div>
-                                    <div className="dm-meter-bar">
-                                      <div
-                                        className={`dm-meter-fill ${
-                                          score >= 8 ? 'high' : score >= 5 ? 'med' : 'low'
-                                        }`}
-                                        style={{ width: `${score * 10}%` }}
-                                      />
-                                    </div>
+                                    {score !== undefined && <div className="dm-meter-bar">
+                                      <div className={`dm-meter-fill ${score >= 8 ? 'high' : score >= 5 ? 'med' : 'low'}`} style={{ width: `${score * 10}%` }} />
+                                    </div>}
                                   </td>
                                 );
                               })}
@@ -440,8 +451,8 @@ export function DecisionMatrixModal({
                           </td>
                           {matrix.opportunities.map((op) => (
                             <td key={op.id} className="dm-td-total-score">
-                              <span className="dm-final-score">{op.compositeScore}</span>
-                              <span className="dm-final-denom">/ 100</span>
+                              <span className="dm-final-score">{op.compositeScore === null ? 'Chưa đủ điểm' : op.compositeScore}</span>
+                              {op.compositeScore !== null && <span className="dm-final-denom">/ 100</span>}
                               <button
                                 className="dm-edit-card-link"
                                 onClick={() => {
@@ -564,7 +575,7 @@ export function DecisionMatrixModal({
                 <div className="dm-scores-list">
                   {DECISION_DIMENSIONS.map((dim) => {
                     const meta = DIMENSION_METADATA[dim];
-                    const score = editingScores[dim] || 5;
+                    const score = editingScores[dim];
 
                     return (
                       <div key={dim} className="dm-score-item">
@@ -573,24 +584,23 @@ export function DecisionMatrixModal({
                           <span className="dm-score-desc">{meta.description}</span>
                         </div>
                         <div className="dm-score-control">
-                          <input
+                          <select
                             aria-label={`${meta.label} điểm`}
-                            type="range"
-                            min="1"
-                            max="10"
-                            step="1"
-                            value={score}
+                            value={score === undefined ? '' : String(score)}
                             onChange={(e) =>
                               setEditingScores({
                                 ...editingScores,
-                                [dim]: Number(e.target.value)
+                                [dim]: e.target.value ? Number(e.target.value) : undefined
                               })
                             }
-                            className="dm-slider"
-                          />
+                            className="dm-select"
+                          >
+                            <option value="">Chưa chấm</option>
+                            {Array.from({ length: 10 }, (_, index) => index + 1).map(value => <option key={value} value={value}>{value}/10</option>)}
+                          </select>
                           <div className="dm-score-box">
-                            <span className="dm-score-digital">{score}</span>
-                            <span className="dm-score-ten">/10</span>
+                            <span className="dm-score-digital">{score ?? '—'}</span>
+                            {score !== undefined && <span className="dm-score-ten">/10</span>}
                           </div>
                         </div>
                       </div>
@@ -613,11 +623,12 @@ export function DecisionMatrixModal({
                 <div className="dm-scorecard-actions">
                   <Button
                     onClick={handleSaveScorecard}
-                    disabled={savingScores}
+                    disabled={savingScores || !DECISION_DIMENSIONS.every(key => editingScores[key] !== undefined)}
                   >
                     <CheckCircle2 size={16} />
                     <span>{savingScores ? 'Đang lưu…' : 'Lưu phiếu điểm'}</span>
                   </Button>
+                  {!DECISION_DIMENSIONS.every(key => editingScores[key] !== undefined) && <p role="status">Chọn điểm cho đủ 7 tiêu chí để lưu và so sánh.</p>}
                 </div>
               </div>
             )}

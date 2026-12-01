@@ -289,6 +289,24 @@ import { KEY, load, store } from './storage';
 import { demoMode } from './applications';
 
 export const PORTFOLIO_STORAGE_KEY = 'jobtrack_candidate_portfolio';
+const LEGACY_DEMO_SHARE_TOKEN = 'demo-share-token-12345';
+
+const DEMO_DISPLAY_SETTINGS: PortfolioDisplaySettings = { ...DEFAULT_DISPLAY_SETTINGS };
+
+function normalizeStoredDemoPortfolio(portfolio: PortfolioConfigDTO): PortfolioConfigDTO {
+  if (portfolio.shareToken !== LEGACY_DEMO_SHARE_TOKEN) return portfolio;
+
+  const normalized: PortfolioConfigDTO = {
+    ...portfolio,
+    isPublic: false,
+    shareToken: null,
+    tokenExpiresAt: null,
+    displaySettings: { ...DEFAULT_DISPLAY_SETTINGS },
+    updatedAt: new Date().toISOString()
+  };
+  saveDemoPortfolio(normalized);
+  return normalized;
+}
 
 export function loadDemoPortfolio(): PortfolioConfigDTO {
   if (typeof localStorage === 'undefined') {
@@ -300,12 +318,12 @@ export function loadDemoPortfolio(): PortfolioConfigDTO {
       location: 'Thành phố Hồ Chí Minh, Việt Nam',
       salaryExpectation: '60.000.000 - 80.000.000 VNĐ',
       targetRoles: ['Lead Backend Engineer', 'Solutions Architect'],
-      displaySettings: DEFAULT_DISPLAY_SETTINGS,
-      isPublic: true,
-      shareToken: 'demo-share-token-12345',
+      displaySettings: DEMO_DISPLAY_SETTINGS,
+      isPublic: false,
+      shareToken: null,
       tokenExpiresAt: null,
-      accessCount: 14,
-      lastAccessedAt: new Date(Date.now() - 3600000).toISOString(),
+      accessCount: 0,
+      lastAccessedAt: null,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
@@ -314,7 +332,7 @@ export function loadDemoPortfolio(): PortfolioConfigDTO {
   const raw = localStorage.getItem(PORTFOLIO_STORAGE_KEY);
   if (raw) {
     try {
-      return JSON.parse(raw) as PortfolioConfigDTO;
+      return normalizeStoredDemoPortfolio(JSON.parse(raw) as PortfolioConfigDTO);
     } catch {
     }
   }
@@ -327,12 +345,12 @@ export function loadDemoPortfolio(): PortfolioConfigDTO {
     location: 'Thành phố Hồ Chí Minh, Việt Nam',
     salaryExpectation: '60.000.000 - 80.000.000 VNĐ',
     targetRoles: ['Lead Backend Engineer', 'Solutions Architect'],
-    displaySettings: DEFAULT_DISPLAY_SETTINGS,
-    isPublic: true,
-    shareToken: 'demo-share-token-12345',
+    displaySettings: DEMO_DISPLAY_SETTINGS,
+    isPublic: false,
+    shareToken: null,
     tokenExpiresAt: null,
-    accessCount: 14,
-    lastAccessedAt: new Date(Date.now() - 3600000).toISOString(),
+    accessCount: 0,
+    lastAccessedAt: null,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString()
   };
@@ -388,6 +406,7 @@ export const portfolioRepository = {
       const token = `demo-tok-${Date.now()}`;
       const expiresAt = expiryDays ? new Date(Date.now() + expiryDays * 86400000).toISOString() : null;
 
+      current.isPublic = true;
       current.shareToken = token;
       current.tokenExpiresAt = expiresAt;
       current.updatedAt = new Date().toISOString();
@@ -435,35 +454,17 @@ export const portfolioRepository = {
       config.lastAccessedAt = new Date().toISOString();
       saveDemoPortfolio(config);
 
-      const demoSkills: DossierSkillItemDTO[] = [
-        { name: 'TypeScript', category: 'Language', verified: true },
-        { name: 'Node.js', category: 'Backend', verified: true },
-        { name: 'Distributed Systems', category: 'Architecture', verified: true },
-        { name: 'PostgreSQL', category: 'Database', verified: true },
-        { name: 'System Design', category: 'Architecture', verified: true },
-        { name: 'React', category: 'Frontend', verified: true }
-      ];
-
-      const demoRoadmap: DossierRoadmapProgressDTO = {
-        targetRole: config.targetRoles[0] || 'Lead Software Architect',
-        progressPercent: 85,
-        completedMilestones: 4,
-        totalMilestones: 5
-      };
-
-      const demoSimulation: DossierSimulationReadinessDTO = {
-        grade: 'Ready',
-        score: 92,
-        track: 'system_design'
-      };
-
       return synthesizePublicDossier(
         config,
         'Nhật Tân',
-        demoSkills,
-        demoRoadmap,
-        demoSimulation,
-        3
+        [
+          { name: 'TypeScript', category: 'Language' },
+          { name: 'Node.js', category: 'Backend' },
+          { name: 'Distributed Systems', category: 'Architecture' },
+          { name: 'PostgreSQL', category: 'Database' },
+          { name: 'System Design', category: 'Architecture' },
+          { name: 'React', category: 'Frontend' }
+        ]
       );
     }
     return request<PublicDossierViewDTO>(`/public/dossier/${encodeURIComponent(token)}`);

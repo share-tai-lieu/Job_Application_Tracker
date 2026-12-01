@@ -332,8 +332,11 @@ export const careerRoadmapRepository = {
       if (options.focusSkills && options.focusSkills.length > 0) {
         gap.recommendedFocusSkills = options.focusSkills;
       }
-      const targetRole = options.targetRole?.trim() || 'Senior Software Specialist';
+      const targetRole = options.targetRole?.trim() || '';
       const generated = generateCareerRoadmap(gap, targetRole);
+      if (generated.milestones.length === 0) {
+        throw new Error('Nhập ít nhất một kỹ năng cần học để tạo kế hoạch.');
+      }
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem(CAREER_ROADMAP_STORAGE_KEY, JSON.stringify(generated));
       }

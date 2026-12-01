@@ -11,7 +11,6 @@ import {
   AlertCircle,
   FileCheck,
   RotateCcw,
-  Radar
 } from 'lucide-react';
 import type {
   EmailCategory,
@@ -31,7 +30,7 @@ interface Props {
   onClose: () => void;
   onSuccess: () => void;
   notify: (msg: string, error?: boolean) => void;
-  initialTab?: 'email' | 'radar';
+  initialTab?: 'email' | 'filters';
   registerGuard?: RegisterWorkspaceGuard;
 }
 
@@ -99,7 +98,7 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
   const [parseError, setParseError] = useState('');
   const [applyError, setApplyError] = useState('');
   const [receipt, setReceipt] = useState<EmailIngestApplyResultDTO | null>(null);
-  const [activeTab, setActiveTab] = useState<'email' | 'radar'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'email' | 'filters'>(initialTab);
   const validation = proposal ? validateEmailApplyInput(proposal) : null;
   const canApply = validation?.ok === true;
   const dirty = Boolean(subject || sender || emailContent) && !receipt;
@@ -245,18 +244,18 @@ export function EmailIngestModal({ isOpen = true, page = false, onClose, onSucce
         </button>
         <button
           role="tab"
-          aria-selected={activeTab === 'radar'}
-          className={`feature-tab ${activeTab === 'radar' ? 'active' : ''}`}
+          aria-selected={activeTab === 'filters'}
+          className={`feature-tab ${activeTab === 'filters' ? 'active' : ''}`}
           disabled={applying || parsing}
-          onClick={() => setActiveTab('radar')}
+          onClick={() => setActiveTab('filters')}
         >
-          <Radar size={15} />
-          <span>Rada việc làm</span>
+          <Briefcase size={15} />
+          <span>Bộ lọc tìm việc</span>
         </button>
       </div>
 
-      {activeTab === 'radar' ? (
-        <SubscriptionsModal isOpen onClose={close} onScanCompleted={onSuccess} embedded />
+      {activeTab === 'filters' ? (
+        <SubscriptionsModal isOpen onClose={close} embedded />
       ) : (
       <div className="email-ingest-container">
         <div className="ingest-intro">

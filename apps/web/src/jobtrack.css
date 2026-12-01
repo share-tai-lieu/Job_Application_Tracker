@@ -1479,7 +1479,8 @@ h1,h2,h3,.dialog-header h2,.page-heading h1,.auth-form h2,.focus-panel h3,.sched
 .dm-champ-dim{font-size:10.5px;color:var(--muted)}
 .dm-champ-company{font-size:12.5px;color:var(--ink);margin:2px 0}
 .dm-champ-score{font-size:11px;font-weight:700;color:var(--emerald-600)}
-.dm-matrix-table-wrapper{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin-bottom:18px}
+.dm-champ-coverage{font-size:10.5px;color:var(--muted);margin-top:2px}
+.dm-matrix-table-wrapper{min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;border:1px solid var(--line);border-radius:8px;margin-bottom:18px}
 .dm-table{width:100%;border-collapse:collapse;font-size:12.5px}
 .dm-table th, .dm-table td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:left}
 .dm-table th{background:var(--slate-50);font-size:12px;color:var(--muted);font-weight:600}
@@ -1536,6 +1537,7 @@ h1,h2,h3,.dialog-header h2,.page-heading h1,.auth-form h2,.focus-panel h3,.sched
 .dm-score-title{font-size:13px;color:var(--ink)}
 .dm-score-desc{font-size:11.5px;color:var(--muted)}
 .dm-score-control{display:flex;align-items:center;gap:12px;min-width:180px}
+.dm-score-control .dm-select{width:100%;max-width:108px}
 .dm-score-box{display:flex;align-items:baseline;min-width:36px;justify-content:flex-end}
 .dm-score-digital{font-size:16px;font-weight:800;color:var(--custom-315bef)}
 .dm-score-ten{font-size:11px;color:var(--muted)}
@@ -1587,7 +1589,7 @@ h1,h2,h3,.dialog-header h2,.page-heading h1,.auth-form h2,.focus-panel h3,.sched
 .progress-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--ink)}
 .overall-progress-bar{width:100%;height:8px;border-radius:4px;background:var(--slate-100);overflow:hidden}
 .overall-progress-fill{height:100%;border-radius:4px;background:linear-gradient(90deg, var(--blue-500), var(--blue-600));transition:width 0.4s ease}
-.milestones-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:16px;align-items:start}
+.milestones-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(320px, 100%), 1fr));gap:16px;align-items:start}
 @media(min-width:1100px){
   .milestones-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
   .milestones-grid>.milestone-card:nth-child(4):last-child{grid-column:1/-1}
@@ -2348,7 +2350,8 @@ h1,h2,h3,.dialog-header h2,.page-heading h1,.auth-form h2,.focus-panel h3,.sched
   .sources-table th,.sources-table td{white-space:nowrap;padding:9px 10px;font-size:11.5px}
   .analytics-card{padding:16px 15px;border-radius:10px}
   .career-roadmap-view{padding:0;gap:18px}
-  .roadmap-top-grid{grid-template-columns:1fr;gap:16px}
+  .roadmap-top-grid{grid-template-columns:minmax(0,1fr);gap:16px}
+  .roadmap-top-grid>.roadmap-card{min-width:0}
   .roadmap-card{padding:16px 15px;gap:12px}
   .roadmap-card .card-title-group h3{font-size:14px}
   .roadmap-header-actions{width:100%}

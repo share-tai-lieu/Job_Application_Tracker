@@ -162,6 +162,18 @@ describe('Decision Matrix & Scorecard', () => {
       expect(wlbWinner?.company).toBe('Beta Inc');
       expect(wlbWinner?.score).toBe(10);
     });
+
+    it('does not rank opportunities or assign default ratings when personal scores are incomplete', () => {
+      const matrix = evaluateDecisionMatrix([
+        { id: 'app-a', company: 'Acme Corp', position: 'Engineer', status: 'Offer', scores: { compensation: 9 } },
+        { id: 'app-b', company: 'Beta Inc', position: 'Engineer', status: 'Interview', scores: {} }
+      ]);
+
+      expect(matrix.topPickId).toBeNull();
+      expect(matrix.categoryWinners.map(winner => winner.dimension)).toEqual(['compensation']);
+      expect(matrix.opportunities.every(opportunity => opportunity.compositeScore === null && opportunity.rank === null)).toBe(true);
+      expect(matrix.opportunities.find(opportunity => opportunity.id === 'app-a')?.scores).toEqual({ compensation: 9 });
+    });
   });
 
   describe('decisionRepository in Demo Mode', () => {
@@ -215,6 +227,15 @@ describe('Decision Matrix & Scorecard', () => {
       const retrieved = await decisionRepository.getScorecard('demo-target-1');
       expect(retrieved.scorecard.compensation).toBe(9);
       expect(retrieved.scorecard.career_growth).toBe(10);
+    });
+
+    it('returns only stored ratings without creating default ratings', async () => {
+      const partial = makeApp('app-partial', { scorecard: { compensation: 8 } });
+      storageMap.set('jobtrack.design.v1', JSON.stringify([partial]));
+
+      const retrieved = await decisionRepository.getScorecard('app-partial');
+
+      expect(retrieved.scorecard).toEqual({ compensation: 8 });
     });
 
     it('evaluates comparison matrix for active applications and respects id filtering', async () => {

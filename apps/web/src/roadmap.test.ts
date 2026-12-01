@@ -186,6 +186,17 @@ describe('Skill Gap & Career Roadmap', () => {
       expect(parsed.targetRole).toBe('Staff Frontend Architect');
     });
 
+    it('does not cache an empty manually generated roadmap', async () => {
+      const gapSpy = vi.spyOn(careerRoadmapRepository, 'getGapAnalysis')
+        .mockResolvedValue(extractSkillsFromApplications([], []));
+
+      await expect(careerRoadmapRepository.generateRoadmap({ targetRole: 'Staff Engineer' }))
+        .rejects.toThrow('Nhập ít nhất một kỹ năng cần học để tạo kế hoạch.');
+      expect(localStorage.getItem('jobtrack.career_roadmap.v1')).toBeNull();
+
+      gapSpy.mockRestore();
+    });
+
     it('updateMilestone toggles status, updates completedAt, and recalculates progress', async () => {
       const initial = await careerRoadmapRepository.getRoadmap();
       const firstMilestoneId = initial.milestones[0].id;

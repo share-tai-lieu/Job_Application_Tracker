@@ -321,26 +321,18 @@ export const decisionRepository = {
     id: string;
     company: string;
     position: string;
-    scorecard: Record<DecisionDimensionKey, number>;
+    scorecard: Partial<Record<DecisionDimensionKey, number>>;
     notes?: string;
   }> {
     if (demoMode) {
       const apps = load();
       const app = apps.find(a => a.id === applicationId);
       if (!app) throw new Error('Không tìm thấy hồ sơ ứng tuyển.');
-      const safeScores: Record<DecisionDimensionKey, number> = {
-        compensation: 5,
-        work_life_balance: 5,
-        career_growth: 5,
-        company_culture: 5,
-        commute_flexibility: 5,
-        leadership_team: 5,
-        tech_stack: 5
-      };
+      const safeScores: Partial<Record<DecisionDimensionKey, number>> = {};
       if (app.scorecard) {
         for (const k of DECISION_DIMENSIONS) {
-          if (typeof app.scorecard[k] === 'number') {
-            safeScores[k] = app.scorecard[k];
+          if (typeof app.scorecard[k] === 'number' && Number.isFinite(app.scorecard[k])) {
+            safeScores[k] = Math.max(1, Math.min(10, Math.round(app.scorecard[k])));
           }
         }
       }
@@ -355,7 +347,7 @@ export const decisionRepository = {
       id: string;
       company: string;
       position: string;
-      scorecard: Record<DecisionDimensionKey, number>;
+      scorecard: Partial<Record<DecisionDimensionKey, number>>;
       notes?: string;
     }>(`/applications/${applicationId}/scorecard`);
   },

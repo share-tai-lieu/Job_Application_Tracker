@@ -1,5 +1,5 @@
+import { injectAxe } from './support/axe';
 import { test, expect, type Page } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
 
 const original = '# Candidate\n## Experience\n- Checked 20 invoices per day.\n## Skills\n- Excel';
 const jd = 'Backend engineer using Kubernetes and Docker for distributed services.';
@@ -217,9 +217,8 @@ for (const width of [320, 390, 768, 1440]) {
     await page.locator('.resume-optimizer-footer').getByRole('button', { name: 'Xem trước & Xuất CV', exact: true }).click();
     await expect(page.getByLabel('Bản CV xem trước')).toHaveValue(original);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-    mkdirSync('F:/Temp/jobtrack-cv-review', { recursive: true });
-    await page.screenshot({ path: `F:/Temp/jobtrack-cv-review/preview-${width}.png`, fullPage: true });
-    await page.addScriptTag({ path: 'F:/Temp/jobtrack-g7-a11y/node_modules/axe-core/axe.min.js' });
+    await page.screenshot({ path: test.info().outputPath(`preview-${width}.png`), fullPage: true });
+    await injectAxe(page);
     const axe = await page.evaluate(async () => {
       const result = await (window as any).axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
       return { violations: result.violations.map((item: any) => ({ id: item.id, impact: item.impact, targets: item.nodes.map((node: any) => node.target) })), incomplete: result.incomplete.filter((item: any) => item.id === 'color-contrast').map((item: any) => ({ id: item.id, targets: item.nodes.map((node: any) => node.target) })) };

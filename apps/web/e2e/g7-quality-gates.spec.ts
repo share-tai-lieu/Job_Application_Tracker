@@ -1,8 +1,10 @@
+import { resolveIncompleteContrast } from './support/contrast';
+import { injectAxe } from './support/axe';
 import { test, expect, type Page } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const axePath = 'F:/Temp/jobtrack-g7-a11y/node_modules/axe-core/axe.min.js';
+const contrastBaseline = JSON.parse(readFileSync(new URL('./fixtures/contrast-baseline.json', import.meta.url), 'utf8')) as { reports: { width: number; name: string; nodes: { target: string[]; summary: string }[] }[] };
 const routes = ['dashboard', 'applications', 'interviews', 'analytics', 'analytics/skills', 'settings', 'account', 'f/resume', 'f/resumeOptimizer', 'f/simulation', 'f/dossier', 'f/contacts', 'f/email', 'f/decision', 'f/company', 'f/trash', 'f/pro'];
 
 async function audit(page: Page, name: string, width: number) {
@@ -11,7 +13,7 @@ async function audit(page: Page, name: string, width: number) {
   if (name.startsWith('f/')) await page.locator('.feature-content').waitFor();
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(150);
-  await page.addScriptTag({ path: axePath });
+  await injectAxe(page);
   const result = await page.evaluate(async () => {
     const axe = (window as unknown as { axe: { run: (context: unknown, options: unknown) => Promise<any> } }).axe;
     const results = await axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
@@ -56,12 +58,17 @@ async function audit(page: Page, name: string, width: number) {
       incomplete: results.incomplete.filter((v: any) => v.id === 'color-contrast').map((v: any) => ({ id: v.id, nodes: v.nodes.map((n: any) => ({ target: n.target, summary: n.failureSummary })) }))
     };
   });
+  const originalNodes = contrastBaseline.reports.find(report => report.width === width && report.name === name.replaceAll('/', '-'))?.nodes || [];
+  const currentNodes = result.incomplete.flatMap((rule: any) => rule.nodes);
+  const nodes = Array.from(new Map([...originalNodes, ...currentNodes].map(node => [JSON.stringify(node.target), node])).values());
+  const contrastClosure = await resolveIncompleteContrast(page, nodes);
+  const audited = { ...result, contrastClosure };
   const output = resolve(process.env.JOBTRACK_G7_SNAPSHOT_DIR || 'snapshots/g7', `${width}`);
   mkdirSync(output, { recursive: true });
   const filename = name.replaceAll('/', '-');
   await page.screenshot({ path: resolve(output, `${filename}.png`), fullPage: true, animations: 'disabled' });
-  writeFileSync(resolve(output, `${filename}.json`), JSON.stringify(result, null, 2));
-  return { name, ...result };
+  writeFileSync(resolve(output, `${filename}.json`), JSON.stringify(audited, null, 2));
+  return { name, ...audited };
 }
 
 for (const width of [390, 768, 1440]) {
@@ -98,9 +105,43 @@ for (const width of [390, 768, 1440]) {
     await page.goto('/#applications');
     await page.getByRole('button', { name: 'Pipeline', exact: true }).click();
     results.push(await audit(page, 'kanban', width));
+    if (width === 390) {
+      const cards = await page.locator('.applications-workspace .pipeline-card').evaluateAll(elements => elements.map(element => {
+        const bounds = (selector: string) => element.querySelector(selector)!.getBoundingClientRect();
+        const header = bounds('.kanban-card-heading'), title = bounds('.kanban-open'), tools = bounds('.kanban-card-tools');
+        const card = element.getBoundingClientRect(), style = getComputedStyle(element);
+        return { headerBottom: header.bottom, titleTop: title.top, titleBottom: title.bottom, toolsTop: tools.top, headerWidth: header.width, toolsWidth: tools.width, contentWidth: card.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - parseFloat(style.borderLeftWidth) - parseFloat(style.borderRightWidth) };
+      }));
+      expect(cards).toHaveLength(12);
+      for (const card of cards) {
+        expect(card.headerBottom).toBeLessThanOrEqual(card.titleTop + 1);
+        expect(card.titleBottom).toBeLessThanOrEqual(card.toolsTop + 1);
+        expect(card.headerWidth).toBeGreaterThanOrEqual(card.contentWidth - 1);
+        expect(card.toolsWidth).toBeGreaterThanOrEqual(card.contentWidth - 1);
+        expect(card.headerWidth).toBeLessThanOrEqual(card.contentWidth + 1);
+        expect(card.toolsWidth).toBeLessThanOrEqual(card.contentWidth + 1);
+      }
+      const visibleText = [];
+      for (const element of await page.locator('.pipeline-card .status, .kanban-open strong, .kanban-card-tools a').all()) {
+        await element.evaluate(e => e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }));
+        const text = await element.evaluate(e => {
+          const bounds = e.getBoundingClientRect(), walker = document.createTreeWalker(e, NodeFilter.SHOW_TEXT), parts = [];
+          while (walker.nextNode()) {
+            if (!walker.currentNode.textContent?.trim()) continue;
+            const owner = walker.currentNode.parentElement!, range = document.createRange(); range.selectNodeContents(walker.currentNode);
+            for (const r of range.getClientRects()) parts.push({ text: walker.currentNode.textContent, inside: r.left >= bounds.left - 1 && r.right <= bounds.right + 1 && r.top >= bounds.top - 1 && r.bottom <= bounds.bottom + 1 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, visible: document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === owner });
+          }
+          return parts;
+        });
+        expect(text.length).toBeGreaterThan(0); expect(text.every(part => part.inside && part.visible)).toBe(true); visibleText.push(...text);
+      }
+      expect(visibleText.length).toBeGreaterThanOrEqual(36);
+      await test.info().attach('kanban-mobile-text-visibility', { body: JSON.stringify(visibleText), contentType: 'application/json' });
+      await page.locator('.kanban-card-tools a').first().click({ trial: true });
+    }
     await page.locator('.kanban-open').first().click();
     results.push(await audit(page, 'detail', width));
-    const failures = results.filter(result => result.scrollWidth > result.width + 1 || result.manualContrast.some((n: any) => n.ratio === null || n.ratio < 4.5) || result.violations.some((v: any) => ['serious', 'critical'].includes(v.impact) || v.id === 'color-contrast'));
+    const failures = results.filter(result => result.scrollWidth > result.width + 1 || result.contrastClosure.some((node: any) => node.status !== 'pass') || result.manualContrast.some((n: any) => n.ratio === null || n.ratio < 4.5) || result.violations.some((v: any) => ['serious', 'critical'].includes(v.impact) || v.id === 'color-contrast'));
     expect(failures, JSON.stringify(failures)).toEqual([]);
   });
 }
@@ -318,5 +359,5 @@ test('G7 expanded forms remain accessible', async ({ page }) => {
   });
   await expect(page.getByRole('button', { name: 'Tiến hành đăng ký' })).toBeEnabled();
   results.push(await audit(page, 'pro-plans-fixture', 1440));
-  expect(results.filter(result => result.manualContrast.some((n: any) => n.ratio === null || n.ratio < 4.5) || result.violations.some((v: any) => ['serious', 'critical'].includes(v.impact) || v.id === 'color-contrast')), JSON.stringify(results)).toEqual([]);
+  expect(results.filter(result => result.contrastClosure.some((node: any) => node.status !== 'pass') || result.manualContrast.some((n: any) => n.ratio === null || n.ratio < 4.5) || result.violations.some((v: any) => ['serious', 'critical'].includes(v.impact) || v.id === 'color-contrast')), JSON.stringify(results)).toEqual([]);
 });

@@ -1,0 +1,524 @@
+{
+  "schemaVersion": 1,
+  "baselineCommit": "b2bd10cfbd586c4011b1ea0620cfda9358088d65",
+  "reportCount": 17,
+  "nodeCount": 69,
+  "reports": [
+    {
+      "width": 390,
+      "name": "analytics",
+      "nodes": [
+        {
+          "target": [
+            "tr:nth-child(1) > td:nth-child(5)"
+          ],
+          "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+        },
+        {
+          "target": [
+            "tr:nth-child(2) > td:nth-child(5)"
+          ],
+          "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+        },
+        {
+          "target": [
+            "tr:nth-child(3) > td:nth-child(5)"
+          ],
+          "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+        },
+        {
+          "target": [
+            "tr:nth-child(4) > td:nth-child(5)"
+          ],
+          "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+        },
+        {
+          "target": [
+            "tr:nth-child(5) > td:nth-child(5)"
+          ],
+          "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+        },
+        {
+          "target": [
+            "tr:nth-child(6) > td:nth-child(5)"
+          ],
+          "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+        },
+        {
+          "target": [
+            "tr:nth-child(7) > td:nth-child(5)"
+          ],
+          "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+        },
+        {
+          "target": [
+            "tr:nth-child(8) > td:nth-child(5)"
+          ],
+          "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+        },
+        {
+          "target": [
+            "tr:nth-child(9) > td:nth-child(5)"
+          ],
+          "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+        },
+        {
+          "target": [
+            "tr:nth-child(10) > td:nth-child(5)"
+          ],
+          "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+        },
+        {
+          "target": [
+            "tr:nth-child(11) > td:nth-child(5)"
+          ],
+          "summary": "Fix any of the following:\n  Element content is too short to determine if it is actual text content"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "name": "f-decision",
+      "nodes": [
+        {
+          "target": [
+            ".dm-winner-badge"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".dm-winner-title"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".dm-winner-pos"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "p"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "p > strong"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".dm-winner-strengths > span:nth-child(1)"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".dm-score-num"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".dm-score-denom"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "tr:nth-child(1) > .dm-td-score:nth-child(4) > .dm-cell-score > .dm-score-val"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        },
+        {
+          "target": [
+            "tr:nth-child(2) > .dm-td-score:nth-child(4) > .dm-cell-score > .dm-score-val"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        },
+        {
+          "target": [
+            "tr:nth-child(4) > .dm-td-score:nth-child(4) > .dm-cell-score > .dm-score-val"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        },
+        {
+          "target": [
+            "tr:nth-child(5) > .dm-td-score:nth-child(4) > .dm-cell-score > .dm-score-val"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        },
+        {
+          "target": [
+            "tr:nth-child(6) > .dm-td-score:nth-child(4) > .dm-cell-score > .dm-score-val"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        },
+        {
+          "target": [
+            "tr:nth-child(7) > .dm-td-score:nth-child(4) > .dm-cell-score > .dm-score-val"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "name": "f-email",
+      "nodes": [
+        {
+          "target": [
+            "#email-content-textarea"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "name": "f-resumeOptimizer",
+      "nodes": [
+        {
+          "target": [
+            ".optimizer-resume-textarea"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        },
+        {
+          "target": [
+            ".optimizer-jd-textarea"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "name": "f-simulation",
+      "nodes": [
+        {
+          "target": [
+            "#simulation-answer"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "name": "kanban",
+      "nodes": [
+        {
+          "target": [
+            ".pipeline-card-wrapper[draggable=\"true\"]:nth-child(2) > .pipeline-card > .kanban-card-heading > .status-Saved.status"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        },
+        {
+          "target": [
+            ".pipeline-card-wrapper[draggable=\"true\"]:nth-child(3) > .pipeline-card > .kanban-card-heading > .status-Saved.status"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        },
+        {
+          "target": [
+            ".pipeline-card-wrapper[draggable=\"true\"]:nth-child(4) > .pipeline-card > .kanban-card-heading > .status-Saved.status"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        },
+        {
+          "target": [
+            ".pipeline-card-wrapper[draggable=\"true\"]:nth-child(5) > .pipeline-card > .kanban-card-heading > .status-Saved.status"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        },
+        {
+          "target": [
+            ".pipeline-card-wrapper[draggable=\"true\"]:nth-child(2) > .pipeline-card > .kanban-card-heading > .status-Applied.status"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        },
+        {
+          "target": [
+            ".pipeline-card-wrapper[draggable=\"true\"]:nth-child(3) > .pipeline-card > .kanban-card-heading > .status-Applied.status"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        },
+        {
+          "target": [
+            ".status-Interview"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        },
+        {
+          "target": [
+            ".status-Screening"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        },
+        {
+          "target": [
+            ".status-Offer"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        },
+        {
+          "target": [
+            ".status-Rejected"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        },
+        {
+          "target": [
+            ".pipeline-card-wrapper[draggable=\"true\"]:nth-child(3) > .pipeline-card > .kanban-card-heading > .status-Withdrawn.status"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        },
+        {
+          "target": [
+            ".pipeline-card-wrapper[draggable=\"true\"]:nth-child(4) > .pipeline-card > .kanban-card-heading > .status-Withdrawn.status"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it is overlapped by another element"
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "name": "f-decision",
+      "nodes": [
+        {
+          "target": [
+            ".dm-winner-badge"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".dm-winner-title"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".dm-winner-pos"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "p"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "p > strong"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".dm-winner-strengths > span:nth-child(1)"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".dm-score-num"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".dm-score-denom"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "name": "f-email",
+      "nodes": [
+        {
+          "target": [
+            "#email-content-textarea"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "name": "f-resumeOptimizer",
+      "nodes": [
+        {
+          "target": [
+            ".optimizer-resume-textarea"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        },
+        {
+          "target": [
+            ".optimizer-jd-textarea"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        }
+      ]
+    },
+    {
+      "width": 768,
+      "name": "f-simulation",
+      "nodes": [
+        {
+          "target": [
+            "#simulation-answer"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "contacts-create",
+      "nodes": [
+        {
+          "target": [
+            "#contact-field-10"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "contacts-interaction",
+      "nodes": [
+        {
+          "target": [
+            ".crm-nested-modal-header > h3"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it partially overlaps other elements"
+        },
+        {
+          "target": [
+            "#contact-field-14"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "f-decision",
+      "nodes": [
+        {
+          "target": [
+            ".dm-winner-badge"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".dm-winner-title"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".dm-winner-pos"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "p"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            "p > strong"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".dm-winner-strengths > span:nth-child(1)"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".dm-score-num"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        },
+        {
+          "target": [
+            ".dm-score-denom"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "f-email",
+      "nodes": [
+        {
+          "target": [
+            "#email-content-textarea"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "f-resumeOptimizer",
+      "nodes": [
+        {
+          "target": [
+            ".optimizer-resume-textarea"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        },
+        {
+          "target": [
+            ".optimizer-jd-textarea"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "f-simulation",
+      "nodes": [
+        {
+          "target": [
+            "#simulation-answer"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined because it's partially obscured by another element"
+        }
+      ]
+    },
+    {
+      "width": 1440,
+      "name": "simulation-setup",
+      "nodes": [
+        {
+          "target": [
+            ".simulation-start-submit-btn"
+          ],
+          "summary": "Fix any of the following:\n  Element's background color could not be determined due to a background gradient"
+        }
+      ]
+    }
+  ]
+}

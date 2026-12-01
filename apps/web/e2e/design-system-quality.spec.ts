@@ -1,3 +1,4 @@
+import { injectAxe } from './support/axe';
 import { test, expect, type Locator, type Page } from '@playwright/test';
 
 async function profile(page: Page) {
@@ -75,7 +76,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await info.attach('error-contrast', { body: JSON.stringify(errors, null, 2), contentType: 'application/json' });
       expect.soft(errors.filter(item => item.ratio < 4.5)).toEqual([]);
       if (width === 1440) {
-        await page.addScriptTag({ path: 'F:/Temp/jobtrack-g7-a11y/node_modules/axe-core/axe.min.js' });
+        await injectAxe(page);
         const axe = await modal.evaluate(async element => {
           const result = await (window as any).axe.run(element, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
           return { violations: result.violations, incomplete: result.incomplete };

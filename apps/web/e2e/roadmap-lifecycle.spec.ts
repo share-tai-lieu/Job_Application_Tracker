@@ -1,13 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
 
-async function installRoadmap(page: Page) {
+async function installRoadmap(page: Page, options: { failInitialRead?: boolean } = {}) {
   await page.goto('/#dashboard');
   await expect(page.locator('main h1')).toBeVisible();
-  await page.evaluate(async () => {
+  await page.evaluate(async ({ failInitialRead = false }) => {
     const { careerRoadmapRepository, repository } = await import('/src/data.ts');
     const app = { ...(await repository.list())[0], company: 'Synthetic roadmap company', position: 'React Engineer', notes: 'React', interviews: [] };
     const state = {
-      apps: [app], reads: 0, holdNextRead: false, failReads: false, heldReads: [] as any[],
+      apps: [app], reads: 0, holdNextRead: false, failReads: failInitialRead, heldReads: [] as any[],
       holdWrites: false, failWrites: false, write: null as any, generations: [] as any[], statuses: [] as any[],
       roadmap: {
         id: 'synthetic-roadmap', title: 'Initial synthetic roadmap', targetRole: 'React Engineer', durationWeeks: 4, overallProgressPercent: 0,
@@ -54,7 +54,11 @@ async function installRoadmap(page: Page) {
     };
     window.dispatchEvent(new StorageEvent('storage', { key: 'jobtrack.design.v1' }));
     location.hash = 'analytics/skills';
-  });
+  }, options);
+  if (options.failInitialRead) {
+    await expect(page.getByRole('heading', { name: 'Chưa tải được kế hoạch kỹ năng', exact: true })).toBeVisible();
+    return;
+  }
   await expect(page.getByRole('heading', { name: 'Initial synthetic roadmap', exact: true })).toBeVisible();
   await expect(page.getByTitle('Làm mới lộ trình', { exact: true })).toBeEnabled();
 }
@@ -261,4 +265,39 @@ test('unmounted reads cannot affect remounted skills or the legacy route', async
   await expect(page.getByRole('heading', { name: 'Remounted roadmap', exact: true })).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Nội dung phân tích', exact: true }).getByRole('link', { name: 'Kế hoạch kỹ năng', exact: true })).toHaveAttribute('aria-current', 'page');
   expect(errors).toEqual([]);
+});
+
+
+test('initial roadmap read error retries through loading without generating or changing milestones', async ({ page }) => {
+  await installRoadmap(page, { failInitialRead: true });
+  await expect(page.getByText('Roadmap read unavailable', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Chưa đủ dữ liệu để lập kế hoạch', exact: true })).toHaveCount(0);
+  await expect(page.locator('.milestone-card')).toHaveCount(0);
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+  const reads = await page.evaluate(() => (window as any).roadmapFixture.reads);
+  await page.evaluate(() => {
+    const state = (window as any).roadmapFixture;
+    state.failReads = false;
+    state.holdNextRead = true;
+    state.roadmap.title = 'Recovered initial roadmap';
+  });
+  await page.getByRole('button', { name: 'Thử lại', exact: true }).click();
+  await page.waitForFunction(() => (window as any).roadmapFixture.heldReads.length === 1);
+  await expect(page.getByText('Đang đối chiếu từ khóa kỹ năng…', { exact: true })).toBeVisible();
+  await expect(page.getByText('Roadmap read unavailable', { exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Chưa đủ dữ liệu để lập kế hoạch', exact: true })).toHaveCount(0);
+  await expect(page.locator('.milestone-card')).toHaveCount(0);
+  await expect(page.getByRole('progressbar')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Tạo lại kế hoạch', exact: true })).toBeDisabled();
+  await expect(page.getByTitle('Làm mới lộ trình', { exact: true })).toBeDisabled();
+  await page.evaluate(() => (window as any).roadmapFixture.heldReads.shift().release());
+  await expect(page.getByRole('heading', { name: 'Recovered initial roadmap', exact: true })).toBeVisible();
+  await expect(page.locator('.target-role-sub')).toContainText('React Engineer');
+  await expect(page.locator('.milestone-card')).toHaveCount(4);
+  await expect(page.getByLabel('Trạng thái tuần 1', { exact: true })).toHaveValue('pending');
+  await expect(page.getByRole('progressbar', { name: 'Độ phù hợp kỹ năng', exact: true })).toHaveAttribute('aria-valuenow', '100');
+  await expect(page.getByTitle('Làm mới lộ trình', { exact: true })).toBeEnabled();
+  await expect(page.getByText('Roadmap read unavailable', { exact: true })).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).roadmapFixture.reads)).toBeGreaterThan(reads);
+  expect(await page.evaluate(() => ({ generations: (window as any).roadmapFixture.generations, statuses: (window as any).roadmapFixture.statuses }))).toEqual({ generations: [], statuses: [] });
 });

@@ -20,18 +20,7 @@ export type FeatureItem = {
   className?: string;
 };
 
-export const featureTitles: Record<FeatureKey, string> = {
-  contacts: 'Mạng lưới kết nối',
-  email: 'Hộp thư thông minh',
-  decision: 'So sánh cơ hội',
-  company: 'Hồ sơ công ty',
-  resume: 'Thư viện CV',
-  resumeOptimizer: 'Đối chiếu CV & JD',
-  simulation: 'Luyện phỏng vấn',
-  dossier: 'Liên kết chia sẻ cũ'
-};
-
-export const allFeatures: FeatureItem[] = [
+const featureRegistry: Array<FeatureItem & { legacy?: boolean }> = [
   { label: 'Mạng lưới kết nối', icon: Users, key: 'contacts' },
   { label: 'Hộp thư thông minh', icon: Mail, key: 'email' },
   { label: 'So sánh cơ hội', icon: Scale, key: 'decision' },
@@ -39,11 +28,15 @@ export const allFeatures: FeatureItem[] = [
   { label: 'Thư viện CV', icon: FileText, key: 'resume' },
   { label: 'Đối chiếu CV & JD', icon: FileCheck, key: 'resumeOptimizer' },
   { label: 'Luyện phỏng vấn', icon: Cpu, key: 'simulation' },
+  { label: 'Liên kết chia sẻ cũ', icon: FileText, key: 'dossier', legacy: true },
 ];
 
+export const featureTitles = Object.fromEntries(featureRegistry.map(item => [item.key, item.label])) as Record<FeatureKey, string>;
+
+export const allFeatures: FeatureItem[] = featureRegistry.filter(item => !item.legacy);
+
 export function featureFromHash(id: string): FeatureKey | null {
-  if (id === 'dossier') return 'dossier';
-  return allFeatures.find(item => item.key === id)?.key ?? null;
+  return featureRegistry.find(item => item.key === id)?.key ?? null;
 }
 
 export const mobileFeatureShortcuts: FeatureItem[] = [

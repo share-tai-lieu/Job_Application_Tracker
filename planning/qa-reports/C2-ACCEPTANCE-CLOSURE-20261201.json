@@ -1,0 +1,1891 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-01",
+  "status": "PASS_SCOPED",
+  "scope": "C2 acceptance gaps remaining after D1-D7: durable D4 matrix, initial Roadmap read failure, bounded contrast closure, real native 200% zoom and portable offline axe.",
+  "plan": "planning/jobtrack-ui-redesign/PLAN-C2-ASTRYX.md",
+  "branch": "feat/fw-hardening-d0-20261201",
+  "baselineCommit": "b2bd10cfbd586c4011b1ea0620cfda9358088d65",
+  "codeCommit": "3eef1b1503e98df84f1ed550b8b0caeb712f7bb1",
+  "sourceManifests": {
+    "main297": {
+      "baselineCommit": "b2bd10cfbd586c4011b1ea0620cfda9358088d65",
+      "byteScope": "Raw tested Windows worktree bytes",
+      "digestAlgorithm": "SHA256(path + NUL + sha256 joined by LF, listed order, no final LF)",
+      "digest": "0b898ca99c18f9415df9580cdf05b7ec64255094dac19b5a16b8436b63bde32a",
+      "files": [
+        {
+          "path": "apps/web/e2e/accessibility-closure.spec.ts",
+          "bytes": 7954,
+          "sha256": "e84e709f29ddbae197a37ecabcc9da92f5a36e1df1748c66775dcd0661d1e739"
+        },
+        {
+          "path": "apps/web/e2e/contrast-evidence.spec.ts",
+          "bytes": 8289,
+          "sha256": "cb9cf34d60ad95e63c6e695af0367b1a3ea408748062a6768e2a67c3d85ecbcf"
+        },
+        {
+          "path": "apps/web/e2e/cv-facts-workspace.spec.ts",
+          "bytes": 16447,
+          "sha256": "cf00c7868ebe28919873052dd674124f31b717b1df5a0145dadf4a86b233c213"
+        },
+        {
+          "path": "apps/web/e2e/design-system-quality.spec.ts",
+          "bytes": 7958,
+          "sha256": "5e887e178b245084f5abdc3095176af64a24a7381471d9e2dd4a462a004d0af6"
+        },
+        {
+          "path": "apps/web/e2e/fixtures/axe-core-4.10.3.LICENSE-3RD-PARTY.txt",
+          "bytes": 3766,
+          "sha256": "4f8563870d0fca38bbc3e00b6f670cb7fa9f380ba9f26a7f7d1184a6b18b1653"
+        },
+        {
+          "path": "apps/web/e2e/fixtures/axe-core-4.10.3.LICENSE.txt",
+          "bytes": 15921,
+          "sha256": "af175b9d96ee93c21a036152e1b905b0b95304d4ae8c2c921c7609100ba8df7e"
+        },
+        {
+          "path": "apps/web/e2e/fixtures/axe-core-4.10.3.md",
+          "bytes": 1020,
+          "sha256": "92b60414fb5a3e42c4f870d73d5946070e57269fae4283960880416ab6ac0f49"
+        },
+        {
+          "path": "apps/web/e2e/fixtures/axe-core-4.10.3.min.js.gz",
+          "bytes": 148342,
+          "sha256": "8039d82b0c8516cb616305d2a0cf5dd82183b0cf0cea89ca67e049ba771ad5a9"
+        },
+        {
+          "path": "apps/web/e2e/fixtures/contrast-baseline.json",
+          "bytes": 18751,
+          "sha256": "e130d617bd55ed7dff85ce6cfc12a8a74233705eba503a86b66c14eee06ead19"
+        },
+        {
+          "path": "apps/web/e2e/g7-quality-gates.spec.ts",
+          "bytes": 24719,
+          "sha256": "950cd49f4db6e728738b93e1aa433aca89f5129cab713886d479f7429e8d633f"
+        },
+        {
+          "path": "apps/web/e2e/roadmap-lifecycle.spec.ts",
+          "bytes": 19735,
+          "sha256": "16e6475acfe40d80e6699965e1714074147e8177f404e03c8336d138b1a02c43"
+        },
+        {
+          "path": "apps/web/e2e/support/axe.ts",
+          "bytes": 624,
+          "sha256": "a82f3e646eaa888dd6c0504f48ce96ea1742945c4657a4415ab25ec31006fa02"
+        },
+        {
+          "path": "apps/web/e2e/support/contrast.ts",
+          "bytes": 19780,
+          "sha256": "5108acb73a12a625eef4e26ff16cb7b951687b87307a2d2e467972fe4910be5b"
+        },
+        {
+          "path": "apps/web/e2e/workspace-acceptance.spec.ts",
+          "bytes": 23861,
+          "sha256": "c63c96fa5d7df2b0693dc873f9bd059b32b6b5072a427cd600ab66368e5e4e86"
+        },
+        {
+          "path": "apps/web/src/views/Applications.css",
+          "bytes": 1525,
+          "sha256": "647899b35f92fd803ae2d183ba715bf435ef40d281347a24e0ec8e0b7b9c2a6a"
+        }
+      ]
+    },
+    "measuredWithSupplemental": {
+      "baselineCommit": "b2bd10cfbd586c4011b1ea0620cfda9358088d65",
+      "byteScope": "Raw tested Windows worktree bytes",
+      "digestAlgorithm": "SHA256(path + NUL + sha256 joined by LF, listed order, no final LF)",
+      "digest": "474ffb3c550e74200c9c3ef37a39c252a0537b1b62b1fb8aa3d2af8d7d5df1f0",
+      "files": [
+        {
+          "path": "apps/web/e2e/accessibility-closure.spec.ts",
+          "bytes": 7954,
+          "sha256": "e84e709f29ddbae197a37ecabcc9da92f5a36e1df1748c66775dcd0661d1e739"
+        },
+        {
+          "path": "apps/web/e2e/contrast-evidence.spec.ts",
+          "bytes": 8289,
+          "sha256": "cb9cf34d60ad95e63c6e695af0367b1a3ea408748062a6768e2a67c3d85ecbcf"
+        },
+        {
+          "path": "apps/web/e2e/cv-facts-workspace.spec.ts",
+          "bytes": 16447,
+          "sha256": "cf00c7868ebe28919873052dd674124f31b717b1df5a0145dadf4a86b233c213"
+        },
+        {
+          "path": "apps/web/e2e/design-system-quality.spec.ts",
+          "bytes": 7958,
+          "sha256": "5e887e178b245084f5abdc3095176af64a24a7381471d9e2dd4a462a004d0af6"
+        },
+        {
+          "path": "apps/web/e2e/fixtures/axe-core-4.10.3.LICENSE-3RD-PARTY.txt",
+          "bytes": 3766,
+          "sha256": "4f8563870d0fca38bbc3e00b6f670cb7fa9f380ba9f26a7f7d1184a6b18b1653"
+        },
+        {
+          "path": "apps/web/e2e/fixtures/axe-core-4.10.3.LICENSE.txt",
+          "bytes": 15921,
+          "sha256": "af175b9d96ee93c21a036152e1b905b0b95304d4ae8c2c921c7609100ba8df7e"
+        },
+        {
+          "path": "apps/web/e2e/fixtures/axe-core-4.10.3.md",
+          "bytes": 1020,
+          "sha256": "92b60414fb5a3e42c4f870d73d5946070e57269fae4283960880416ab6ac0f49"
+        },
+        {
+          "path": "apps/web/e2e/fixtures/axe-core-4.10.3.min.js.gz",
+          "bytes": 148342,
+          "sha256": "8039d82b0c8516cb616305d2a0cf5dd82183b0cf0cea89ca67e049ba771ad5a9"
+        },
+        {
+          "path": "apps/web/e2e/fixtures/contrast-baseline.json",
+          "bytes": 18751,
+          "sha256": "e130d617bd55ed7dff85ce6cfc12a8a74233705eba503a86b66c14eee06ead19"
+        },
+        {
+          "path": "apps/web/e2e/g7-quality-gates.spec.ts",
+          "bytes": 24719,
+          "sha256": "950cd49f4db6e728738b93e1aa433aca89f5129cab713886d479f7429e8d633f"
+        },
+        {
+          "path": "apps/web/e2e/roadmap-lifecycle.spec.ts",
+          "bytes": 19735,
+          "sha256": "16e6475acfe40d80e6699965e1714074147e8177f404e03c8336d138b1a02c43"
+        },
+        {
+          "path": "apps/web/e2e/support/axe.ts",
+          "bytes": 624,
+          "sha256": "a82f3e646eaa888dd6c0504f48ce96ea1742945c4657a4415ab25ec31006fa02"
+        },
+        {
+          "path": "apps/web/e2e/support/contrast.ts",
+          "bytes": 19780,
+          "sha256": "5108acb73a12a625eef4e26ff16cb7b951687b87307a2d2e467972fe4910be5b"
+        },
+        {
+          "path": "apps/web/e2e/workspace-acceptance.spec.ts",
+          "bytes": 23861,
+          "sha256": "c63c96fa5d7df2b0693dc873f9bd059b32b6b5072a427cd600ab66368e5e4e86"
+        },
+        {
+          "path": "apps/web/src/views/Applications.css",
+          "bytes": 1525,
+          "sha256": "647899b35f92fd803ae2d183ba715bf435ef40d281347a24e0ec8e0b7b9c2a6a"
+        },
+        {
+          "path": "apps/web/e2e/textarea-contrast-evidence.spec.ts",
+          "bytes": 7881,
+          "sha256": "8d58de269d580b5ef71b37ed5b21606b32fe998a54f1b553b43a0217798a06b7"
+        }
+      ],
+      "gateBinding": {
+        "main297Digest": "0b898ca99c18f9415df9580cdf05b7ec64255094dac19b5a16b8436b63bde32a",
+        "supplementalSixPath": "apps/web/e2e/textarea-contrast-evidence.spec.ts",
+        "supplementalSixSha256": "8d58de269d580b5ef71b37ed5b21606b32fe998a54f1b553b43a0217798a06b7"
+      }
+    },
+    "delivery": {
+      "baselineCommit": "b2bd10cfbd586c4011b1ea0620cfda9358088d65",
+      "byteScope": "Raw delivery Windows worktree bytes",
+      "digestAlgorithm": "SHA256(path + NUL + sha256 joined by LF, listed order, no final LF)",
+      "digest": "4f6ec107b6b80fd5070a4c6120b8c3c6e6947b6455b04130e1521192766caa06",
+      "files": [
+        {
+          "path": "apps/web/e2e/accessibility-closure.spec.ts",
+          "bytes": 7954,
+          "sha256": "e84e709f29ddbae197a37ecabcc9da92f5a36e1df1748c66775dcd0661d1e739"
+        },
+        {
+          "path": "apps/web/e2e/contrast-evidence.spec.ts",
+          "bytes": 8289,
+          "sha256": "cb9cf34d60ad95e63c6e695af0367b1a3ea408748062a6768e2a67c3d85ecbcf"
+        },
+        {
+          "path": "apps/web/e2e/cv-facts-workspace.spec.ts",
+          "bytes": 16447,
+          "sha256": "cf00c7868ebe28919873052dd674124f31b717b1df5a0145dadf4a86b233c213"
+        },
+        {
+          "path": "apps/web/e2e/design-system-quality.spec.ts",
+          "bytes": 7958,
+          "sha256": "5e887e178b245084f5abdc3095176af64a24a7381471d9e2dd4a462a004d0af6"
+        },
+        {
+          "path": "apps/web/e2e/fixtures/axe-core-4.10.3.LICENSE-3RD-PARTY.txt",
+          "bytes": 3764,
+          "sha256": "cadf92d5df0bf94bb4d74f906d5207f6198923e4f96aff0b6793d793f5f80e77"
+        },
+        {
+          "path": "apps/web/e2e/fixtures/axe-core-4.10.3.LICENSE.txt",
+          "bytes": 15921,
+          "sha256": "af175b9d96ee93c21a036152e1b905b0b95304d4ae8c2c921c7609100ba8df7e"
+        },
+        {
+          "path": "apps/web/e2e/fixtures/axe-core-4.10.3.md",
+          "bytes": 1146,
+          "sha256": "8ce700f95066bc82b28b7e1d35e29f7cc36d27fdd631eb967e180b1416f64f39"
+        },
+        {
+          "path": "apps/web/e2e/fixtures/axe-core-4.10.3.min.js.gz",
+          "bytes": 148342,
+          "sha256": "8039d82b0c8516cb616305d2a0cf5dd82183b0cf0cea89ca67e049ba771ad5a9"
+        },
+        {
+          "path": "apps/web/e2e/fixtures/contrast-baseline.json",
+          "bytes": 18751,
+          "sha256": "e130d617bd55ed7dff85ce6cfc12a8a74233705eba503a86b66c14eee06ead19"
+        },
+        {
+          "path": "apps/web/e2e/g7-quality-gates.spec.ts",
+          "bytes": 24719,
+          "sha256": "950cd49f4db6e728738b93e1aa433aca89f5129cab713886d479f7429e8d633f"
+        },
+        {
+          "path": "apps/web/e2e/roadmap-lifecycle.spec.ts",
+          "bytes": 19735,
+          "sha256": "16e6475acfe40d80e6699965e1714074147e8177f404e03c8336d138b1a02c43"
+        },
+        {
+          "path": "apps/web/e2e/support/axe.ts",
+          "bytes": 624,
+          "sha256": "a82f3e646eaa888dd6c0504f48ce96ea1742945c4657a4415ab25ec31006fa02"
+        },
+        {
+          "path": "apps/web/e2e/support/contrast.ts",
+          "bytes": 19780,
+          "sha256": "5108acb73a12a625eef4e26ff16cb7b951687b87307a2d2e467972fe4910be5b"
+        },
+        {
+          "path": "apps/web/e2e/workspace-acceptance.spec.ts",
+          "bytes": 23861,
+          "sha256": "c63c96fa5d7df2b0693dc873f9bd059b32b6b5072a427cd600ab66368e5e4e86"
+        },
+        {
+          "path": "apps/web/src/views/Applications.css",
+          "bytes": 1525,
+          "sha256": "647899b35f92fd803ae2d183ba715bf435ef40d281347a24e0ec8e0b7b9c2a6a"
+        },
+        {
+          "path": "apps/web/e2e/textarea-contrast-evidence.spec.ts",
+          "bytes": 7881,
+          "sha256": "8d58de269d580b5ef71b37ed5b21606b32fe998a54f1b553b43a0217798a06b7"
+        }
+      ],
+      "gateBinding": {
+        "main297Digest": "0b898ca99c18f9415df9580cdf05b7ec64255094dac19b5a16b8436b63bde32a",
+        "supplementalSixPath": "apps/web/e2e/textarea-contrast-evidence.spec.ts",
+        "supplementalSixSha256": "8d58de269d580b5ef71b37ed5b21606b32fe998a54f1b553b43a0217798a06b7"
+      },
+      "nonExecutablePostGateChanges": {
+        "paths": [
+          "apps/web/e2e/fixtures/axe-core-4.10.3.LICENSE-3RD-PARTY.txt",
+          "apps/web/e2e/fixtures/axe-core-4.10.3.md"
+        ],
+        "reason": "Removed two trailing spaces in the upstream third-party license notice; provenance explicitly records normalization. Legal terms, compressed upstream JavaScript and all executable/test/CSS files are unchanged.",
+        "gateManifest": "F:/Temp/jobtrack-c2-closure-20261201/closure-source-manifest.json"
+      }
+    },
+    "committedBlobs": [
+      {
+        "path": "apps/web/e2e/accessibility-closure.spec.ts",
+        "worktreeSha256": "e84e709f29ddbae197a37ecabcc9da92f5a36e1df1748c66775dcd0661d1e739",
+        "gitBlobSha256": "e84e709f29ddbae197a37ecabcc9da92f5a36e1df1748c66775dcd0661d1e739",
+        "lineEndingNormalizationOnly": false
+      },
+      {
+        "path": "apps/web/e2e/contrast-evidence.spec.ts",
+        "worktreeSha256": "cb9cf34d60ad95e63c6e695af0367b1a3ea408748062a6768e2a67c3d85ecbcf",
+        "gitBlobSha256": "cb9cf34d60ad95e63c6e695af0367b1a3ea408748062a6768e2a67c3d85ecbcf",
+        "lineEndingNormalizationOnly": false
+      },
+      {
+        "path": "apps/web/e2e/cv-facts-workspace.spec.ts",
+        "worktreeSha256": "cf00c7868ebe28919873052dd674124f31b717b1df5a0145dadf4a86b233c213",
+        "gitBlobSha256": "cf00c7868ebe28919873052dd674124f31b717b1df5a0145dadf4a86b233c213",
+        "lineEndingNormalizationOnly": false
+      },
+      {
+        "path": "apps/web/e2e/design-system-quality.spec.ts",
+        "worktreeSha256": "5e887e178b245084f5abdc3095176af64a24a7381471d9e2dd4a462a004d0af6",
+        "gitBlobSha256": "5e887e178b245084f5abdc3095176af64a24a7381471d9e2dd4a462a004d0af6",
+        "lineEndingNormalizationOnly": false
+      },
+      {
+        "path": "apps/web/e2e/fixtures/axe-core-4.10.3.LICENSE-3RD-PARTY.txt",
+        "worktreeSha256": "cadf92d5df0bf94bb4d74f906d5207f6198923e4f96aff0b6793d793f5f80e77",
+        "gitBlobSha256": "cadf92d5df0bf94bb4d74f906d5207f6198923e4f96aff0b6793d793f5f80e77",
+        "lineEndingNormalizationOnly": false
+      },
+      {
+        "path": "apps/web/e2e/fixtures/axe-core-4.10.3.LICENSE.txt",
+        "worktreeSha256": "af175b9d96ee93c21a036152e1b905b0b95304d4ae8c2c921c7609100ba8df7e",
+        "gitBlobSha256": "af175b9d96ee93c21a036152e1b905b0b95304d4ae8c2c921c7609100ba8df7e",
+        "lineEndingNormalizationOnly": false
+      },
+      {
+        "path": "apps/web/e2e/fixtures/axe-core-4.10.3.md",
+        "worktreeSha256": "8ce700f95066bc82b28b7e1d35e29f7cc36d27fdd631eb967e180b1416f64f39",
+        "gitBlobSha256": "8ce700f95066bc82b28b7e1d35e29f7cc36d27fdd631eb967e180b1416f64f39",
+        "lineEndingNormalizationOnly": false
+      },
+      {
+        "path": "apps/web/e2e/fixtures/axe-core-4.10.3.min.js.gz",
+        "worktreeSha256": "8039d82b0c8516cb616305d2a0cf5dd82183b0cf0cea89ca67e049ba771ad5a9",
+        "gitBlobSha256": "8039d82b0c8516cb616305d2a0cf5dd82183b0cf0cea89ca67e049ba771ad5a9",
+        "lineEndingNormalizationOnly": false
+      },
+      {
+        "path": "apps/web/e2e/fixtures/contrast-baseline.json",
+        "worktreeSha256": "e130d617bd55ed7dff85ce6cfc12a8a74233705eba503a86b66c14eee06ead19",
+        "gitBlobSha256": "e130d617bd55ed7dff85ce6cfc12a8a74233705eba503a86b66c14eee06ead19",
+        "lineEndingNormalizationOnly": false
+      },
+      {
+        "path": "apps/web/e2e/g7-quality-gates.spec.ts",
+        "worktreeSha256": "950cd49f4db6e728738b93e1aa433aca89f5129cab713886d479f7429e8d633f",
+        "gitBlobSha256": "950cd49f4db6e728738b93e1aa433aca89f5129cab713886d479f7429e8d633f",
+        "lineEndingNormalizationOnly": false
+      },
+      {
+        "path": "apps/web/e2e/roadmap-lifecycle.spec.ts",
+        "worktreeSha256": "16e6475acfe40d80e6699965e1714074147e8177f404e03c8336d138b1a02c43",
+        "gitBlobSha256": "16e6475acfe40d80e6699965e1714074147e8177f404e03c8336d138b1a02c43",
+        "lineEndingNormalizationOnly": false
+      },
+      {
+        "path": "apps/web/e2e/support/axe.ts",
+        "worktreeSha256": "a82f3e646eaa888dd6c0504f48ce96ea1742945c4657a4415ab25ec31006fa02",
+        "gitBlobSha256": "a82f3e646eaa888dd6c0504f48ce96ea1742945c4657a4415ab25ec31006fa02",
+        "lineEndingNormalizationOnly": false
+      },
+      {
+        "path": "apps/web/e2e/support/contrast.ts",
+        "worktreeSha256": "5108acb73a12a625eef4e26ff16cb7b951687b87307a2d2e467972fe4910be5b",
+        "gitBlobSha256": "5108acb73a12a625eef4e26ff16cb7b951687b87307a2d2e467972fe4910be5b",
+        "lineEndingNormalizationOnly": false
+      },
+      {
+        "path": "apps/web/e2e/workspace-acceptance.spec.ts",
+        "worktreeSha256": "c63c96fa5d7df2b0693dc873f9bd059b32b6b5072a427cd600ab66368e5e4e86",
+        "gitBlobSha256": "c63c96fa5d7df2b0693dc873f9bd059b32b6b5072a427cd600ab66368e5e4e86",
+        "lineEndingNormalizationOnly": false
+      },
+      {
+        "path": "apps/web/src/views/Applications.css",
+        "worktreeSha256": "647899b35f92fd803ae2d183ba715bf435ef40d281347a24e0ec8e0b7b9c2a6a",
+        "gitBlobSha256": "07e60ab4954a2068d3ac95a881fb0aa66ed7944546bb119629c6fd580bf3208e",
+        "lineEndingNormalizationOnly": true
+      },
+      {
+        "path": "apps/web/e2e/textarea-contrast-evidence.spec.ts",
+        "worktreeSha256": "8d58de269d580b5ef71b37ed5b21606b32fe998a54f1b553b43a0217798a06b7",
+        "gitBlobSha256": "8d58de269d580b5ef71b37ed5b21606b32fe998a54f1b553b43a0217798a06b7",
+        "lineEndingNormalizationOnly": false
+      }
+    ]
+  },
+  "freshGates": {
+    "mainE2E": {
+      "startTime": "2026-12-01T13:52:27.122Z",
+      "duration": 562625.9539999999,
+      "expected": 297,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0,
+      "exit": 0,
+      "suites": 29,
+      "sourceDigest": "0b898ca99c18f9415df9580cdf05b7ec64255094dac19b5a16b8436b63bde32a",
+      "artifact": "F:/Temp/jobtrack-c2-closure-20261201/final-e2e-report.json"
+    },
+    "supplementalE2E": {
+      "startTime": "2026-12-01T14:13:56.704Z",
+      "duration": 18220.897,
+      "expected": 6,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0,
+      "exit": 0,
+      "sourceSha256": "8d58de269d580b5ef71b37ed5b21606b32fe998a54f1b553b43a0217798a06b7",
+      "artifact": "F:/Temp/jobtrack-c2-closure-20261201/textarea-ready-final-report.json"
+    },
+    "distinctPassingE2ECases": 303,
+    "combinedRun": false,
+    "webUnit": {
+      "passed": 237,
+      "files": 32,
+      "exit": 0,
+      "artifact": "F:/Temp/jobtrack-c2-closure-20261201/web-final.log"
+    },
+    "webBuild": {
+      "exit": 0,
+      "durationMs": 13966,
+      "artifact": "F:/Temp/jobtrack-c2-closure-20261201/build-final.log"
+    },
+    "stagedChecks": {
+      "sourceDigest": "4f6ec107b6b80fd5070a4c6120b8c3c6e6947b6455b04130e1521192766caa06",
+      "stagedPaths": [
+        "apps/web/e2e/accessibility-closure.spec.ts",
+        "apps/web/e2e/contrast-evidence.spec.ts",
+        "apps/web/e2e/cv-facts-workspace.spec.ts",
+        "apps/web/e2e/design-system-quality.spec.ts",
+        "apps/web/e2e/fixtures/axe-core-4.10.3.LICENSE-3RD-PARTY.txt",
+        "apps/web/e2e/fixtures/axe-core-4.10.3.LICENSE.txt",
+        "apps/web/e2e/fixtures/axe-core-4.10.3.md",
+        "apps/web/e2e/fixtures/axe-core-4.10.3.min.js.gz",
+        "apps/web/e2e/fixtures/contrast-baseline.json",
+        "apps/web/e2e/g7-quality-gates.spec.ts",
+        "apps/web/e2e/roadmap-lifecycle.spec.ts",
+        "apps/web/e2e/support/axe.ts",
+        "apps/web/e2e/support/contrast.ts",
+        "apps/web/e2e/textarea-contrast-evidence.spec.ts",
+        "apps/web/e2e/workspace-acceptance.spec.ts",
+        "apps/web/src/views/Applications.css"
+      ],
+      "noComments": {
+        "ok": true,
+        "mode": "staged",
+        "count": 0,
+        "violations": []
+      },
+      "stagedDiffCheck": "PASS",
+      "worktreeDiffCheck": "PASS",
+      "upstreamLicenseTrailingSpaceNormalization": 2
+    }
+  },
+  "historicalGate": {
+    "report": "planning/qa-reports/C2-D1-D7-20261201.json",
+    "codeCommit": "86013e5fca0090ccd592c1919d8e1046b806c17e",
+    "checkAllTests": 783,
+    "mainE2E": 260,
+    "rerunInThisClosure": false,
+    "note": "API/contract/MCP/extension/database integration retained as historical evidence; no new API/database gate is claimed. Latest closure changes only web CSS and E2E fixtures/tests."
+  },
+  "d4": {
+    "entries": 9,
+    "workspaceAcceptanceCases": 30,
+    "matrix": [
+      {
+        "entry": "Coach",
+        "route": "coach-workspace.spec.ts:57",
+        "historyFocus": "coach-workspace.spec.ts:34,169",
+        "errorRetry": "coach-workspace.spec.ts:112,190; workspace-acceptance.spec.ts:201",
+        "missing": "coach-workspace.spec.ts:70; workspace-acceptance.spec.ts:339",
+        "unauthorized": "workspace-acceptance.spec.ts:133,201",
+        "note": "Synthetic HTTP401 uses real web transport; draft preserved. UI fixture is not backend authorization certification."
+      },
+      {
+        "entry": "Company",
+        "route": "detail-context-workspaces.spec.ts:13,31",
+        "historyFocus": "workspace-acceptance.spec.ts:25",
+        "errorRetry": "workspace-acceptance.spec.ts:79",
+        "missing": "workspace-acceptance.spec.ts:100",
+        "unauthorized": "workspace-acceptance.spec.ts:79",
+        "note": "Original company retained on explicit read retry."
+      },
+      {
+        "entry": "Contacts",
+        "route": "detail-context-workspaces.spec.ts:13,44",
+        "historyFocus": "workspace-acceptance.spec.ts:25",
+        "errorRetry": "workspace-acceptance.spec.ts:201",
+        "missing": "workspace-acceptance.spec.ts:100,352",
+        "unauthorized": "workspace-acceptance.spec.ts:201",
+        "note": "Missing application makes zero directory reads; scoped/standalone directory semantics retained."
+      },
+      {
+        "entry": "Tailor",
+        "route": "tailor-workspace.spec.ts:51",
+        "historyFocus": "workspace-acceptance.spec.ts:25",
+        "errorRetry": "tailor-workspace.spec.ts:88,170; workspace-acceptance.spec.ts:201",
+        "missing": "tailor-workspace.spec.ts:77,204,224; workspace-acceptance.spec.ts:100",
+        "unauthorized": "workspace-acceptance.spec.ts:201",
+        "note": "Explicit CV and JD/draft remain; read retry never analyzes automatically."
+      },
+      {
+        "entry": "Follow-up",
+        "route": "follow-up-workspace.spec.ts:48,69",
+        "historyFocus": "workspace-acceptance.spec.ts:25",
+        "errorRetry": "follow-up-workspace.spec.ts:194; workspace-acceptance.spec.ts:201",
+        "missing": "follow-up-workspace.spec.ts:69,222; workspace-acceptance.spec.ts:100",
+        "unauthorized": "workspace-acceptance.spec.ts:201",
+        "note": "History panel owns retry; composing panel retains exact subject/body."
+      },
+      {
+        "entry": "Offer",
+        "route": "offer-workspace.spec.ts:47,72",
+        "historyFocus": "workspace-acceptance.spec.ts:25",
+        "errorRetry": "offer-workspace.spec.ts:111; workspace-acceptance.spec.ts:261",
+        "missing": "offer-workspace.spec.ts:72,157",
+        "unauthorized": "workspace-acceptance.spec.ts:261",
+        "note": "No initial Offer read exists: forbidden evaluation is the applicable explicit action, with exact-input retry."
+      },
+      {
+        "entry": "Settings",
+        "route": "g5-workspaces.spec.ts:35,45",
+        "historyFocus": "workspace-acceptance.spec.ts:52",
+        "errorRetry": "workspace-acceptance.spec.ts:292",
+        "missing": "Not applicable: initial sections are static/local, no selected application resource.",
+        "unauthorized": "workspace-acceptance.spec.ts:292",
+        "note": "Permission-sensitive account export denies without a download, then explicit successful retry."
+      },
+      {
+        "entry": "Legacy Dossier",
+        "route": "g35-dossier-honesty.spec.ts:46; workspace-acceptance.spec.ts:52",
+        "historyFocus": "workspace-acceptance.spec.ts:52",
+        "errorRetry": "workspace-acceptance.spec.ts:201; g35-dossier-honesty.spec.ts:94",
+        "missing": "g35-dossier-honesty.spec.ts:75 (absent/expired/private/revoked owner configuration); application deletion not applicable.",
+        "unauthorized": "workspace-acceptance.spec.ts:201",
+        "note": "Retired editor is not restored; no unintended generate/update/revoke writes."
+      },
+      {
+        "entry": "Public Dossier",
+        "route": "workspace-acceptance.spec.ts:149",
+        "historyFocus": "workspace-acceptance.spec.ts:149,167",
+        "errorRetry": "workspace-acceptance.spec.ts:167,319",
+        "missing": "workspace-acceptance.spec.ts:167; owner drafts/application deletion not applicable to capability read.",
+        "unauthorized": "workspace-acceptance.spec.ts:319",
+        "note": "Reload is the actual retry for the same capability. No invented in-page retry or public entry-focus effect."
+      }
+    ],
+    "authorizationScope": "Synthetic UI/transport fixtures; not backend authorization certification."
+  },
+  "roadmap": {
+    "lifecycleCases": 13,
+    "newCase": "Initial read error -> explicit retry -> held loading -> recovered four milestones and 100 percent coverage; no automatic generation/status writes."
+  },
+  "contrast": {
+    "g7": {
+      "states": 68,
+      "axeViolations": 0,
+      "overflowStates": [],
+      "rawIncompleteStates": 16,
+      "rawIncompleteRules": 16,
+      "rawIncompleteNodes": 57,
+      "frozenAndCurrentUnionStates": 17,
+      "measuredNodes": 69,
+      "passedNodes": 69,
+      "samples": 97,
+      "minNormalRatio": 4.665346650986335,
+      "minLargeRatio": 4.514163648608325,
+      "normalThreshold": 4.5,
+      "largeThreshold": 3,
+      "pixels": 168300,
+      "hitPixels": 168300,
+      "edgeFallbackPixels": 78,
+      "edgeFallbackMaximumRecordedDistance": 0.71875,
+      "byState": [
+        {
+          "file": "390/analytics.json",
+          "incomplete": 11,
+          "closure": 11,
+          "allPass": true
+        },
+        {
+          "file": "390/f-decision.json",
+          "incomplete": 14,
+          "closure": 14,
+          "allPass": true
+        },
+        {
+          "file": "390/f-email.json",
+          "incomplete": 1,
+          "closure": 1,
+          "allPass": true
+        },
+        {
+          "file": "390/f-resumeOptimizer.json",
+          "incomplete": 2,
+          "closure": 2,
+          "allPass": true
+        },
+        {
+          "file": "390/f-simulation.json",
+          "incomplete": 1,
+          "closure": 1,
+          "allPass": true
+        },
+        {
+          "file": "390/kanban.json",
+          "incomplete": 0,
+          "closure": 12,
+          "allPass": true
+        },
+        {
+          "file": "768/f-decision.json",
+          "incomplete": 8,
+          "closure": 8,
+          "allPass": true
+        },
+        {
+          "file": "768/f-email.json",
+          "incomplete": 1,
+          "closure": 1,
+          "allPass": true
+        },
+        {
+          "file": "768/f-resumeOptimizer.json",
+          "incomplete": 2,
+          "closure": 2,
+          "allPass": true
+        },
+        {
+          "file": "768/f-simulation.json",
+          "incomplete": 1,
+          "closure": 1,
+          "allPass": true
+        },
+        {
+          "file": "1440/contacts-create.json",
+          "incomplete": 1,
+          "closure": 1,
+          "allPass": true
+        },
+        {
+          "file": "1440/contacts-interaction.json",
+          "incomplete": 2,
+          "closure": 2,
+          "allPass": true
+        },
+        {
+          "file": "1440/f-decision.json",
+          "incomplete": 8,
+          "closure": 8,
+          "allPass": true
+        },
+        {
+          "file": "1440/f-email.json",
+          "incomplete": 1,
+          "closure": 1,
+          "allPass": true
+        },
+        {
+          "file": "1440/f-resumeOptimizer.json",
+          "incomplete": 2,
+          "closure": 2,
+          "allPass": true
+        },
+        {
+          "file": "1440/f-simulation.json",
+          "incomplete": 1,
+          "closure": 1,
+          "allPass": true
+        },
+        {
+          "file": "1440/simulation-setup.json",
+          "incomplete": 1,
+          "closure": 1,
+          "allPass": true
+        }
+      ]
+    },
+    "additionalTextarea": {
+      "stats": {
+        "startTime": "2026-12-01T14:13:56.704Z",
+        "duration": 18220.897,
+        "expected": 6,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "controls": 6,
+      "samples": 26,
+      "states": [
+        {
+          "title": "profile Bio placeholder has resolved rendered contrast in light at 1440px",
+          "colorScheme": "light",
+          "width": 1440,
+          "placeholder": true,
+          "statuses": [
+            "pass"
+          ],
+          "ratios": [
+            6.13222500302169,
+            6.13222500302169,
+            6.13222500302169
+          ],
+          "thresholds": [
+            4.5
+          ],
+          "pixels": 7616,
+          "edgeFallbackPixels": 0
+        },
+        {
+          "title": "profile Bio placeholder has resolved rendered contrast in dark at 1440px",
+          "colorScheme": "dark",
+          "width": 1440,
+          "placeholder": true,
+          "statuses": [
+            "pass"
+          ],
+          "ratios": [
+            7.763552601598252,
+            7.763552601598252,
+            7.763552601598252
+          ],
+          "thresholds": [
+            4.5
+          ],
+          "pixels": 7616,
+          "edgeFallbackPixels": 0
+        },
+        {
+          "title": "CV preview text has resolved rendered contrast in light at 320px",
+          "colorScheme": "light",
+          "width": 320,
+          "placeholder": false,
+          "statuses": [
+            "pass"
+          ],
+          "ratios": [
+            13.981703505432392,
+            13.981703505432392,
+            13.981703505432392,
+            13.981703505432392,
+            13.981703505432392
+          ],
+          "thresholds": [
+            4.5
+          ],
+          "pixels": 5508,
+          "edgeFallbackPixels": 0
+        },
+        {
+          "title": "CV preview text has resolved rendered contrast in light at 390px",
+          "colorScheme": "light",
+          "width": 390,
+          "placeholder": false,
+          "statuses": [
+            "pass"
+          ],
+          "ratios": [
+            13.981703505432392,
+            13.981703505432392,
+            13.981703505432392,
+            13.981703505432392,
+            13.981703505432392
+          ],
+          "thresholds": [
+            4.5
+          ],
+          "pixels": 5508,
+          "edgeFallbackPixels": 0
+        },
+        {
+          "title": "CV preview text has resolved rendered contrast in light at 768px",
+          "colorScheme": "light",
+          "width": 768,
+          "placeholder": false,
+          "statuses": [
+            "pass"
+          ],
+          "ratios": [
+            13.981703505432392,
+            13.981703505432392,
+            13.981703505432392,
+            13.981703505432392,
+            13.981703505432392
+          ],
+          "thresholds": [
+            4.5
+          ],
+          "pixels": 5508,
+          "edgeFallbackPixels": 0
+        },
+        {
+          "title": "CV preview text has resolved rendered contrast in light at 1440px",
+          "colorScheme": "light",
+          "width": 1440,
+          "placeholder": false,
+          "statuses": [
+            "pass"
+          ],
+          "ratios": [
+            13.981703505432392,
+            13.981703505432392,
+            13.981703505432392,
+            13.981703505432392,
+            13.981703505432392
+          ],
+          "thresholds": [
+            4.5
+          ],
+          "pixels": 5508,
+          "edgeFallbackPixels": 0
+        }
+      ]
+    },
+    "totalMeasuredOccurrences": 75,
+    "totalMeasuredStates": 23,
+    "totalSamples": 123,
+    "acceptedNotApplicable": [],
+    "method": "Independent padded Canvas typographic band with DOM width/height parity, full horizontal range and all-pixel background sampling, foreground alpha compositing and owner-fragment hit testing. Text/control mirror geometry is independent of measured pixel colors. No original-minus-masked bitmap ink selection.",
+    "edgeFallback": "At most one CSS pixel at a fragment boundary, only a neutral transparent ancestor with no generated content/background/shadow/filter/blend/opacity. All background pixels remain sampled. Final G7 evidence records 78 such hit pixels at distance 0.71875 CSS px.",
+    "unsupported": "Group opacity, filters, blends, generated owner/ancestor content, unsupported shaping/transforms or ambiguous targets fail unresolved. Font parity is empirical on this Chromium/font set, not proof for every font fallback.",
+    "calibration": "Four passing cases retain solid/gradient/alpha checks, known failing contrast, unsupported compositing, clipped scrolling/restoration, adjacent score/denominator positives, partial/full/sibling/direct-child/pointer-events-none and generated overlay negatives.",
+    "rawAxeNote": "Raw incomplete is retained. G7 has 57 nodes in 16 reports; all original 69 targets remain measured across 17 reports even after the 12 Kanban overlaps disappear from axe. The separate two Bio and four CV-preview reports still record color-contrast incomplete; all six actual controls are explicitly measured in the supplemental run. This is not a claim of automatic zero incomplete."
+  },
+  "nativeZoom": {
+    "cases": 2,
+    "schemes": [
+      "light",
+      "dark"
+    ],
+    "routesPerScheme": [
+      "dashboard",
+      "settings",
+      "analytics/skills",
+      "f/decision",
+      "f/email",
+      "f/dossier"
+    ],
+    "nativeZoomFactor": 2,
+    "cssViewportBefore": {
+      "width": 1262,
+      "height": 804,
+      "dpr": 1
+    },
+    "cssViewportAfter": {
+      "width": 631,
+      "height": 402,
+      "dpr": 2
+    },
+    "visualViewportScale": 1,
+    "cssRootAndBodyZoom": 1,
+    "pngSize": {
+      "width": 1262,
+      "height": 804
+    },
+    "pngCount": 16,
+    "evidence": [
+      {
+        "test": "native browser zoom 200 percent preserves reflow and profile operation in light",
+        "attachment": "native-zoom-dashboard",
+        "colorScheme": "light",
+        "route": "dashboard",
+        "zoom": 2,
+        "before": {
+          "width": 1262,
+          "height": 804,
+          "dpr": 1,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 1262,
+          "document": 1262,
+          "body": 1262
+        },
+        "after": {
+          "width": 631,
+          "height": 402,
+          "dpr": 2,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 631,
+          "document": 631,
+          "body": 631
+        },
+        "capture": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        }
+      },
+      {
+        "test": "native browser zoom 200 percent preserves reflow and profile operation in light",
+        "attachment": "native-zoom-settings",
+        "colorScheme": "light",
+        "route": "settings",
+        "zoom": 2,
+        "before": {
+          "width": 1262,
+          "height": 804,
+          "dpr": 1,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 1262,
+          "document": 1262,
+          "body": 1262
+        },
+        "after": {
+          "width": 631,
+          "height": 402,
+          "dpr": 2,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 631,
+          "document": 631,
+          "body": 631
+        },
+        "capture": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        }
+      },
+      {
+        "test": "native browser zoom 200 percent preserves reflow and profile operation in light",
+        "attachment": "native-zoom-profile-geometry",
+        "colorScheme": "light",
+        "size": {
+          "content": 597,
+          "available": 597
+        },
+        "dialogPage": {
+          "width": 631,
+          "height": 402,
+          "dpr": 2,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 631,
+          "document": 631,
+          "body": 631
+        },
+        "top": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        },
+        "bottom": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        }
+      },
+      {
+        "test": "native browser zoom 200 percent preserves reflow and profile operation in light",
+        "attachment": "native-zoom-analytics-skills",
+        "colorScheme": "light",
+        "route": "analytics/skills",
+        "zoom": 2,
+        "before": {
+          "width": 1262,
+          "height": 804,
+          "dpr": 1,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 1262,
+          "document": 1262,
+          "body": 1262
+        },
+        "after": {
+          "width": 631,
+          "height": 402,
+          "dpr": 2,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 631,
+          "document": 631,
+          "body": 631
+        },
+        "capture": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        }
+      },
+      {
+        "test": "native browser zoom 200 percent preserves reflow and profile operation in light",
+        "attachment": "native-zoom-f-decision",
+        "colorScheme": "light",
+        "route": "f/decision",
+        "zoom": 2,
+        "before": {
+          "width": 1262,
+          "height": 804,
+          "dpr": 1,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 1262,
+          "document": 1262,
+          "body": 1262
+        },
+        "after": {
+          "width": 631,
+          "height": 402,
+          "dpr": 2,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 631,
+          "document": 631,
+          "body": 631
+        },
+        "capture": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        }
+      },
+      {
+        "test": "native browser zoom 200 percent preserves reflow and profile operation in light",
+        "attachment": "native-zoom-f-email",
+        "colorScheme": "light",
+        "route": "f/email",
+        "zoom": 2,
+        "before": {
+          "width": 1262,
+          "height": 804,
+          "dpr": 1,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 1262,
+          "document": 1262,
+          "body": 1262
+        },
+        "after": {
+          "width": 631,
+          "height": 402,
+          "dpr": 2,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 631,
+          "document": 631,
+          "body": 631
+        },
+        "capture": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        }
+      },
+      {
+        "test": "native browser zoom 200 percent preserves reflow and profile operation in light",
+        "attachment": "native-zoom-f-dossier",
+        "colorScheme": "light",
+        "route": "f/dossier",
+        "zoom": 2,
+        "before": {
+          "width": 1262,
+          "height": 804,
+          "dpr": 1,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 1262,
+          "document": 1262,
+          "body": 1262
+        },
+        "after": {
+          "width": 631,
+          "height": 402,
+          "dpr": 2,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 631,
+          "document": 631,
+          "body": 631
+        },
+        "capture": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        }
+      },
+      {
+        "test": "native browser zoom 200 percent preserves reflow and profile operation in dark",
+        "attachment": "native-zoom-dashboard",
+        "colorScheme": "dark",
+        "route": "dashboard",
+        "zoom": 2,
+        "before": {
+          "width": 1262,
+          "height": 804,
+          "dpr": 1,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 1262,
+          "document": 1262,
+          "body": 1262
+        },
+        "after": {
+          "width": 631,
+          "height": 402,
+          "dpr": 2,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 631,
+          "document": 631,
+          "body": 631
+        },
+        "capture": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        }
+      },
+      {
+        "test": "native browser zoom 200 percent preserves reflow and profile operation in dark",
+        "attachment": "native-zoom-settings",
+        "colorScheme": "dark",
+        "route": "settings",
+        "zoom": 2,
+        "before": {
+          "width": 1262,
+          "height": 804,
+          "dpr": 1,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 1262,
+          "document": 1262,
+          "body": 1262
+        },
+        "after": {
+          "width": 631,
+          "height": 402,
+          "dpr": 2,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 631,
+          "document": 631,
+          "body": 631
+        },
+        "capture": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        }
+      },
+      {
+        "test": "native browser zoom 200 percent preserves reflow and profile operation in dark",
+        "attachment": "native-zoom-profile-geometry",
+        "colorScheme": "dark",
+        "size": {
+          "content": 597,
+          "available": 597
+        },
+        "dialogPage": {
+          "width": 631,
+          "height": 402,
+          "dpr": 2,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 631,
+          "document": 631,
+          "body": 631
+        },
+        "top": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        },
+        "bottom": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        }
+      },
+      {
+        "test": "native browser zoom 200 percent preserves reflow and profile operation in dark",
+        "attachment": "native-zoom-analytics-skills",
+        "colorScheme": "dark",
+        "route": "analytics/skills",
+        "zoom": 2,
+        "before": {
+          "width": 1262,
+          "height": 804,
+          "dpr": 1,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 1262,
+          "document": 1262,
+          "body": 1262
+        },
+        "after": {
+          "width": 631,
+          "height": 402,
+          "dpr": 2,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 631,
+          "document": 631,
+          "body": 631
+        },
+        "capture": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        }
+      },
+      {
+        "test": "native browser zoom 200 percent preserves reflow and profile operation in dark",
+        "attachment": "native-zoom-f-decision",
+        "colorScheme": "dark",
+        "route": "f/decision",
+        "zoom": 2,
+        "before": {
+          "width": 1262,
+          "height": 804,
+          "dpr": 1,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 1262,
+          "document": 1262,
+          "body": 1262
+        },
+        "after": {
+          "width": 631,
+          "height": 402,
+          "dpr": 2,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 631,
+          "document": 631,
+          "body": 631
+        },
+        "capture": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        }
+      },
+      {
+        "test": "native browser zoom 200 percent preserves reflow and profile operation in dark",
+        "attachment": "native-zoom-f-email",
+        "colorScheme": "dark",
+        "route": "f/email",
+        "zoom": 2,
+        "before": {
+          "width": 1262,
+          "height": 804,
+          "dpr": 1,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 1262,
+          "document": 1262,
+          "body": 1262
+        },
+        "after": {
+          "width": 631,
+          "height": 402,
+          "dpr": 2,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 631,
+          "document": 631,
+          "body": 631
+        },
+        "capture": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        }
+      },
+      {
+        "test": "native browser zoom 200 percent preserves reflow and profile operation in dark",
+        "attachment": "native-zoom-f-dossier",
+        "colorScheme": "dark",
+        "route": "f/dossier",
+        "zoom": 2,
+        "before": {
+          "width": 1262,
+          "height": 804,
+          "dpr": 1,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 1262,
+          "document": 1262,
+          "body": 1262
+        },
+        "after": {
+          "width": 631,
+          "height": 402,
+          "dpr": 2,
+          "scale": 1,
+          "rootZoom": "1",
+          "bodyZoom": "1",
+          "viewport": 631,
+          "document": 631,
+          "body": 631
+        },
+        "capture": {
+          "width": 1262,
+          "height": 804,
+          "measured": {
+            "width": 631,
+            "height": 402,
+            "dpr": 2,
+            "scale": 1,
+            "rootZoom": "1",
+            "bodyZoom": "1",
+            "viewport": 631,
+            "document": 631,
+            "body": 631
+          }
+        }
+      }
+    ],
+    "note": "MV3 chrome.tabs.setZoom/getZoom automatic per-tab zoom. CDP is used only for full viewport PNG capture, not page scaling. Profile label/focus/Tab/Escape/focus-return and Save hit trial are verified; root/body and dialog do not overflow horizontally."
+  },
+  "offlineAxe": {
+    "version": "4.10.3",
+    "rawBytes": 553446,
+    "rawSha256": "880970c081707360e64f34cea25ff91892f5bc95675b0776925b9709dd8a68bb",
+    "gzipSha256": "8039d82b0c8516cb616305d2a0cf5dd82183b0cf0cea89ca67e049ba771ad5a9",
+    "runtimeDependencyAdded": false,
+    "upstreamJavascriptUnmodified": true,
+    "licenses": "Full MPL and third-party notices retained. Two trailing spaces after Applies to: were normalized in the text notice after gates; provenance records this. Compressed JS/header and executable/test/CSS bytes were unchanged."
+  },
+  "productPreservation": {
+    "baselineCommit": "b2bd10cfbd586c4011b1ea0620cfda9358088d65",
+    "unchangedPriorProductFiles": [
+      {
+        "path": "apps/web/src/JobTrack.tsx",
+        "sha256": "bf7ee1fac8097f88e5be0e12ee10c8ab7c45aa6dc3a34b6f8dad8ba850cfcfc4",
+        "unchanged": true
+      },
+      {
+        "path": "apps/web/src/components/MobileDrawer.tsx",
+        "sha256": "788d669c9d132061b2766c2408198280149ef0dfcf9c05a38f45979b15cac11f",
+        "unchanged": true
+      },
+      {
+        "path": "apps/web/src/components/ui.tsx",
+        "sha256": "5216ab02af6ef382859886146dd87171fd187cdb1e7c4b3c6ba4cb2133d8acdf",
+        "unchanged": true
+      },
+      {
+        "path": "apps/web/src/features.ts",
+        "sha256": "83c5b482e1a60b3dfba5b8d8df638ab7a484cb4dca5c702756c0c960426f0a50",
+        "unchanged": true
+      },
+      {
+        "path": "apps/web/src/jobtrack.css",
+        "sha256": "876848fc332cca9a50594063a3ef52f252851a598fae7a190c0ed694e48204c8",
+        "unchanged": true
+      },
+      {
+        "path": "apps/web/src/navigation.ts",
+        "sha256": "c476cfaafa0a13acbdc9c6383e5c579b103f0eee6a5cf47dbede305cd2676904",
+        "unchanged": true
+      },
+      {
+        "path": "apps/web/src/views/AnalyticsWorkspace.tsx",
+        "sha256": "57f5aa49261ac26f8b2fab4d188371d9125b37740fb5c324b6336101a0eb6173",
+        "unchanged": true
+      },
+      {
+        "path": "apps/web/src/views/CareerRoadmapView.tsx",
+        "sha256": "2c1f79e1b54bc09be8c80b0799faea2d26b19937566f83599baa458e08eb9fea",
+        "unchanged": true
+      }
+    ],
+    "onlyProductRepair": "apps/web/src/views/Applications.css mobile card grid override"
+  },
+  "independentReviews": {
+    "mode": "Native read-only conversation reviews; root alone applied patches, ran gates and committed. No managed runner receipt was fabricated.",
+    "source": [
+      {
+        "reviewer": "workspace_review_fresh",
+        "result": "PASS",
+        "scope": "Workspace acceptance and Roadmap exact final source hashes."
+      },
+      {
+        "reviewer": "final_measurement_review",
+        "result": "PASS",
+        "scope": "Contrast helper/calibration, G7 frozen inventory, mobile CSS and native zoom capture final executable hashes."
+      },
+      {
+        "reviewer": "textarea_final_review",
+        "result": "PASS",
+        "scope": "Final supplemental source SHA8d58de269d580b5ef71b37ed5b21606b32fe998a54f1b553b43a0217798a06b7; all six JSON/PNG pairs, 26 samples, source manifests and saved main297 result."
+      }
+    ]
+  },
+  "runtimeIsolation": {
+    "dataMode": "demo",
+    "testPort": 64367,
+    "existingApplicationPortsNotClaimed": [
+      64364,
+      64366
+    ],
+    "database": "Unavailable loopback port1; no database service used or modified in this closure.",
+    "providers": "none; credentials excluded/blanked; no paid-provider/payment/cloud/deployment actions.",
+    "tests": "Fresh contexts; one Playwright worker; zero automatic retries; normal 30-second per-test timeout. Only one owned test server at a time."
+  },
+  "attemptHistory": [
+    {
+      "name": "accessibility-final-focused",
+      "kind": "e2e",
+      "exit": 1,
+      "signal": null,
+      "durationMs": 58953,
+      "stats": {
+        "startTime": "2026-12-01T13:27:15.249Z",
+        "duration": 58503.27,
+        "expected": 6,
+        "skipped": 3,
+        "unexpected": 2,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "axe-smoke",
+      "kind": "e2e",
+      "exit": 1,
+      "signal": null,
+      "durationMs": 143891,
+      "stats": {
+        "startTime": "2026-12-01T12:54:10.499Z",
+        "duration": 141615.609,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "axe-smoke-warm-recheck",
+      "kind": "e2e",
+      "exit": 0,
+      "signal": null,
+      "durationMs": 6137,
+      "stats": {
+        "startTime": "2026-12-01T13:02:06.923Z",
+        "duration": 5704.692,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "build-final",
+      "kind": "build",
+      "exit": 0,
+      "signal": null,
+      "durationMs": 13966
+    },
+    {
+      "name": "contrast-closure",
+      "kind": "e2e",
+      "exit": 1,
+      "signal": null,
+      "durationMs": 67460,
+      "stats": {
+        "startTime": "2026-12-01T13:10:29.640Z",
+        "duration": 67032.69900000001,
+        "expected": 4,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "contrast-final-focused",
+      "kind": "e2e",
+      "exit": 1,
+      "signal": null,
+      "durationMs": 30263,
+      "stats": {
+        "startTime": "2026-12-01T13:47:06.456Z",
+        "duration": 29772.244,
+        "expected": 3,
+        "skipped": 4,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "contrast-layout-recheck",
+      "kind": "e2e",
+      "exit": 0,
+      "signal": null,
+      "durationMs": 67203,
+      "stats": {
+        "startTime": "2026-12-01T13:20:15.210Z",
+        "duration": 66760.117,
+        "expected": 9,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "contrast-metric-validation",
+      "kind": "e2e",
+      "exit": 1,
+      "signal": null,
+      "durationMs": 33894,
+      "stats": {
+        "startTime": "2026-12-01T13:44:47.811Z",
+        "duration": 33444.994000000006,
+        "expected": 1,
+        "skipped": 7,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "document-repo-diagnostic",
+      "kind": "e2e",
+      "exit": 0,
+      "signal": null,
+      "durationMs": 5281,
+      "stats": {
+        "startTime": "2026-12-01T14:13:04.520Z",
+        "duration": 4657.922,
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "final-e2e",
+      "kind": "e2e",
+      "exit": 0,
+      "signal": null,
+      "durationMs": 563115,
+      "stats": {
+        "startTime": "2026-12-01T13:52:27.122Z",
+        "duration": 562625.9539999999,
+        "expected": 297,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "initial-document-diagnostic",
+      "kind": "e2e",
+      "exit": 1,
+      "signal": null,
+      "durationMs": 181121,
+      "stats": {
+        "startTime": "2026-12-01T14:09:34.787Z",
+        "duration": 180257.85,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "measurement-and-zoom",
+      "kind": "e2e",
+      "exit": 1,
+      "signal": null,
+      "durationMs": 7580,
+      "stats": {
+        "startTime": "2026-12-01T13:07:41.507Z",
+        "duration": 7130.893,
+        "expected": 5,
+        "skipped": 0,
+        "unexpected": 2,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "native-zoom-recheck",
+      "kind": "e2e",
+      "exit": 0,
+      "signal": null,
+      "durationMs": 14563,
+      "stats": {
+        "startTime": "2026-12-01T13:08:50.950Z",
+        "duration": 14134.539,
+        "expected": 2,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "owner-fragment-check",
+      "kind": "e2e",
+      "exit": 1,
+      "signal": null,
+      "durationMs": 3790,
+      "stats": {
+        "startTime": "2026-12-01T13:32:58.201Z",
+        "duration": 3381.432,
+        "expected": 1,
+        "skipped": 3,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "painted-font-check",
+      "kind": "e2e",
+      "exit": 1,
+      "signal": null,
+      "durationMs": 4334,
+      "stats": {
+        "startTime": "2026-12-01T13:40:39.913Z",
+        "duration": 3910.1510000000003,
+        "expected": 1,
+        "skipped": 3,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "textarea-document-recheck",
+      "kind": "e2e",
+      "exit": 1,
+      "signal": null,
+      "durationMs": 41548,
+      "stats": {
+        "startTime": "2026-12-01T14:06:48.381Z",
+        "duration": 41075.788,
+        "expected": 0,
+        "skipped": 5,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "textarea-final",
+      "kind": "e2e",
+      "exit": 1,
+      "signal": null,
+      "durationMs": 42494,
+      "stats": {
+        "startTime": "2026-12-01T14:04:55.863Z",
+        "duration": 42053.895000000004,
+        "expected": 0,
+        "skipped": 5,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "textarea-ready-final",
+      "kind": "e2e",
+      "exit": 0,
+      "signal": null,
+      "durationMs": 18888,
+      "stats": {
+        "startTime": "2026-12-01T14:13:56.704Z",
+        "duration": 18220.897,
+        "expected": 6,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "web-final",
+      "kind": "web",
+      "exit": 0,
+      "signal": null,
+      "durationMs": 2977
+    },
+    {
+      "name": "web-regression",
+      "kind": "web",
+      "exit": 0,
+      "signal": null,
+      "durationMs": 6729
+    },
+    {
+      "name": "workspace-roadmap-closure",
+      "kind": "e2e",
+      "exit": 1,
+      "signal": null,
+      "durationMs": 82877,
+      "stats": {
+        "startTime": "2026-12-01T13:02:35.561Z",
+        "duration": 82429.996,
+        "expected": 42,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      }
+    }
+  ],
+  "attemptNotes": [
+    "Earlier failures are retained rather than relabeled as passes. Follow-up retry locator, inherited native zoom deviceScaleFactor and clipped screenshot capture were corrected before final main297.",
+    "Contrast review hardened owner fragments, pseudo/noninteractive overlay rejection and independent typographic geometry; a real Kanban grid overlap was repaired with one mobile CSS rule.",
+    "Two supplemental runs timed out on the first document request before DOM/JS/measurement. A corrected external diagnostic showed HTTP200 in115ms and app readiness in1205ms. Supplemental readiness now asserts successful2xx and navigates at DOMContentLoaded while retaining app/font/assertion gates; final6 passed.",
+    "The first external diagnostic used a wrong config-relative server cwd, returned404 and timed out before tests; npx selected Vite8.4.0 outside the repo. The corrected diagnostic explicitly used the app cwd and installed Vite8.3.4. No project dependency or lockfile was changed.",
+    "First staged whitespace check detected two upstream third-party-license trailing spaces; only those two spaces were removed, provenance updated, and staged checks passed."
+  ],
+  "warnings": [
+    "Expected nonblocking lucide use-client directive and bundle/chunk warnings in web build.",
+    "Demo profile tests may log unavailable /api/pro/status proxy on127.0.0.1:64366.",
+    "The current npm/TypeScript/web build duration is not compared with prior Vite-only performance samples."
+  ],
+  "limits": [
+    "Finite Chromium/demo states and supported ordinary text geometry; no blanket WCAG, every-browser or every-font guarantee.",
+    "D4 not-applicable resource states are justified per entry instead of inventing APIs or retry controls.",
+    "Full check:all/database integration was not rerun for this CSS/test-only closure.",
+    "Old unrelated QA backlog, new features, push and deployment remain outside C2."
+  ],
+  "remainingInApprovedC2Scope": [],
+  "artifactRoot": "F:/Temp/jobtrack-c2-closure-20261201",
+  "pushed": false,
+  "deployed": false
+}

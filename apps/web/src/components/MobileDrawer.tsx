@@ -1,11 +1,7 @@
-import { Settings, TrendingUp, Compass, MessageCircle, X, type LucideIcon } from 'lucide-react';
+import { Settings, MessageCircle, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { allFeatures, type FeatureKey } from '../features';
-
-const pages: Array<{ href: string; label: string; icon: LucideIcon }> = [
-  { href: '#analytics', label: 'Phân tích', icon: TrendingUp },
-  { href: '#roadmap', label: 'Kế hoạch kỹ năng', icon: Compass },
-];
+import { drawerNavigation } from '../navigation';
 
 export default function MobileDrawer({
   open, onClose, onFeature, onSettings, onChat
@@ -42,7 +38,7 @@ export default function MobileDrawer({
           <section>
             <h3>Điều hướng</h3>
             <div className="mobile-drawer-grid mobile-drawer-grid-pages">
-              {pages.map(page => (
+              {drawerNavigation.map(page => (
                 <a key={page.href} href={page.href} onClick={onClose}>
                   <page.icon size={20} />
                   <span>{page.label}</span>

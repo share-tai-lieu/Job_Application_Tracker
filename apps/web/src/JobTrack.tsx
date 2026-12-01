@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { FileText, BriefcaseBusiness, Check, CircleAlert, LayoutDashboard, LoaderCircle, Plus, Settings, Trash2, X, CalendarDays, TrendingUp, Compass } from 'lucide-react';
+import { Check, CircleAlert, LoaderCircle, Settings, Trash2, X, TrendingUp, Compass } from 'lucide-react';
 import { demoMode, repository, proRepository } from './data';
 import { canTransition, requiresReapplyConfirmation, type ProStatusDTO } from '@jobtrack/contract';
 import { ApiError } from './transport';
@@ -28,6 +28,7 @@ import Sidebar from './components/Sidebar';
 import MobileDrawer from './components/MobileDrawer';
 import SettingsView from './views/SettingsView';
 import { featureFromHash, featureTitles, type FeatureKey } from './features';
+import { mobileNavigation as mobileNavigationItems } from './navigation';
 import { applyPreferences, readPreferences } from './preferences';
 import type { OfferPanel } from './components/OfferEvaluationModal';
 
@@ -480,7 +481,12 @@ export default function JobTrack() {
   const upcomingInterviewsCount = apps.flatMap(a => a.interviews || []).filter(i => i.status === 'Scheduled' && Date.parse(i.at) >= Date.now()).length;
 
 
-  const mobileNavigation = <><a href="#dashboard" className={route.page === 'dashboard' ? 'active' : ''} aria-current={route.page === 'dashboard' ? 'page' : undefined}><LayoutDashboard size={21} /><span>Việc cần làm</span></a><a href="#applications" className={isApplications ? 'active' : ''} aria-current={isApplications ? 'page' : undefined}><BriefcaseBusiness size={21} /><span>Ứng tuyển</span>{apps.length > 0 && <small>{apps.length}</small>}</a><button onClick={() => setForm('new')}><Plus size={21} /><span>Thêm mới</span></button><a href="#f/resume" className={route.page === 'f' && route.id === 'resume' ? 'active' : ''} aria-current={route.page === 'f' && route.id === 'resume' ? 'page' : undefined}><FileText size={21} /><span>Kho CV</span></a><a href="#interviews" className={route.page === 'interviews' ? 'active' : ''} aria-current={route.page === 'interviews' ? 'page' : undefined}><CalendarDays size={21} /><span>Lịch</span>{upcomingInterviewsCount > 0 && <small>{upcomingInterviewsCount}</small>}</a></>;
+  const mobileNavigation = mobileNavigationItems.map(item => {
+    if (item.group === 'action') return <button key={item.key} onClick={() => setForm('new')}><item.icon size={21} /><span>{item.label}</span></button>;
+    const active = item.key === 'applications' ? isApplications : item.key === 'resume' ? route.page === 'f' && route.id === 'resume' : route.page === item.key;
+    const badge = item.badgeKey === 'applications' ? apps.length : item.badgeKey === 'interviews' ? upcomingInterviewsCount : 0;
+    return <a key={item.key} href={item.href} className={active ? 'active' : ''} aria-current={active ? 'page' : undefined}><item.icon size={21} /><span>{item.label}</span>{badge > 0 && <small>{badge}</small>}</a>;
+  });
 
   const recovery = readResetToken();
   if (route.page === 'dossier' && route.id) {
@@ -491,7 +497,7 @@ export default function JobTrack() {
     <Sidebar
       collapsed={sidebarCollapsed}
       onToggle={toggleSidebar}
-      routePage={route.page}
+      routePage={isApplications ? 'applications' : route.page}
       routeId={route.id ?? ''}
       accountEmail={accountEmail}
       badges={{ applications: apps.length, interviews: upcomingInterviewsCount }}

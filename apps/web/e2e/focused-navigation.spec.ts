@@ -49,3 +49,38 @@ for (const width of [390, 768, 1440]) {
     await page.screenshot({ path: `snapshots/focused/f1-analytics-${width}.png`, fullPage: true });
   });
 }
+
+for (const width of [390, 1440]) {
+  test(`registry consumers preserve current context and keyboard drawer focus at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#applications');
+    const nav = page.getByRole('navigation', { name: width <= 700 ? 'Điều hướng mobile' : 'Điều hướng chính', exact: true });
+    await expect(nav.locator('a[href="#applications"]')).toHaveAttribute('aria-current', 'page');
+    const id = await page.evaluate(async () => {
+      const { repository } = await import('/src/data.ts');
+      return (await repository.list())[0].id;
+    });
+    await page.goto(`/#application/${encodeURIComponent(id)}`);
+    await expect(page.locator('main h1')).toBeVisible();
+    await expect(nav.locator('a[href="#applications"]')).toHaveAttribute('aria-current', 'page');
+    await page.reload();
+    await expect(nav.locator('a[href="#applications"]')).toHaveAttribute('aria-current', 'page');
+    const trigger = page.getByRole('button', { name: 'Mở công cụ và tài khoản', exact: true });
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    const drawer = page.getByRole('dialog', { name: 'Công cụ và tài khoản', exact: true });
+    await expect(drawer).toBeVisible();
+    await expect(drawer.getByRole('link', { name: 'Phân tích', exact: true })).toHaveAttribute('href', '#analytics');
+    await expect(drawer.getByRole('link', { name: 'Kế hoạch kỹ năng', exact: true })).toHaveAttribute('href', '#roadmap');
+    await page.keyboard.press('Escape');
+    await expect(drawer).not.toBeVisible();
+    await expect(trigger).toBeFocused();
+    await nav.locator('a[href="#f/resume"]').click();
+    await expect(page).toHaveURL(/#f\/resume$/);
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`#application/${encodeURIComponent(id)}$`));
+    await page.goForward();
+    await expect(page).toHaveURL(/#f\/resume$/);
+    await expect(nav.locator('a[href="#f/resume"]')).toHaveAttribute('aria-current', 'page');
+  });
+}

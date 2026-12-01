@@ -1,0 +1,129 @@
+# QA Backlog — JobTrack
+
+## Đối soát hiện hành — 2026-12-01
+
+Đã đối soát đủ 48 ID trên baseline `9c4398f`: 27 mục đã được xử lý trong source từ trước; 4 lỗi cũ còn tái hiện đã sửa và kiểm chứng; 1 mục đã xác minh runtime; 8 khoản nợ bảo trì giữ mở; 8 mục không phải lỗi theo chính sách. Review độc lập phát hiện thêm QA-049 (P2 tương phản CSV dark), đã sửa và kiểm chứng riêng ngoài 48 ID ban đầu. Tổng cộng 5 lỗi được sửa trong đợt này.
+
+Đã qua 795 kiểm thử component và 315 kiểm thử trình duyệt, build API/MCP/web, architecture và review độc lập. Không dùng run bị gián đoạn làm bằng chứng PASS. Code commit cục bộ: `441a8ebc40b409d60b00e2cd73aaff486cf482d6`. Không push/deploy.
+
+Nợ bảo trì còn mở: QA-014, QA-015, QA-027, QA-028, QA-031, QA-032, QA-033, QA-034. QA-047 ngăn ghi lùi ngày từ tương tác mới; chưa phục hồi dữ liệu lịch sử đã không nhất quán. Không tuyên bố toàn bộ phần mềm không còn lỗi.
+
+Bảng 48 mục, finding QA-049, source hashes và bằng chứng nằm tại [QA-BACKLOG-RECONCILIATION-20261201.md](QA-BACKLOG-RECONCILIATION-20261201.md) và [QA-BACKLOG-RECONCILIATION-20261201.json](QA-BACKLOG-RECONCILIATION-20261201.json).
+
+## Bản ghi lịch sử — không dùng làm trạng thái mở hiện tại
+
+Các số45/mức độ, dòng “chưa sửa gì” và trạng thái “Mở” bên dưới thuộc audit cũ, được giữ để truy nguyên; trạng thái hiện hành ở báo cáo đối soát phía trên.
+
+> Cập nhật 2026-12-01: xem FW-D0-TAKEOVER-20261201.md để lấy trạng thái/bằng chứng hiện tại trên baseline 288cf0f cùng patch digest cuối. Các ngày, baseline và số mục bên dưới là bản lịch sử, không phải tổng số lỗi còn mở đã được xác minh. F4/W4 findings của đợt tiếp quản đã sửa; check:all và regression liên quan đã kiểm chứng; D0 đã lập baseline.
+
+
+> Nguồn: audit read-only ngày 2026-11-26. Mọi mục có `file:dòng` thật.
+> Trạng thái: **chưa sửa gì**. Đây là backlog, không phải báo cáo hoàn công.
+> Báo cáo con: [ai-ats.md](ai-ats.md) · [account-security.md](account-security.md) · [interviews-followup.md](interviews-followup.md) · [applications-core.md](applications-core.md) · [crm-analytics.md](crm-analytics.md) · [ui-navigation.md](ui-navigation.md)
+
+---
+
+## Tổng hợp theo mức
+
+| Mức | Số lượng | Nghĩa |
+| --- | --- | --- |
+| **P0** | 4 | Làm người dùng mất/sai dữ liệu, hoặc sản phẩm nói dối |
+| **P1** | 12 | Hỏng luồng chính, không mất dữ liệu nhưng chặn việc |
+| **P2** | 18 | Hiển thị sai, trùng lặp, khó hiểu |
+| **P3** | 11 | Vệ sinh code, không ảnh hưởng người dùng |
+| **Tổng lỗi** | **45** | |
+| Ghi nhận (không phải lỗi) | 2 | QA-044, QA-045 — xác minh nguồn số liệu |
+| **Chưa xác minh** | 3 | QA-041, QA-046, QA-047 — cần đọc thêm trước khi kết luận |
+
+---
+
+## P0 — Phải sửa trước khi demo
+
+| ID | Mức | Tiêu đề | file:dòng | Trạng thái |
+| --- | --- | --- | --- | --- |
+| QA-001 | P0 | Lộ trình AI bịa 4 kỹ năng + 36 giờ học khi user 0 hồ sơ | `packages/jobtrack-contract/src/skill-roadmap.ts:326-330` | Mở |
+| QA-002 | P0 | Không ràng buộc chuyển trạng thái: Offer→Đã lưu, Từ chối→Đã nộp | `apps/web/src/views/Detail.tsx:87-88`; `apps/web/src/components/BulkActionBar.tsx:47-53`; `apps/api/src/services/jobtrack-service.ts:571-580` | Mở |
+| QA-003 | P0 | Kanban lane "Đã đóng" luôn ghi `Rejected`, đè `Withdrawn` | `apps/web/src/views/Applications.tsx:217-219` | Mở |
+| QA-004 | P0 | Nhãn menu đang mở bị cắt "Hồ sơ ứng …" | `apps/web/src/jobtrack.css:2509-2510`; `apps/web/src/JobTrack.tsx:323` | Mở |
+
+---
+
+## P1
+
+| ID | Mức | Tiêu đề | file:dòng | Trạng thái |
+| --- | --- | --- | --- | --- |
+| QA-005 | P1 | Analytics khen "Tuyệt vời!" khi 0 hồ sơ | `apps/web/src/views/AnalyticsView.tsx:429-432` | Mở |
+| QA-006 | P1 | Analytics trắng trang khi API lỗi, không nút thử lại | `apps/web/src/views/AnalyticsView.tsx:469` | Mở |
+| QA-007 | P1 | Kanban "Phỏng vấn" gộp Screening nhưng ghi Interview | `apps/web/src/views/Applications.tsx:80-85,216` | Mở |
+| QA-008 | P1 | `metrics()` loại Withdrawn khỏi mẫu → tỷ lệ phản hồi thổi phồng | `apps/web/src/domain.ts` (`metrics`) | Mở |
+| QA-009 | P1 | 8 feature render bằng modal giả trang (`isOpen` cố định) | `apps/web/src/views/FeaturePage.tsx:56-72` | Mở |
+| QA-010 | P1 | 2 hệ nav khác nhịp trong cùng `<nav>` | `apps/web/src/jobtrack.css:277,458` | Mở |
+| QA-011 | P1 | 17 điểm đến phẳng, vượt 7±2 | `apps/web/src/features.ts:30-51`; `apps/web/src/JobTrack.tsx:323-324` | Mở |
+| QA-012 | P1 | 3 nguồn định nghĩa nav, đã lệch (mobile 3/6 mục) | `JobTrack.tsx:323-324`; `features.ts`; `MobileDrawer.tsx:5-9` | Mở |
+| QA-013 | P1 | Nút "Xoá tài khoản" gọi nhầm handler mật khẩu | `apps/web/src/views/SettingsView.tsx:349` | Mở |
+| QA-014 | P1 | 393 class CSS chết (20,8%), gồm 19 `*-sidebar-btn` | `apps/web/src/jobtrack.css:2380-2501` | Mở |
+| QA-015 | P1 | 44 cỡ chữ / 28 bo góc / 63 đổ bóng / 337 hex cứng | `apps/web/src/jobtrack.css` toàn file | Mở |
+| QA-039 | P1 | Nhãn "AI" không đúng với code (roadmap là regex 14 từ khóa) | `CareerRoadmapView.tsx:124,126,357-359`; `skill-roadmap.ts:74-201` | Mở |
+
+---
+
+## P2
+
+| ID | Mức | Tiêu đề | file:dòng | Trạng thái |
+| --- | --- | --- | --- | --- |
+| QA-016 | P2 | "Hôm nay" đếm trùng "Sắp tới" | `apps/web/src/views/InterviewsView.tsx:133-136` | Mở |
+| QA-017 | P2 | `formatDate` ghép `T12:00:00` không timezone | `apps/web/src/domain.ts` (`formatDate`) | Mở |
+| QA-018 | P2 | Response rate hiện `0%` thay vì `—` | `apps/web/src/domain.ts` (`metrics`); `Dashboard.tsx:144` | Mở |
+| QA-019 | P2 | "Hồ sơ công ty" mặc định lấy `apps[0]` | `apps/web/src/views/FeaturePage.tsx:52,60` | Mở |
+| QA-020 | P2 | "Luyện phỏng vấn AI" tự sinh buổi PV giả `mock-sample` | `apps/web/src/views/InterviewsView.tsx:217-234` | Mở |
+| QA-021 | P2 | Kanban card nhồi 12+ thông tin/nút | `apps/web/src/views/Applications.tsx:732-904` | Mở |
+| QA-022 | P2 | Render kép 2 khối action trong header Applications | `apps/web/src/views/Applications.tsx:385-446` | Mở |
+| QA-023 | P2 | 4 thẻ thống kê + 5 chip lọc trùng chức năng | `apps/web/src/views/InterviewsView.tsx:256-333` | Mở |
+| QA-024 | P2 | Nút "Xem chi tiết" trùng click thân thẻ | `apps/web/src/views/Applications.tsx:896-902` | Mở |
+| QA-025 | P2 | Tab "Nâng cao" và thẻ "Thanh điều hướng" không có action | `apps/web/src/views/SettingsView.tsx:308-314,355-367` | Mở |
+| QA-026 | P2 | Copy trang trí chiếm 80px sidebar | `Sidebar.tsx:73-77`; `Dashboard.tsx:111,126,148` | Mở |
+| QA-027 | P2 | Inline style hex trong ProUpgradeModal | `apps/web/src/components/ProUpgradeModal.tsx:275,289` | Mở |
+| QA-028 | P2 | `data-rail` set trong JSX nhưng 0 selector CSS dùng | `Sidebar.tsx:25`; `jobtrack.css` | Mở |
+| QA-029 | P2 | Roadmap `useEffect` chỉ nghe `apps.length` | `apps/web/src/views/CareerRoadmapView.tsx:65` | Mở |
+| QA-040 | P2 | ATS score không có `provenance` khi LLM fallback về rules | `apps/web/src/components/ResumeOptimizerModal.tsx`; so `packages/jobtrack-contract/src/chat.ts:4` | Mở |
+| QA-041 | P2 | Chưa xác minh: xác nhận xoá tài khoản phân biệt hoa/thường | `apps/web/src/components/PasswordSecurityModal.tsx` | **Chưa xác minh** |
+| QA-046 | P2 | "Việc cần xử lý" lấy `tasks[0]`, có thể không phải gấp nhất | `apps/web/src/views/Dashboard.tsx:100-101` | **Chưa xác minh** |
+| QA-047 | P2 | Ngày "lần cuối liên hệ" — MAX hay ghi đè? | `apps/web/src/views/Applications.tsx:700` + backend | **Chưa xác minh** |
+
+---
+
+## P3
+
+| ID | Mức | Tiêu đề | file:dòng | Trạng thái |
+| --- | --- | --- | --- | --- |
+| QA-030 | P3 | `views/Datasets.tsx` 33 KB không ai import | `apps/web/src/views/Datasets.tsx` | Mở |
+| QA-031 | P3 | 4 `@keyframes` xoay giống nhau | `jobtrack.css:283` + 3 chỗ | Mở |
+| QA-032 | P3 | 123 biến `--custom-*`, 53 không dùng | `jobtrack.css:6-274` | Mở |
+| QA-033 | P3 | `!important` 71 lần | `jobtrack.css` toàn file | Mở |
+| QA-034 | P3 | 33 `linear-gradient` ngoài hệ thống | `jobtrack.css` toàn file | Mở |
+| QA-035 | P3 | Tên class `sidebar-trash-btn` dùng cho 8 feature | `Sidebar.tsx:47` | Mở |
+| QA-036 | P3 | Feature button thiếu `aria-current` | `Sidebar.tsx:47` | Mở |
+| QA-037 | P3 | Đích chạm feature button ~35px (< 44px) | `jobtrack.css:458,2678` | Mở |
+| QA-038 | P3 | `sidebar-toggle` thiếu `aria-expanded` trên container | `Sidebar.tsx:25-36` | Mở |
+| QA-042 | P3 | Session revoke SQL đúng nhưng không có comment | `apps/api/src/server.ts:880-881,897-898` | Mở |
+| QA-043 | P3 | Detail hiển thị giờ máy là chính, giờ hẹn gốc là phụ | `apps/web/src/views/Detail.tsx:244,253` | Mở |
+| QA-048 | P2 | CSV import: cảnh báo trạng thái lạ không hiển thị, dòng hiện "Hợp lệ" | `apps/web/src/components/ImportCsvModal.tsx:221`; parser sinh `warnings` ở `csv-parser.ts:590-614` | Mở |
+
+---
+
+## Đã kiểm tra và KHÔNG có lỗi (để công bằng)
+
+| ID | Hạng mục | Kết quả |
+| --- | --- | --- |
+| QA-044 | Nguồn số liệu Analytics | Từ DB thật: `analytics-service.ts:7-11` → `calculateAnalyticsSummary`. Không bịa |
+| QA-045 | Nguồn số liệu Dashboard | Tính từ `apps[]` là dữ liệu API thật. Công thức có lỗi QA-008/QA-018, nguồn thì đúng |
+| — | 10/10 mục sidebar có endpoint API thật | `/api/contacts`, `/api/ingest/email/parse`, `/api/decision-matrix`, `/api/companies/:name`, `/api/resumes`, `/api/resume/diagnose`, `/api/simulation/sessions`, `/api/portfolio`, `/api/applications/trash`, `/api/pro/plans` — tất cả tồn tại trong `apps/api/src/server.ts` |
+| Chia 0 trong analytics | Chặn đúng: `total > 0 ? ... : 0`, `Math.max(1, targetOffers)` |
+| Chia 0 trong roadmap | Chặn đúng: `totalDemandSkills > 0`, `milestones.length === 0` |
+| Bulk selection reconcile | `Applications.tsx:265-275` prune `selectedIds` khi `visible` đổi ✓ |
+| Dialog | `<dialog>` native, restore focus đúng (`ui.tsx:35-55`) |
+| Field | `aria-describedby` + `aria-invalid` đúng (`ui.tsx:26-33`) |
+| MobileDrawer | `<dialog>` + `showModal()` đúng chuẩn |
+| Skip link | Có (`JobTrack.tsx:329`) |
+| `prefers-reduced-motion` | Có |
+| Duplicate component name | 0 (đã quét 54 file) |

@@ -1,0 +1,1013 @@
+{
+  "baseline": "9c4398f76c945d781645662457d8cf851a97b052",
+  "branch": "fix/qa-backlog-reconcile-20261201",
+  "state": "VERIFIED_FIXES_WITH_MAINTENANCE_DEBT",
+  "scope": "All48 historic QA IDs, no broader zero-defect guarantee",
+  "counts": {
+    "RESOLVED_CURRENT_SOURCE": 27,
+    "VERIFIED_FIXED": 4,
+    "VERIFIED_RUNTIME": 1,
+    "NONBUG_BY_POLICY": 8,
+    "MAINTENANCE_DEBT": 8
+  },
+  "entries": [
+    {
+      "id": "QA-001",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Không tự sinh roadmap khi không có kỹ năng/hồ sơ; trạng thái trống yêu cầu thao tác rõ ràng.",
+      "evidence": [
+        "packages/jobtrack-contract/src/skill-roadmap.ts:322",
+        "apps/api/src/services/roadmap-service.ts",
+        "apps/web/e2e/g6-feature-honesty.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-002",
+      "status": "VERIFIED_FIXED",
+      "summary": "Chặn chuyển trạng thái trái luật trong demo save/form/bulk; bulk API từ chối mở lại hồ sơ đóng khi chưa xác nhận.",
+      "evidence": [
+        "apps/web/src/repositories/applications.ts",
+        "apps/web/src/components/forms.tsx",
+        "apps/api/src/services/jobtrack-service.ts",
+        "apps/web/src/bulk-timeline.test.ts",
+        "apps/api/src/qa-backlog-regression.test.ts",
+        "apps/web/e2e/qa-backlog-lifecycle.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-003",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Thả lại cùng lane là no-op, không đổi Withdrawn thành Rejected.",
+      "evidence": [
+        "apps/web/src/views/Applications.tsx:210",
+        "apps/web/e2e/g7-transition-matrix.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-004",
+      "status": "VERIFIED_RUNTIME",
+      "summary": "Fixture 21 hồ sơ, heading Hồ sơ ứng tuyển; nhãn nav hiện tại Ứng tuyển không bị cắt khi ghim, hover hoặc mở bằng bàn phím.",
+      "evidence": [
+        "apps/web/src/components/Sidebar.tsx",
+        "apps/web/src/navigation.ts",
+        "apps/web/e2e/qa-backlog-layout.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-005",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Analytics rỗng có thông điệp trung tính, không khen kết quả giả.",
+      "evidence": [
+        "apps/web/src/views/AnalyticsView.tsx:120",
+        "apps/web/src/views/AnalyticsView.tsx:434"
+      ]
+    },
+    {
+      "id": "QA-006",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Analytics hiển thị lỗi đọc dữ liệu và thao tác thử lại.",
+      "evidence": [
+        "apps/web/src/views/AnalyticsView.tsx:48",
+        "apps/web/src/views/AnalyticsView.tsx:121"
+      ]
+    },
+    {
+      "id": "QA-007",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Lane phỏng vấn gồm Screening/Interview; thao tác drop ánh xạ trạng thái rõ ràng và no-op cùng lane.",
+      "evidence": [
+        "apps/web/src/views/Applications.tsx:93",
+        "apps/web/src/views/Applications.tsx:219"
+      ]
+    },
+    {
+      "id": "QA-008",
+      "status": "NONBUG_BY_POLICY",
+      "summary": "Công thức phản hồi hiện hành đúng DATA-MODEL: loại Withdrawn khỏi mẫu số; không tự đổi chính sách số liệu.",
+      "evidence": [
+        "docs/system-design/DATA-MODEL.md:81",
+        "apps/web/src/domain.ts:345",
+        "apps/api/src/services/jobtrack-service.ts"
+      ]
+    },
+    {
+      "id": "QA-009",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Feature route có section/H1/surface thật.",
+      "evidence": [
+        "apps/web/src/views/FeaturePage.tsx:44",
+        "apps/web/e2e/g4-feature-routes.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-010",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Một nhóm điều hướng chính, công cụ/tài khoản tách rõ mục đích.",
+      "evidence": [
+        "apps/web/src/components/Sidebar.tsx:37",
+        "apps/web/e2e/focused-navigation.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-011",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Điều hướng chính hiện là 4 mục desktop/5 mục mobile.",
+      "evidence": [
+        "apps/web/src/navigation.ts:30",
+        "apps/web/e2e/focused-navigation.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-012",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Sidebar/drawer/shell dùng registry điều hướng chung.",
+      "evidence": [
+        "apps/web/src/navigation.ts",
+        "apps/web/src/components/MobileDrawer.tsx",
+        "apps/web/e2e/focused-navigation.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-013",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Luồng cài đặt mở bảo mật và thao tác xóa tài khoản thực sự có thể truy cập.",
+      "evidence": [
+        "apps/web/src/views/SettingsView.tsx:303",
+        "apps/web/src/components/PasswordSecurityModal.tsx",
+        "apps/api/src/account-data.test.ts"
+      ]
+    },
+    {
+      "id": "QA-014",
+      "status": "MAINTENANCE_DEBT",
+      "summary": "Selector CSS cũ còn tồn tại; số393 lịch sử không phải số lỗi runtime hiện tại. Không xóa hàng loạt.",
+      "evidence": [
+        "apps/web/src/jobtrack.css",
+        "apps/web/src/plan-guard.test.ts"
+      ]
+    },
+    {
+      "id": "QA-015",
+      "status": "MAINTENANCE_DEBT",
+      "summary": "Độ đa dạng typography/radius/shadow cần bảo trì; không có bằng chứng mọi khác biệt là lỗi. Guard hiện hành được giữ.",
+      "evidence": [
+        "apps/web/src/jobtrack.css",
+        "apps/web/src/plan-guard.test.ts"
+      ]
+    },
+    {
+      "id": "QA-016",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Nhóm Hôm nay/Sắp tới dùng nhánh loại trừ nhau.",
+      "evidence": [
+        "apps/web/src/views/InterviewsView.tsx:123"
+      ]
+    },
+    {
+      "id": "QA-017",
+      "status": "NONBUG_BY_POLICY",
+      "summary": "Ngày date-only được tạo/định dạng cùng múi giờ địa phương tại trưa; chưa có counterexample cho sai lệch nêu ban đầu. Không tự thêm Z.",
+      "evidence": [
+        "apps/web/src/domain.ts:385",
+        "packages/jobtrack-core/src/domain.ts:33"
+      ]
+    },
+    {
+      "id": "QA-018",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Chưa có mẫu phản hồi trả null và dashboard hiển thị dấu gạch.",
+      "evidence": [
+        "apps/web/src/domain.ts:348",
+        "apps/web/src/views/Dashboard.tsx:145",
+        "apps/web/src/domain.test.ts"
+      ]
+    },
+    {
+      "id": "QA-019",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Workspace công ty chỉ nhận context được chọn, không ngầm dùng apps[0].",
+      "evidence": [
+        "apps/web/src/views/FeaturePage.tsx:38",
+        "apps/web/src/components/CompanyIntelligenceModal.tsx",
+        "apps/web/e2e/detail-context-workspaces.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-020",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Nút luyện phỏng vấn chỉ điều hướng workspace, không tạo lịch giả.",
+      "evidence": [
+        "apps/web/src/views/InterviewsView.tsx:212",
+        "apps/web/e2e/g6-feature-honesty.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-021",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Card Kanban gọn, hành động phụ nằm trong details.",
+      "evidence": [
+        "apps/web/src/views/Applications.tsx:731",
+        "apps/web/e2e/g5-workspaces.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-022",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Một nhóm thao tác phụ và một nút thêm chính, không nhân đôi xuất CSV.",
+      "evidence": [
+        "apps/web/src/views/Applications.tsx:409",
+        "apps/web/e2e/g5-workspaces.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-023",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Một bộ lọc lịch phỏng vấn; nhóm thống kê trùng đã bỏ.",
+      "evidence": [
+        "apps/web/src/views/InterviewsView.tsx:235",
+        "apps/web/e2e/g5-workspaces.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-024",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Một nút mở chi tiết trên card, thân thẻ không lặp handler mở.",
+      "evidence": [
+        "apps/web/src/views/Applications.tsx:735",
+        "apps/web/e2e/g5-workspaces.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-025",
+      "status": "NONBUG_BY_POLICY",
+      "summary": "Tab Nâng cao cũ đã bỏ; thẻ hướng dẫn vị trí nút ghim không phải control hỏng, nút sidebar thật có lưu trạng thái.",
+      "evidence": [
+        "apps/web/src/views/SettingsView.tsx:13",
+        "apps/web/src/components/Sidebar.tsx:26",
+        "apps/web/src/JobTrack.tsx:123"
+      ]
+    },
+    {
+      "id": "QA-026",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Khối copy trang trí sidebar đã bỏ; dashboard dùng heading/hành động liên quan.",
+      "evidence": [
+        "apps/web/src/components/Sidebar.tsx",
+        "apps/web/src/views/Dashboard.tsx:109"
+      ]
+    },
+    {
+      "id": "QA-027",
+      "status": "MAINTENANCE_DEBT",
+      "summary": "Inline style trong checkout là nợ nhất quán giao diện; chưa chứng minh lỗi hành vi. Không thay luồng thanh toán.",
+      "evidence": [
+        "apps/web/src/components/ProUpgradeModal.tsx"
+      ]
+    },
+    {
+      "id": "QA-028",
+      "status": "MAINTENANCE_DEBT",
+      "summary": "Attribute data-rail dư là việc vệ sinh, collapse dùng class hoạt động.",
+      "evidence": [
+        "apps/web/src/components/Sidebar.tsx:23",
+        "apps/web/src/jobtrack.css"
+      ]
+    },
+    {
+      "id": "QA-029",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Roadmap nghe nội dung apps và chặn request cũ ghi đè request mới.",
+      "evidence": [
+        "apps/web/src/views/CareerRoadmapView.tsx:64",
+        "apps/web/src/views/CareerRoadmapView.tsx:82"
+      ]
+    },
+    {
+      "id": "QA-030",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "views/Datasets.tsx cũ không còn; repository datasets hiện hành khác vẫn đang được dùng và được giữ.",
+      "evidence": [
+        "apps/web/src/JobTrack.tsx",
+        "apps/web/src/repositories/datasets.ts",
+        "apps/web/e2e/g3-navigation.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-031",
+      "status": "MAINTENANCE_DEBT",
+      "summary": "Keyframe xoay trùng là nợ vệ sinh, không đủ căn cứ xóa trong sửa lỗi QA.",
+      "evidence": [
+        "apps/web/src/jobtrack.css"
+      ]
+    },
+    {
+      "id": "QA-032",
+      "status": "MAINTENANCE_DEBT",
+      "summary": "Biến custom còn được dùng; đếm biến không đồng nghĩa lỗi. Không bulk-delete.",
+      "evidence": [
+        "apps/web/src/jobtrack.css"
+      ]
+    },
+    {
+      "id": "QA-033",
+      "status": "MAINTENANCE_DEBT",
+      "summary": "Important còn trong các override/reduced-motion có chủ đích; guard hiện tại vẫn áp dụng.",
+      "evidence": [
+        "apps/web/src/jobtrack.css",
+        "apps/web/src/plan-guard.test.ts"
+      ]
+    },
+    {
+      "id": "QA-034",
+      "status": "MAINTENANCE_DEBT",
+      "summary": "Gradient còn dùng cho surface; số33 lịch sử đã thay đổi, không phải lỗi runtime đã tái hiện.",
+      "evidence": [
+        "apps/web/src/jobtrack.css",
+        "apps/web/src/plan-guard.test.ts"
+      ]
+    },
+    {
+      "id": "QA-035",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Tên class điều hướng hiện là sidebar-link, không dùng lại sidebar-trash-btn.",
+      "evidence": [
+        "apps/web/src/components/Sidebar.tsx:45"
+      ]
+    },
+    {
+      "id": "QA-036",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Link điều hướng có aria-current; nút mở công cụ là hành động mở dialog.",
+      "evidence": [
+        "apps/web/src/components/Sidebar.tsx:48"
+      ]
+    },
+    {
+      "id": "QA-037",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Control công cụ mobile hiện có min-height52px thay selector35px cũ; không tuyên bố đo mọi control.",
+      "evidence": [
+        "apps/web/src/components/MobileDrawer.tsx:54",
+        "apps/web/src/jobtrack.css:2416"
+      ]
+    },
+    {
+      "id": "QA-038",
+      "status": "NONBUG_BY_POLICY",
+      "summary": "Nút ghim sử dụng aria-pressed và lưu trạng thái; không có căn cứ buộc đổi sang aria-expanded.",
+      "evidence": [
+        "apps/web/src/components/Sidebar.tsx:26",
+        "apps/web/src/JobTrack.tsx:123"
+      ]
+    },
+    {
+      "id": "QA-039",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Roadmap đặt tên Kế hoạch kỹ năng và mô tả keyword/template trung thực.",
+      "evidence": [
+        "apps/web/src/views/CareerRoadmapView.tsx:218",
+        "apps/web/src/views/AnalyticsWorkspace.tsx",
+        "apps/web/e2e/g5-workspaces.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-040",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "ATS có provenance và cảnh báo giới hạn; rules fallback không tự nhận là đánh giá ATS thực.",
+      "evidence": [
+        "packages/jobtrack-contract/src/resume-optimizer.ts",
+        "apps/api/src/services/resume-analysis-service.ts",
+        "apps/web/src/components/ResumeOptimizerModal.tsx",
+        "apps/web/e2e/g35-ats-honesty.spec.ts"
+      ]
+    },
+    {
+      "id": "QA-041",
+      "status": "VERIFIED_FIXED",
+      "summary": "Sửa đúng một câu hướng dẫn: có phân biệt hoa/thường, bỏ khoảng trắng hai đầu; validator giữ nguyên.",
+      "evidence": [
+        "apps/web/src/components/PasswordSecurityModal.tsx",
+        "apps/api/src/account-data.test.ts"
+      ]
+    },
+    {
+      "id": "QA-042",
+      "status": "NONBUG_BY_POLICY",
+      "summary": "SQL revoke đúng; thiếu comment không phải lỗi. Không thêm comment trái quy tắc repo.",
+      "evidence": [
+        "apps/api/src/server.ts:879"
+      ]
+    },
+    {
+      "id": "QA-043",
+      "status": "NONBUG_BY_POLICY",
+      "summary": "Giờ thiết bị và múi giờ hẹn gốc cùng được hiển thị; thứ tự hiển thị là chính sách sản phẩm.",
+      "evidence": [
+        "apps/web/src/views/Detail.tsx:248",
+        "apps/web/src/hardening.test.ts"
+      ]
+    },
+    {
+      "id": "QA-044",
+      "status": "NONBUG_BY_POLICY",
+      "summary": "Nguồn số liệu Analytics đi từ dữ liệu tài khoản; ghi nhận ban đầu vốn không phải lỗi.",
+      "evidence": [
+        "apps/web/src/views/AnalyticsView.tsx:48",
+        "apps/web/src/repositories/analytics.ts",
+        "apps/api/src/services/analytics-service.ts"
+      ]
+    },
+    {
+      "id": "QA-045",
+      "status": "NONBUG_BY_POLICY",
+      "summary": "Dashboard dùng danh sách hồ sơ đã tải; ghi nhận ban đầu vốn không phải lỗi nguồn.",
+      "evidence": [
+        "apps/web/src/views/Dashboard.tsx:98",
+        "apps/web/src/JobTrack.tsx:242"
+      ]
+    },
+    {
+      "id": "QA-046",
+      "status": "RESOLVED_CURRENT_SOURCE",
+      "summary": "Task được sắp deadline trước khi chọn mục đầu, tie-break ổn định.",
+      "evidence": [
+        "apps/web/src/domain.ts:380",
+        "apps/web/src/views/Dashboard.tsx:101",
+        "apps/web/src/hardening.test.ts"
+      ]
+    },
+    {
+      "id": "QA-047",
+      "status": "VERIFIED_FIXED",
+      "summary": "API/dữ liệu demo giữ MAX thời điểm liên hệ, sắp lịch sử theo instant; health detail chọn ngày mới nhất so với stored, bảo toàn sửa ghi chú.",
+      "evidence": [
+        "apps/api/src/services/contact-service.ts",
+        "apps/web/src/repositories/contacts.ts",
+        "apps/web/src/contact.test.ts",
+        "apps/api/src/qa-backlog-regression.test.ts"
+      ]
+    },
+    {
+      "id": "QA-048",
+      "status": "VERIFIED_FIXED",
+      "summary": "Hiển thị mọi cảnh báo CSV, kể cả cùng lỗi/trùng; giữ importability/fallback. Bổ sung tương phản và cột chữ mobile theo finding độc lập.",
+      "evidence": [
+        "apps/web/src/components/ImportCsvModal.tsx",
+        "apps/web/e2e/qa-backlog-import.spec.ts"
+      ]
+    }
+  ],
+  "sourceManifest": {
+    "baseline": "9c4398f76c945d781645662457d8cf851a97b052",
+    "digest": "5b758fe7f82bca12cea7319b7c36071c115257e190cbc2e11e9a87743e86e74a",
+    "files": [
+      {
+        "path": "apps/web/src/repositories/applications.ts",
+        "sha256": "e0e0e9607828b18ecc3c95c7b4766befabd62fc0151ab01295c2518cf2caff84"
+      },
+      {
+        "path": "apps/web/src/components/forms.tsx",
+        "sha256": "83f1b849e2f97b3e86d89dac3f366af806dc969369340ae80438757a300c3da7"
+      },
+      {
+        "path": "apps/web/src/repositories/contacts.ts",
+        "sha256": "89940e133651c6ac4ff181695c65c0a2028a83cf492f5111dedb0d6c7643ef94"
+      },
+      {
+        "path": "apps/web/src/components/ImportCsvModal.tsx",
+        "sha256": "cb3b710cf87662d18b8c40c18a1537a99cf16a8ba537b5d8d791cfd1107754d8"
+      },
+      {
+        "path": "apps/web/src/components/PasswordSecurityModal.tsx",
+        "sha256": "d810beebc117fac2bd519f458adb6060d0575ee0abf459c706e5c650c6183b90"
+      },
+      {
+        "path": "apps/web/src/bulk-timeline.test.ts",
+        "sha256": "617da7a2016550d537668c127778e09873037e2f228765541095cf0c441f7445"
+      },
+      {
+        "path": "apps/web/src/contact.test.ts",
+        "sha256": "16508d36706de078f0b684cdf0b1627a8c4b751158dc6fede56f2bd9b5eece29"
+      },
+      {
+        "path": "apps/api/src/services/jobtrack-service.ts",
+        "sha256": "bf99146e37e636836273c03fb16e1f1f64726472426620637e505ac05da835b3"
+      },
+      {
+        "path": "apps/api/src/services/contact-service.ts",
+        "sha256": "7dc05df9479d633aa6d9985e10185b059ba436492d21cac3fa589977fd4880c8"
+      },
+      {
+        "path": "apps/api/src/qa-backlog-regression.test.ts",
+        "sha256": "8ffd0015350ef498c04bd70962a774c694cebc8671f5bb9022a0cde4684e0965"
+      },
+      {
+        "path": "apps/web/e2e/qa-backlog-import.spec.ts",
+        "sha256": "8623433c7c5670ea2aa21f2920b4b84709e22c10b70844443fbcd56acb0e33e9"
+      },
+      {
+        "path": "apps/web/e2e/qa-backlog-layout.spec.ts",
+        "sha256": "aed172c90020aa47013325299b16f81c1a108718a2210a15839af225ee39e022"
+      },
+      {
+        "path": "apps/web/e2e/qa-backlog-lifecycle.spec.ts",
+        "sha256": "3c22681a7c46b54aa5e5e216cf49dddcb15563bd5e5a08656e4428026a9dcb56"
+      }
+    ],
+    "reviewCorrection": "QA048 visible warnings and coexisting-row contrast; QA049 adaptive card and row color pairs; 12 new browser cases"
+  },
+  "componentChecks": {
+    "api": {
+      "count": 396,
+      "result": {
+        "file": "final-api-all-result.json",
+        "name": "final-api-all",
+        "kind": "api",
+        "args": [],
+        "exit": 0,
+        "signal": null,
+        "durationMs": 606559,
+        "sanitized": true,
+        "envFileLoaded": false
+      }
+    },
+    "contract": {
+      "count": 128,
+      "result": {
+        "file": "final-contract-result.json",
+        "name": "final-contract",
+        "kind": "components",
+        "args": [],
+        "exit": 0,
+        "signal": null,
+        "durationMs": 5994,
+        "sanitized": true,
+        "envFileLoaded": false
+      }
+    },
+    "mcp": {
+      "count": 5,
+      "result": {
+        "file": "final-mcp-result.json",
+        "name": "final-mcp",
+        "kind": "mcp",
+        "args": [],
+        "exit": 0,
+        "signal": null,
+        "durationMs": 2601,
+        "sanitized": true,
+        "envFileLoaded": false
+      }
+    },
+    "extension": {
+      "count": 17,
+      "result": {
+        "file": "final-extension-result.json",
+        "name": "final-extension",
+        "kind": "extension",
+        "args": [],
+        "exit": 0,
+        "signal": null,
+        "durationMs": 988,
+        "sanitized": true,
+        "envFileLoaded": false
+      }
+    },
+    "web": {
+      "count": 246,
+      "result": {
+        "file": "final-web-unit-qa049-result.json",
+        "name": "final-web-unit-qa049",
+        "kind": "web",
+        "exit": 0,
+        "signal": null,
+        "durationMs": 7081
+      }
+    },
+    "agentLoop": {
+      "count": 3,
+      "result": {
+        "file": "final-agent-loop-result.json",
+        "name": "final-agent-loop",
+        "kind": "agent-loop",
+        "args": [],
+        "exit": 0,
+        "signal": null,
+        "durationMs": 2743,
+        "sanitized": true,
+        "envFileLoaded": false
+      }
+    }
+  },
+  "componentTests": 795,
+  "database": {
+    "name": "jobtrack-qa-test-20261201-qa1",
+    "id": "cebbc8cb452a51ca34a3deeeb5d0824baae779e3ecc5c3e4fe8c545e326a00de",
+    "imageId": "sha256:f377d590e5474681d4d7838635031a2b50647923b7abfa803ce9b5ff35d5c663",
+    "database": "jobtrack_qa_test",
+    "host": "127.0.0.1",
+    "port": 44622,
+    "tmpfs": {
+      "/var/lib/postgresql/data": "rw,size=256m"
+    },
+    "ownerLabel": "qa-backlog-20261201",
+    "createdThisTask": true,
+    "autoRemove": true,
+    "hasBindMounts": false,
+    "removed": true,
+    "cleanupVerified": true,
+    "cleanupVerification": "Independent docker inspect after successful stop returned [] and error: no such object for exact owned ID; initial cleanup verification was case-sensitive and did not mark metadata.",
+    "cleanedAt": "2026-12-01T15:37:18.217Z"
+  },
+  "artifactRoot": "F:/Temp/jobtrack-qa-backlog-20261201",
+  "finalBrowserGate": {
+    "status": "PASS",
+    "name": "final-browser-qa049-resumed",
+    "result": {
+      "name": "final-browser-qa049-resumed",
+      "kind": "e2e",
+      "exit": 0,
+      "signal": null,
+      "durationMs": 647633
+    },
+    "stats": {
+      "startTime": "2026-12-01T16:07:12.627Z",
+      "duration": 646230.0660000001,
+      "expected": 315,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "distinctCases": 315,
+    "baselineCases": 303,
+    "addedCases": 12,
+    "missingPriorCases": 0,
+    "specFiles": 33,
+    "workers": 1,
+    "retries": 0,
+    "resultSha256": "7803b836f5ae01595ebf652d64a6fac4db8e6d99e579d63b487eb3a8db19120a",
+    "reportSha256": "bfc51bd1022613b78f4e9bdb4b482948daf7e2abba3eef13958ee031bfefacd1",
+    "logSha256": "152368cfc2aef47945e2494d02ffc2199fd61cb5fc293f07ea8ad55d90d197e3",
+    "newCases": [
+      {
+        "file": "qa-backlog-import.spec.ts",
+        "title": "QA048 visible CSV warnings coexist with duplicate and error rows at 390 light"
+      },
+      {
+        "file": "qa-backlog-import.spec.ts",
+        "title": "QA048 visible CSV warnings coexist with duplicate and error rows at 390 dark"
+      },
+      {
+        "file": "qa-backlog-import.spec.ts",
+        "title": "QA048 visible CSV warnings coexist with duplicate and error rows at 1440 light"
+      },
+      {
+        "file": "qa-backlog-import.spec.ts",
+        "title": "QA048 visible CSV warnings coexist with duplicate and error rows at 1440 dark"
+      },
+      {
+        "file": "qa-backlog-import.spec.ts",
+        "title": "QA049 CSV card and duplicate-error body contrast at 390 light"
+      },
+      {
+        "file": "qa-backlog-import.spec.ts",
+        "title": "QA049 CSV card and duplicate-error body contrast at 390 dark"
+      },
+      {
+        "file": "qa-backlog-import.spec.ts",
+        "title": "QA049 CSV card and duplicate-error body contrast at 1440 light"
+      },
+      {
+        "file": "qa-backlog-import.spec.ts",
+        "title": "QA049 CSV card and duplicate-error body contrast at 1440 dark"
+      },
+      {
+        "file": "qa-backlog-layout.spec.ts",
+        "title": "QA004 21-application fixture has unclipped labels pinned, on hover and with keyboard expansion"
+      },
+      {
+        "file": "qa-backlog-lifecycle.spec.ts",
+        "title": "QA002 edit form disables illegal transition and preserves notes-only state"
+      },
+      {
+        "file": "qa-backlog-lifecycle.spec.ts",
+        "title": "QA002 Rejected form reopening requires confirmation and cancel keeps original"
+      },
+      {
+        "file": "qa-backlog-lifecycle.spec.ts",
+        "title": "QA002 Withdrawn form reopening requires confirmation and cancel keeps original"
+      }
+    ]
+  },
+  "reviews": {
+    "plan": "PASS x3 for original revised plan; later bounded QA049 addition received separate independent source/evidence/visual review.",
+    "dataSource": "PASS, eight unchanged data/contract implementation and test files.",
+    "focusedSourceEvidence": {
+      "reviewer": "/root/qa_final_evidence_lead",
+      "verdict": "PASS_FOCUSED_SOURCE_EVIDENCE_VISUAL",
+      "sourceDigest": "5b758fe7f82bca12cea7319b7c36071c115257e190cbc2e11e9a87743e86e74a",
+      "all13HashesMatched": true,
+      "qa049": {
+        "redActualFailureVerified": true,
+        "greenCases": 4,
+        "measuredTargets": 28,
+        "minimumContrast": 5.1969,
+        "minimumDarkContrast": 6.42168,
+        "threshold": 4.5,
+        "allFourScreenshotsViewed": true,
+        "observationsSha256": "9e7cad4be535d205f4ee59e1edde479cf146e5c34d22038cf0b6e5eaff61cc15"
+      },
+      "testWeakeningFound": false,
+      "productBlockerFound": false,
+      "finalAcceptance": "PENDING_315_CASE_GATE",
+      "acceptedLimitations": [
+        "QA047 does not repair historically inconsistent persisted contact dates."
+      ],
+      "reviewSource": "Native agent final response received in this task; this artifact is recorded by root."
+    },
+    "finalAcceptance": {
+      "verdict": "PASS",
+      "reviewer": "/root/qa_final_evidence_lead",
+      "sourceDigest": "5b758fe7f82bca12cea7319b7c36071c115257e190cbc2e11e9a87743e86e74a",
+      "artifactHashes": {
+        "final-browser-qa049-resumed-result.json": "7803b836f5ae01595ebf652d64a6fac4db8e6d99e579d63b487eb3a8db19120a",
+        "final-browser-qa049-resumed-report.json": "bfc51bd1022613b78f4e9bdb4b482948daf7e2abba3eef13958ee031bfefacd1",
+        "final-gate-validation.json": "d2689c16d598117d68666a1bb2387330fccd9980381365dc0cc993a86d4978eb"
+      },
+      "browserCases": 315,
+      "baselineCasesRetained": 303,
+      "newCases": 12,
+      "missingCases": 0,
+      "skipped": 0,
+      "flaky": 0,
+      "retried": 0,
+      "componentTests": 795,
+      "totalPassedTests": 1110,
+      "buildsAndArchitecture": "PASS",
+      "qa049EvidenceLinkFinding": "CLOSED",
+      "maintenanceDebt": [
+        "QA-014",
+        "QA-015",
+        "QA-027",
+        "QA-028",
+        "QA-031",
+        "QA-032",
+        "QA-033",
+        "QA-034"
+      ],
+      "acceptedLimitations": [
+        "QA047 prevents future timestamp regression; historically inconsistent stored records are not repaired.",
+        "Browser demo/request mocks; API separately checked; no broader zero-defect guarantee."
+      ],
+      "provenance": "Root records native independent reviewer final response; no managed execution receipt is claimed."
+    }
+  },
+  "validationNotes": [
+    "Canonical API/MCP env-file scripts were not used; equivalent direct Node commands with sanitized test-only environment and owned disposable PostgreSQL were used.",
+    "Original startup timeout and incorrect browser fixture URL are harness failures, not counted as product red/green evidence.",
+    "Original final-browser-all was deliberately stopped for independent contrast finding and is not an acceptance gate.",
+    "Source-resolved items are based on current code and cited tests; no claim every historical exact scenario was newly reproduced.",
+    "QA047 prevents future overwrite regression; no bulk repair of historically inconsistent stored contact dates. Existing legacy list/detail health may still differ until data is reconciled.",
+    "final-browser-reviewed and final-browser-qa049 were interrupted and are not acceptance passes; the latter had no result and no remaining runner/listener before a fresh named run.",
+    "The browser gate uses demo data and request mocks; optional pro/status requests can log refusal from the deliberately absent local API. API behavior is checked separately with the disposable PostgreSQL."
+  ],
+  "lessons": [
+    "Check every warning state against its actual row background in both themes, not only the clean warning row.",
+    "Verify active route syntax and request readiness before attributing a harness failure to product code.",
+    "Preserve newer explicit contact timestamps when deriving detail health, even with the first historical interaction."
+  ],
+  "instructionChangesProposed": [],
+  "discovered": [
+    {
+      "id": "QA-049",
+      "status": "VERIFIED_FIXED",
+      "severity": "P2",
+      "origin": "Independent final evidence review of generated CSV screenshots, beyond original48 IDs",
+      "summary": "CSV dark-theme card labels/counts and duplicate/error row text used mismatched foregrounds and pale fixed surfaces. Pair existing adaptive semantic colors inside component only.",
+      "evidence": [
+        "apps/web/src/components/ImportCsvModal.tsx",
+        "apps/web/e2e/qa-backlog-import.spec.ts",
+        "red-qa049-existing-dark-contrast-result.json",
+        "green-qa049-paired-surfaces-result.json",
+        "qa049-contrast-observations.json",
+        "final-browser-qa049-resumed-report.json"
+      ],
+      "scope": "No global CSS, parser, DTO, import policy or counts changed."
+    }
+  ],
+  "finalBrowserExpected": 315,
+  "qa049FocusedEvidence": {
+    "artifactRoot": "F:/Temp/jobtrack-qa-backlog-20261201",
+    "files": [
+      "green-qa049-paired-surfaces-result.json",
+      "green-qa049-paired-surfaces-report.json",
+      "qa049-contrast-observations.json",
+      "qa049-preview-390-light.png",
+      "qa049-preview-390-dark.png",
+      "qa049-preview-1440-light.png",
+      "qa049-preview-1440-dark.png"
+    ],
+    "measuredTargets": 28,
+    "threshold": 4.5
+  },
+  "totalPassedTests": 1110,
+  "finalGateValidation": {
+    "state": "ROOT_VALIDATED_PENDING_FINAL_INDEPENDENT_ACCEPTANCE",
+    "sourceDigest": "5b758fe7f82bca12cea7319b7c36071c115257e190cbc2e11e9a87743e86e74a",
+    "sourceFiles": 13,
+    "protectedFilesVerified": 12,
+    "globalCssUntouched": true,
+    "componentChecks": {
+      "api": {
+        "count": 396,
+        "resultFile": "final-api-all-result.json",
+        "resultSha256": "4c57b8627599334eb81f4b86f6ee9085036a60a5b485cec1075114ecead65e25",
+        "logFile": "final-api-all.log",
+        "logSha256": "9bb20feff15367bf19dfba68611a3f2d427a9894a8ad9f444da37758ab2db74d"
+      },
+      "contract": {
+        "count": 128,
+        "resultFile": "final-contract-result.json",
+        "resultSha256": "2fcf9e1e938858f0f9ea17d7b0d8473b096e6f9f0f4a7fd6b59bfb6dc6836bd9",
+        "logFile": "final-contract.log",
+        "logSha256": "1a7cb389531261962a2760ba580285877b062255e953e9980ed8d2864d57b894"
+      },
+      "mcp": {
+        "count": 5,
+        "resultFile": "final-mcp-result.json",
+        "resultSha256": "770dc9e60b0c25211130c6f51007f556af02da894967433aa6033091be63ca51",
+        "logFile": "final-mcp.log",
+        "logSha256": "15ed90b49fbc1907ca07fe9d0732b486eba5fd8377985895370f249a4cd9932c"
+      },
+      "extension": {
+        "count": 17,
+        "resultFile": "final-extension-result.json",
+        "resultSha256": "9515b82bf751c217fa0a09a7810450e67ade6c27cc24c2d4c0d1bf9ca6c69c1e",
+        "logFile": "final-extension.log",
+        "logSha256": "036eedd379aa61dad8a6a11758731e483ff4246d164b17d41f4b36e81eb2579c"
+      },
+      "web": {
+        "count": 246,
+        "resultFile": "final-web-unit-qa049-result.json",
+        "resultSha256": "3a36e67f8fa9532702873386d8fbea898e30d39194ce99ff9b3c982f51152a7c",
+        "logFile": "final-web-unit-qa049.log",
+        "logSha256": "691e936318dd9c060f46f57fb6e88105bc0ba9bd48c66c7d13d91729b4495d5a"
+      },
+      "agentLoop": {
+        "count": 3,
+        "resultFile": "final-agent-loop-result.json",
+        "resultSha256": "a3b450ec92f03fe3b1f07ca9d3718c1711ac3869aa59de2c1be2736aa46f7876",
+        "logFile": "final-agent-loop.log",
+        "logSha256": "9f1a702d262d4295534bd533081336c7e604544ddb22b996f853246d0d5966c7"
+      }
+    },
+    "componentTests": 795,
+    "browser": {
+      "name": "final-browser-qa049-resumed",
+      "result": {
+        "name": "final-browser-qa049-resumed",
+        "kind": "e2e",
+        "exit": 0,
+        "signal": null,
+        "durationMs": 647633
+      },
+      "stats": {
+        "startTime": "2026-12-01T16:07:12.627Z",
+        "duration": 646230.0660000001,
+        "expected": 315,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "distinctCases": 315,
+      "baselineCases": 303,
+      "addedCases": 12,
+      "missingPriorCases": 0,
+      "specFiles": 33,
+      "workers": 1,
+      "retries": 0,
+      "resultSha256": "7803b836f5ae01595ebf652d64a6fac4db8e6d99e579d63b487eb3a8db19120a",
+      "reportSha256": "bfc51bd1022613b78f4e9bdb4b482948daf7e2abba3eef13958ee031bfefacd1",
+      "logSha256": "152368cfc2aef47945e2494d02ffc2199fd61cb5fc293f07ea8ad55d90d197e3",
+      "newCases": [
+        {
+          "file": "qa-backlog-import.spec.ts",
+          "title": "QA048 visible CSV warnings coexist with duplicate and error rows at 390 light"
+        },
+        {
+          "file": "qa-backlog-import.spec.ts",
+          "title": "QA048 visible CSV warnings coexist with duplicate and error rows at 390 dark"
+        },
+        {
+          "file": "qa-backlog-import.spec.ts",
+          "title": "QA048 visible CSV warnings coexist with duplicate and error rows at 1440 light"
+        },
+        {
+          "file": "qa-backlog-import.spec.ts",
+          "title": "QA048 visible CSV warnings coexist with duplicate and error rows at 1440 dark"
+        },
+        {
+          "file": "qa-backlog-import.spec.ts",
+          "title": "QA049 CSV card and duplicate-error body contrast at 390 light"
+        },
+        {
+          "file": "qa-backlog-import.spec.ts",
+          "title": "QA049 CSV card and duplicate-error body contrast at 390 dark"
+        },
+        {
+          "file": "qa-backlog-import.spec.ts",
+          "title": "QA049 CSV card and duplicate-error body contrast at 1440 light"
+        },
+        {
+          "file": "qa-backlog-import.spec.ts",
+          "title": "QA049 CSV card and duplicate-error body contrast at 1440 dark"
+        },
+        {
+          "file": "qa-backlog-layout.spec.ts",
+          "title": "QA004 21-application fixture has unclipped labels pinned, on hover and with keyboard expansion"
+        },
+        {
+          "file": "qa-backlog-lifecycle.spec.ts",
+          "title": "QA002 edit form disables illegal transition and preserves notes-only state"
+        },
+        {
+          "file": "qa-backlog-lifecycle.spec.ts",
+          "title": "QA002 Rejected form reopening requires confirmation and cancel keeps original"
+        },
+        {
+          "file": "qa-backlog-lifecycle.spec.ts",
+          "title": "QA002 Withdrawn form reopening requires confirmation and cancel keeps original"
+        }
+      ]
+    },
+    "builds": [
+      {
+        "name": "final-api-build",
+        "resultFile": "final-api-build-result.json",
+        "resultSha256": "7e6dcb3a7d94fd7fab21c3dacf8db1270e472a9ad8bb1b1656c7b81ad7c2a66b",
+        "logFile": "final-api-build.log",
+        "logSha256": "35066a516c909d5acd84bc28fefcb1b29434a45d0a2b2f803cb6d05faf2f320f"
+      },
+      {
+        "name": "final-mcp-build",
+        "resultFile": "final-mcp-build-result.json",
+        "resultSha256": "789ef85bf3177d8f2630ec0f40b8eca7c9049e2ce6587ac8b43b319241c54948",
+        "logFile": "final-mcp-build.log",
+        "logSha256": "6363daccfbc886afa5649afc89ef5fb8174492b7c0dc9aea73e2e02e83d0a947"
+      },
+      {
+        "name": "final-web-build-qa049",
+        "resultFile": "final-web-build-qa049-result.json",
+        "resultSha256": "af8189a51a33bb39eeaccc25df888d3e28ed14f7225bc659dce6c4e43f12a3fb",
+        "logFile": "final-web-build-qa049.log",
+        "logSha256": "5d52c798bce8b81d7f64e492264db01e96a62e2f4da6a473a8ed356d73017467"
+      },
+      {
+        "name": "final-architecture",
+        "resultFile": "final-architecture-result.json",
+        "resultSha256": "2366d34795e954e65a9ed12953e9e2771013ddbde3443e2bfff22513ca02ed3a",
+        "logFile": "final-architecture.log",
+        "logSha256": "3e3191ecafc5697e6e2045899675ba4679dc986cb95b4e3b044a1bac8a6c3d73"
+      }
+    ],
+    "totalPassedTests": 1110,
+    "ownedDatabaseRemoved": true,
+    "interruptedRunsExcluded": [
+      "final-browser-all",
+      "final-browser-reviewed",
+      "final-browser-qa049"
+    ]
+  },
+  "sourceCommit": {
+    "head": "441a8ebc40b409d60b00e2cd73aaff486cf482d6",
+    "parent": "9c4398f76c945d781645662457d8cf851a97b052",
+    "branch": "fix/qa-backlog-reconcile-20261201",
+    "sourceDigest": "5b758fe7f82bca12cea7319b7c36071c115257e190cbc2e11e9a87743e86e74a",
+    "paths": [
+      "apps/api/src/qa-backlog-regression.test.ts",
+      "apps/api/src/services/contact-service.ts",
+      "apps/api/src/services/jobtrack-service.ts",
+      "apps/web/e2e/qa-backlog-import.spec.ts",
+      "apps/web/e2e/qa-backlog-layout.spec.ts",
+      "apps/web/e2e/qa-backlog-lifecycle.spec.ts",
+      "apps/web/src/bulk-timeline.test.ts",
+      "apps/web/src/components/ImportCsvModal.tsx",
+      "apps/web/src/components/PasswordSecurityModal.tsx",
+      "apps/web/src/components/forms.tsx",
+      "apps/web/src/contact.test.ts",
+      "apps/web/src/repositories/applications.ts",
+      "apps/web/src/repositories/contacts.ts"
+    ],
+    "localOnly": true,
+    "pushAttempted": false,
+    "normalHooks": true
+  },
+  "delivery": {
+    "localOnly": true,
+    "pushAttempted": false,
+    "deployAttempted": false,
+    "normalHooks": true,
+    "codeCommit": "441a8ebc40b409d60b00e2cd73aaff486cf482d6",
+    "docsCommit": "Commit containing this report; see Git history."
+  }
+}

@@ -1,0 +1,601 @@
+{
+  "schemaVersion": 1,
+  "baseline": {
+    "head": "e5fab5380546796a52d32500bb2d4b2ea0d0ae13",
+    "branch": "fix/qa-backlog-reconcile-20261201",
+    "codeParent": "7eacb000eb178ebca4889cdf5a5274cf6f015950"
+  },
+  "status": "verification-complete-source-fix-not-deployed",
+  "source": {
+    "manifest": "source-manifest-v5.json",
+    "digest": "d83b14a91e99934a4b1486536181cc421c553208996b334f2de51dc6dd6497fb",
+    "exportedEntries": 381,
+    "changedPaths": [
+      "apps/web/e2e/baseline.spec.ts",
+      "apps/web/src/jobtrack.css",
+      "apps/web/e2e/company-salary-table.spec.ts"
+    ],
+    "apiEquivalentEntries": 180,
+    "apiDigest": "f142235ceff1e2bc8b8705a7be1b3a2c73d2b924fde71e97b99a0301aa4de000",
+    "files": [
+      {
+        "path": "apps/web/e2e/baseline.spec.ts",
+        "rawSha256": "884c4a3a59e373786e7ec454564de84d1247d87061f4884fabf952e86c458311",
+        "lfSha256": "884c4a3a59e373786e7ec454564de84d1247d87061f4884fabf952e86c458311"
+      },
+      {
+        "path": "apps/web/src/jobtrack.css",
+        "rawSha256": "94c55d71e9c7b2055a66c7076ad7eef2929cd724104aafb859f3bf35267419a6",
+        "lfSha256": "62e3dc893ffa56ccfcb3658fd7ce634f20c360edc219531e4a81105ae985350d"
+      },
+      {
+        "path": "apps/web/e2e/company-salary-table.spec.ts",
+        "rawSha256": "dc59c7e533947da32ec8fc19e16ccf9a4fa191f7690346373a30e356c6e3b852",
+        "lfSha256": "dc59c7e533947da32ec8fc19e16ccf9a4fa191f7690346373a30e356c6e3b852"
+      }
+    ]
+  },
+  "knownCompleted": {
+    "api": {
+      "tests": 396,
+      "passed": 396,
+      "failed": 0,
+      "skipped": 0,
+      "receipt": "fresh-api-full-result.json"
+    },
+    "chrome": {
+      "actualBrowser": true,
+      "fixtureHydration": true,
+      "receipt": "chrome-render-receipt.json"
+    },
+    "webUnit": {
+      "files": 34,
+      "tests": 284,
+      "passed": 284,
+      "receipt": "final-web-unit-result.json"
+    },
+    "builds": {
+      "apiReceipt": "api-build-result.json",
+      "productionWebReceipt": "final-web-build-result.json"
+    },
+    "focused": {
+      "baseline": 5,
+      "company": 4,
+      "overlapWithFullSuite": true
+    },
+    "salary": {
+      "cases": 8,
+      "tableProbes": 80,
+      "buttonStateProbes": 16,
+      "incompleteOccurrences": 6,
+      "renderedRows": 102,
+      "minRatio": 5.421555966059987,
+      "receipt": "salary-final-rendered-inventory.json"
+    },
+    "reminder": {
+      "assertedBehaviors": 4,
+      "fixtures": 3,
+      "externalFetchAttempts": 0,
+      "realMailDelivered": false,
+      "receipt": "reminder-extra-accepted.json"
+    },
+    "cleanup": {
+      "containersRemoved": 1,
+      "networksRemoved": 1,
+      "receipt": "cleanup-result.json",
+      "stop": "Graceful stop requested with15s grace; cleanExit0 required before nonforce/no-volume delete",
+      "imagePrune": false,
+      "volumeRemoval": false
+    }
+  },
+  "newFinding": {
+    "id": "QA-052",
+    "severity": "P2",
+    "scope": "Company lookup button in dark mode",
+    "observedRatio": 2.51,
+    "minimum": 4.5,
+    "affectedWidths": [
+      320,
+      390,
+      768,
+      1440
+    ],
+    "fix": "Scoped existing semantic primary/text/hover token pair for .company-search-row .btn-primary",
+    "status": "fixed and verified in isolated source candidate; operational web not redeployed by this verification task",
+    "finalNormalDark": 6.08611422704119,
+    "finalHoverDark": 7.808939352383715,
+    "sourceDigest": "d83b14a91e99934a4b1486536181cc421c553208996b334f2de51dc6dd6497fb"
+  },
+  "priorRunHistory": {
+    "interrupted": [
+      "api-full.log",
+      "browser-v2-full.log"
+    ],
+    "completedBeforeColorFix": {
+      "browserCases": 384,
+      "pass": true,
+      "report": "browser-fresh-report.json"
+    },
+    "supplementalBeforeColorFix": {
+      "cases": 8,
+      "passed": 4,
+      "failed": 4,
+      "report": "salary-contrast-report.json"
+    },
+    "harnessCorrections": [
+      "Missing tracked offline axe fixture restored to export before discovery",
+      "Occupied64368 refused without touching owner, selected free port",
+      "Local gate script parse error before gate execution corrected",
+      "First web build NODE_ENV=test retained as diagnostic; final build explicitlyproduction",
+      "PG inet textual/32 peer formatting corrected before any fixtures"
+    ]
+  },
+  "reviews": [
+    {
+      "agent": "/root/verification_baseline_independent_review",
+      "verdict": "PASS",
+      "scope": "Baseline two-line test repair"
+    },
+    {
+      "agent": "/root/verification_contrast_independent_review",
+      "verdict": "PASS",
+      "scope": "Scoped contrast CSS and permanent dark regression"
+    },
+    {
+      "agent": "/root/verification_isolation_independent_review",
+      "verdict": "PASS",
+      "scope": "Conditional owned-resource cleanup and API/Chrome/reminder evidence"
+    }
+  ],
+  "boundaries": [
+    "Full browser suite uses demo repositories and an isolated503 API fallback; production authenticated browser roundtrip not asserted",
+    "API authentication/session/payment/reminder flows use localHTTP and syntheticDB; no liveGoogleOAuth,PayOS/bank settlement,or externalmail delivery",
+    "The36 snapshot cases are capture smokes,not pixelbaseline comparison",
+    "Accessibility evidence covers recordedstates,widths,themes,Chromium and configuredWCAGtags;no universalaccessibility or zero-defectclaim",
+    "No production deployment is performed in thisverificationtask;QA052 web rollout remains separate",
+    "Preexisting.gitignore and unrelateduntrackedfiles excluded fromdelivery"
+  ],
+  "createdAt": "2026-12-02T10:27:51.525Z",
+  "browser": {
+    "files": 39,
+    "uniqueCases": 386,
+    "passed": 386,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "retries": 0,
+    "stats": {
+      "startTime": "2026-12-02T10:09:26.061Z",
+      "duration": 919475.144,
+      "expected": 386,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "receipt": "browser-final-full-result.json",
+    "report": "browser-final-report.json"
+  },
+  "accessibility": {
+    "g7": {
+      "reports": 68,
+      "rawViolationRules": 0,
+      "rawIncompleteRules": 16,
+      "rawIncompleteNodes": 57,
+      "contrastClosures": 69,
+      "closurePass": 69,
+      "closureUnresolved": 0
+    },
+    "incompleteRuleNodes": {
+      "color-contrast": 57
+    },
+    "rawAdditionalAxeDocuments": 10,
+    "textareaCompanionCases": 6,
+    "mobileKeyboardAttachmentCount": 8,
+    "salary": {
+      "cases": 8,
+      "tableProbes": 80,
+      "buttonStateProbes": 16,
+      "incompleteOccurrences": 6,
+      "renderedRows": 102,
+      "minRatio": 5.421555966059987,
+      "receipt": "salary-final-rendered-inventory.json"
+    },
+    "universalCertification": false
+  },
+  "preservation": {
+    "explicitReadOnly": true,
+    "before": "2026-12-02T08:34:45.025Z",
+    "after": "2026-12-02T10:19:28.686Z",
+    "publicTables": 43,
+    "migrations": 18,
+    "columns": 430,
+    "fingerprint": "f681db827459807f51b4798511d1c531d919ec9db1f51f0a82e5bee9d19964ae",
+    "dataMatches": true,
+    "servicesMatch": true,
+    "proxy": [
+      {
+        "path": "/api/health",
+        "status": 200
+      },
+      {
+        "path": "/api/ready",
+        "status": 200
+      }
+    ],
+    "gitignoreSha256": "f7d0cff6659c71ad8ab46002f90775e2312750783ceeff8594cbcb7f863dad75",
+    "ownedPortsClosed": true
+  },
+  "artifactBindings": [
+    {
+      "path": "F:/Temp/jobtrack-full-release-20261202/data-snapshot.mjs",
+      "sha256": "9935a95af79121c284f675f381e642efd4464389276912af8ad180b251aa6958"
+    },
+    {
+      "path": "F:/Temp/jobtrack-full-release-20261202/release-lib.mjs",
+      "sha256": "7f0250ce1a9c868d20f0b5bb91e554adc43bd6cf6d19a2280ad358fb8d4494f8"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/active-runs-source-seal.json",
+      "sha256": "ad2faec2649a6bc1cbccdbc4836085ee009ba96516ddc1fb24484fc6c4d1967d"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/api-build-result.json",
+      "sha256": "bda82a891a571616827086b406af649728a4598a682ca79720042c3d8a58338b"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/api-build.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/api-full.log",
+      "sha256": "5224048004d6b8abd1c36afa7888df7298ecd98d4fe78852f32a9b2deea83268"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/api-source-equivalence.json",
+      "sha256": "a16d81b393f1759cde4cb729f2bccc3061df6786b108781964469be4c0dc9cc4"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/baseline-independent-review.json",
+      "sha256": "b4e791ba3facaf8427e84aa18a2dc57c898986d47244124017e7af2588b62b18"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/baseline-test-proposal.json",
+      "sha256": "7c62bd48d02554e5a60839965e6b1e5c0caa68c70a13223460c865936080abd5"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/baseline.json",
+      "sha256": "fcfea6410e0329d2390834f0ede49e2ac9feb53dafdc98cdf1292e1e56da47bb"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/browser-final-a11y-attachments.json",
+      "sha256": "91b3d77ebddcea49a37580b25a95324253b652cf6c493a778b0e2ddb07b08e8c"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/browser-final-case-inventory.json",
+      "sha256": "fab9cea678c3751c86f9c112bc0bab63b9ac7d6f539dc600b9e324e4b33418df"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/browser-final-company-result.json",
+      "sha256": "c6ef68b3e814c53f83822f0b9fed62c53892362db7e30c047dba6e1128caa77e"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/browser-final-company.log",
+      "sha256": "79a8b70fc1aa21ec272a13cde5e81e6eaffae67826ee25fbd5a3956f4abda418"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/browser-final-full-result.json",
+      "sha256": "b5cb847c77351046b8cd35cb9d79cc96beaf3288e80d5347fa86d94c88701215"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/browser-final-full.log",
+      "sha256": "437a38643f437bcfa392fa32eac02047fa150e961c02f56fb884cbe44a86622d"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/browser-final-report.json",
+      "sha256": "2a42c54bc524a574e8e65168af21a4c45dbad25a20302e973efb23bacd62534b"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/browser-fresh-baseline-result.json",
+      "sha256": "618ca31eddfa6425390d1620c447569bab1a127bb9f9f293c32ce687ea10a761"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/browser-fresh-baseline.log",
+      "sha256": "32a5c5d1059699cc04f3ceb0ce62d09889083824afa118373143e551bf878bb4"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/browser-fresh-case-inventory.json",
+      "sha256": "ea8557bfc6dedef86c9591cb5ccc48e59bca4d4ca57af939482b7937fea15686"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/browser-fresh-full-result.json",
+      "sha256": "6215424ab8f9d702115c278d1a200390a7c9b4bd0fe24607cf8285a4ebca1098"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/browser-fresh-full.log",
+      "sha256": "76e29066b1f0acbac2071a82f2414a419ea195737d9de3120a74eb2ec9311dea"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/browser-fresh-report.json",
+      "sha256": "fdfcd2fed53fe7f59d56e569359343940062c7f528d08566dfce91294b9717c7"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/browser-v2-full.log",
+      "sha256": "9a7fe0b967e326d23b37d3280ca90e89477a02c6df168f8d8970d37bd2677e00"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/button-contrast-proposal.json",
+      "sha256": "065dd5617642da754fbe205d425542caa8a0b744587633c20cca6a057b68101b"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/capture-operational-baseline.mjs",
+      "sha256": "33fe7ce0b4dffcef1179a3274a33d3af18fb9f54b6654fa105aa897973163fc9"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/chrome-render-receipt.json",
+      "sha256": "c0b5765fe843d03567cd5d96702b3ce2e5d03587962d820cbe107090db77309b"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/chrome-render-result.json",
+      "sha256": "91b6141b05594e8a80fdd97596af47830a7c0805fba968b6289b68eac3de88aa"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/chrome-render-smoke.mjs",
+      "sha256": "00a245803bfc99bfe0a218c861c5635f78bb7402edf123c245bc8cb1487d8511"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/chrome-render.log",
+      "sha256": "8e472f6d5a0deb90bb27ea8ccd05fda838610fdbdf59eb5381f136cc39cd1606"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/cleanup-intent.json",
+      "sha256": "786900a8c2b6cb48722124568bb4f3cda9a6a857b238e85fe69b3c8505c3df3e"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/cleanup-journal.jsonl",
+      "sha256": "0dc2c44a1e3526333177d5f168436f66e8d168284d518e60e052d9e21ca29964"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/cleanup-owned-test-db.mjs",
+      "sha256": "6b817313246a64dd1ae348f3925a6631b4f722a770dce9bce5215ce38bb2a5c6"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/cleanup-result.json",
+      "sha256": "95564b6af3fbbc9e94fe7c4baec2fa25513d52adb85b5c8d4a142b49f5647d0f"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/contrast-independent-review.json",
+      "sha256": "f1f35840133716606d591e15e725f30dd3959b7e980da02c3e2dea2aa4ad9191"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/coverage-matrix.json",
+      "sha256": "c87d973dea967e0b2c36274e3831d504107c0fc97bd7d711ee9306ee5b0877bd"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/database-created.json",
+      "sha256": "310c8c36938e46a973bc361ea4a1e19f968977b579b7b06bff4f4454f6db4af3"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/database-intent.json",
+      "sha256": "572e31dc650a44adf68c86632581ea6383b66a14978c3cf77b4d291ad8ec9e23"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/database-runtime.json",
+      "sha256": "b94d8bff5fdcddcbd150cd89a77aea4e2e3d94f00c55fad9536a27745a887101"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/final-source-verification.json",
+      "sha256": "4b00025b464e0ea8f83b2c144d2b4373adfd74e862604cbca660d9cf8c550ea7"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/final-web-build-result.json",
+      "sha256": "d25ff4ec88371d68adf3e422fc33814b18e40f7716f999e774062c44a4517311"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/final-web-build.log",
+      "sha256": "1c049565f878619a470f62c9d8d16d0a705552bf6232c7b1bd0ab50c2c7e1057"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/final-web-unit-result.json",
+      "sha256": "e14b75b67551f7717912c8459f15edb21270dd687bd0a004f6a34a9400fcb45f"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/final-web-unit.log",
+      "sha256": "db32e189b1453d1f5291d3c8954c5f221cafe73a1645bffd89730168a05c6130"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/fresh-api-full-result.json",
+      "sha256": "8595692fbc47f1b1be98b7651af45624409e5c63e487434525e899ca2c69589a"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/fresh-api-full.log",
+      "sha256": "078433e734ba1fdc0bc15faf9fb3e54e24410b27346068120d6f895fbdeb4789"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/fresh-reminder-extra.log",
+      "sha256": "ca370cc692e7b65535cbff36b8afa34746b0e430ed75e22286aea1690551d611"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/g7-final-artifact-bindings.json",
+      "sha256": "a0dbe8c4becc9f47172202b72815a3238efc500d8f7feb2301d99e26fd7fd4ac"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/g7-final-raw-a11y-inventory.json",
+      "sha256": "415ab1290b0ed8a71d88b69f9cb147a5e669f3ff49e39508097c63131ed66561"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/interrupted-runs.json",
+      "sha256": "5a89c1705f6e2fbaf5b2ebdc5758113d5f46d2d2f4de0aada029217aa8aea2d6"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/isolation-independent-review.json",
+      "sha256": "cd2d4058bba17c6664befd1a20ada93edb7299155f2b8073557c7f81b4513d0f"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/local-gates-harness-diagnostic.json",
+      "sha256": "10c7cedd78133a6c45b90b37c75d1eebde4e8794ef1477040fbc026d5f97f864"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/migrate-suite-result.json",
+      "sha256": "a014c9f8c5b284abb35bcbff2d8a58a64d725a620f2f2d1af2ec2d3b5fe1c30c"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/network-created.json",
+      "sha256": "e3b6298d79d61278b2a80d40f2bd0981227124797f1f31b31a6759c597cb46fc"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/operational-after.json",
+      "sha256": "63bd84cf950c3e094361dbebf2ac1c023e82c8902a37fa43bfbd0e2ced65e426"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/operational-before.json",
+      "sha256": "24a775e70c50b2437d3d1f4bdb7d1be99ebb54fed0a248d4e5ce7a5f62aad5a2"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/owned-ports-closed.json",
+      "sha256": "bcf33402802d9cd6d6468819c9fa35041a8d2e4d43ecf32992b7a935c41154bb"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/playwright.final.config.mjs",
+      "sha256": "913a3649b3fb43870e31b108122e4db85ab92035d518a2ada969be9a87761682"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/playwright.salary-final.config.mjs",
+      "sha256": "88ea13988bb1a6a65cb027a748dae3bb0282bc74486009bdfb1e8c02ac772981"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/production-web-build-result.json",
+      "sha256": "41f22c6bd244aa20c2748da49d0fd4bf76f26a751f5a34cfbacb6d4fc608331b"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/production-web-build.log",
+      "sha256": "bbfb4467c6f7d242a224ecff932c3068fe58a89ab9e8dedbda7ea298a36c3275"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/qa052-finding.json",
+      "sha256": "72b37136fb6e25effc809f17787c15b5643073172e1495242ecbaed167cff8a0"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/reminder-extra-accepted.json",
+      "sha256": "ee7f60a39f273b5f22345141778e35b3abc967f4d75ad021d1754ba271915451"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/reminder-extra-v2.mjs",
+      "sha256": "b7f9a450292bf651332f497f0b562911c1b78e33d4e53919ff66f901cb8661ca"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/reminder-peer-diagnostic.json",
+      "sha256": "7ecddd1a8dc016011cca619e6f5f17c4943ea8cb0e1ccee93a2e22a5c04b6617"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/run-api-fresh.mjs",
+      "sha256": "f1c71224fddf3d8f8d5c0fafb6e6192d65f52a5322fe397a5a3e09cf5a0273d4"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/run-browser-final.mjs",
+      "sha256": "d7b17f0e4c922a8e1326edec064d2fd704bd399a5afc0929eae7de853554a534"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/run-browser-fresh.mjs",
+      "sha256": "dd7facf143151ceaf3e957e61a24706081b95e801d2b4bd0f98d8c7a2d7a14e7"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/run-final-gates.mjs",
+      "sha256": "51583354608df9a86ff8cca056b5e12980de27bb2a6f79b5e7d962d9945fcc06"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/run-reminder-extra-v2.mjs",
+      "sha256": "63d3f9b3449de441d15f254f5e3c917163da6f757bae4b176de63241d0deb55a"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/run-salary-final.mjs",
+      "sha256": "df8e4fe4dcab87118a049acf09ba48bfcf7d53c5f260b2f51b9908d1379df510"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/salary-contrast-full-result.json",
+      "sha256": "b1ee4aba18d15305f01c3f10b6c3ae09811c4cdf86255ee0fc8dd062d8618f55"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/salary-contrast-full.log",
+      "sha256": "76b8823a38b4fa1e236edca668f81ad794d8994ef0e68f853fa16fccb5a69097"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/salary-contrast-report.json",
+      "sha256": "9a13cf05fc2fbe100d54a0d792cf2f280afd62f2cb09f44afaab1188091d45d1"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/salary-final-390-dark.png",
+      "sha256": "d831b86b10b85261f5376f071c0c3baffceac298a1ab0d551dda711df9fd6202"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/salary-final-full-result.json",
+      "sha256": "0d0ab40b3dec12be72e0f25b30223c3dff10b56f0c6814a2ef452f2a21fffe94"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/salary-final-full.log",
+      "sha256": "c604b27e19354d629c76e7be0a6f0aded17888802d16fe8d6018ffcac2a9704f"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/salary-final-rendered-inventory.json",
+      "sha256": "eb3366e30adf1bce91b06b20bb98cffb417eabc7592a5de7e97334eb70724db2"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/salary-final-report.json",
+      "sha256": "69624a56ec952ce1e71c1b059c7aa35c83bc448bb027ab7461a98d5c8ed5134f"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/source-manifest-v3.json",
+      "sha256": "2bec09163cb42bd38e75c0eb0e65e748e8967c8790192cf35359158e3d2582fd"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/source-manifest-v4.json",
+      "sha256": "2833cd2dbe4fcb58903c52e450eec28017d1b05a94ca18a73a133eb341271991"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/source-manifest-v5.json",
+      "sha256": "48728f65d81a133abdd5b5be6bcffa55dd8226ae4ed9a3c970e89688e0b7462c"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/supplemental-final/company-salary-rendered-contrast.spec.mts",
+      "sha256": "b9df17595c072dc42ca879d6188acdb5677f95e75ccd84b32771c3234d715ead"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/verification-plan.json",
+      "sha256": "4952fc8e58f941d25867c7e454efa43afca60862536ebbc0623142e1f22d46f0"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/verified-reminder-extra-result.json",
+      "sha256": "60a237e918724758765dad6d6c2fe4b3f209451418923d92af589690b3ad0e25"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/verified-reminder-extra.log",
+      "sha256": "93a51f63f3e7ba13ad06d091cbcac400f173d775eff452f6c1894000d904cd7a"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/verify-operational-after.mjs",
+      "sha256": "0b880ebd59546e1baf3d862e0987546190bf7e19528c90212650f6efd18ef857"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/vite.final.config.mjs",
+      "sha256": "08817c3bdedc5aa4d8338b48f1427ae8218ff0e0382f380a4ed8ac33f71aab06"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/vite.salary-final.config.mjs",
+      "sha256": "14be125947483e69845dacd46ae81e22d1f401323e9185ce70ae8ed183edd218"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/web-build-result.json",
+      "sha256": "f9c8fc06fe5bef6d383ce82ac4a188631f525f40169404ecc7cc205b12ea0ac4"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/web-build.log",
+      "sha256": "8328a31e57c391be02415be844c9ed3023039539eb399beb7ae4adca4459da93"
+    }
+  ],
+  "evidenceDigest": "5c59d160b8d71300990818a0f02c57941ca30c9ba555f9e89650e5ec2cd942d2",
+  "deployment": {
+    "performed": false,
+    "qa052WebRollout": "pending separate controlled rollout",
+    "operationalRuntimeUnchanged": true
+  },
+  "measurementCommit": "Local commit SHA is recorded separately in the delivery receipt; no push"
+}

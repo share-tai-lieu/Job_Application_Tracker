@@ -1,5 +1,11 @@
 # QA Backlog — JobTrack
 
+## Đóng các khoảng trống kiểm chứng —2026-12-02
+
+[Báo cáo kiểm chứng mới](VERIFICATION-CLOSURE-20261202.md): full browser **386/386 PASS**,39 file,0 skip/0 flaky/0 retry; API **396/396 PASS**,0 skip; Web unit284, build API/Web production, Chrome thật và4 hành vi reminder synthetic đạt. G7 giữ đủ raw incomplete và69 rendered closure PASS; salary companion8 ca/102 lượt đo đạt. Snapshot43 bảng/18 migration/430 cột và hai container vận hành không đổi.
+
+**QA-052 (P2): nút tra cứu công ty dark2.51:1 đã sửa tại source**, nay6.09/7.81 ở thường/hover, có regression light/dark. **Chưa triển khai bản sửa Web vào container**; đây là việc phát hành riêng, không phải bằng chứng lỗi đã hết ở runtime. Baseline selector Kanban đã sửa và test sidebar fixme đã bật, giữ nguyên assertion. Không kết luận toàn dự án0 lỗi hoặc accessibility toàn diện. Các mục dưới đây là lịch sử theo từng mốc.
+
 ## Full Web/API runtime đã phát hành — 2026-12-02
 
 [Hai phần cuối đã hoàn tất](FULL-RUNTIME-RELEASE-20261202.md): Web/API được build đầy đủ từ HEAD `7eacb000eb178ebca4889cdf5a5274cf6f015950` và triển khai thành công sau review độc lập; câu plan còn ghi8 khoản nợ mở đã sửa. API395 pass/0 fail/1 skip (Chrome vắng mặt), Web unit284 pass;20 test rollback/settings và7 test endpoint đạt.126 asset khớp hash; dữ liệu/schema43 bảng,18 migration,430 cột không đổi,stale contacts0. Hai container cũ đã gỡ, hai image rollback còn ghim;9 container test và mạng test riêng đã dọn. Lượt triển khai đầu có sự cố guard endpoint và đã khôi phục, được ghi đầy đủ trong báo cáo; lượt thứ hai và kiểm tra cuối đạt. Không kết luận toàn dự án0 lỗi hoặc accessibility toàn diện. Các mục bên dưới giữ lịch sử theo từng mốc.

@@ -1,8 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { injectAxe } from './support/axe';
 
-for (const populated of [false, true]) {
-  test('company benchmark table has valid data semantics when ' + (populated ? 'populated' : 'empty'), async ({ page }, info) => {
+for (const colorScheme of ['light', 'dark'] as const) for (const populated of [false, true]) {
+  test('company benchmark table has valid data semantics when ' + (populated ? 'populated' : 'empty') + ' in ' + colorScheme, async ({ page }, info) => {
+    await page.emulateMedia({ colorScheme });
     await page.route('**/api/pro/**', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ isPro: false }) }));
     await page.goto('/#dashboard');
     await page.evaluate(async populated => {

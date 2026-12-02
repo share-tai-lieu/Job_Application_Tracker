@@ -31,7 +31,7 @@ async function enterDemo(page: Page) {
 }
 
 test.describe('G0-4 e2e — baseline behaviour', () => {
-  test.fixme('1. sidebar labels are visible and not clipped', async ({ page }) => {
+  test('1. sidebar labels are visible and not clipped', async ({ page }) => {
     await enterDemo(page);
 
     const nav = page.locator('aside.sidebar nav');
@@ -93,7 +93,7 @@ test.describe('G0-4 e2e — baseline behaviour', () => {
       await page.waitForTimeout(800);
     }
 
-    const laneTitles = page.locator('.lane-heading strong');
+    const laneTitles = page.getByRole('region', { name: /^Pipeline năm trạng thái tự nhiên/ }).getByRole('heading', { level: 2 });
     const laneCount = await laneTitles.count();
     expect(laneCount, 'no kanban lanes rendered').toBeGreaterThanOrEqual(4);
 

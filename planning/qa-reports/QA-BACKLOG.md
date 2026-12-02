@@ -1,6 +1,12 @@
 # QA Backlog — JobTrack
 
-## Đối soát hiện hành —2026-12-02
+## Phục hồi QA-047 —2026-12-02
+
+Đã tìm được nguồn PostgreSQL mà API đang kết nối, audit17 liên hệ/14 tương tác thuộc2 owner scopes và phục hồi đúng2 ngày liên hệ bị cũ. Kết nối mới kiểm tra lại:0 candidate/0 quarantine; các trường khác và toàn bộ tương tác giữ nguyên. Xem [báo cáo phục hồi lịch sử](QA047-HISTORICAL-RECOVERY-20261202.md).
+
+Phần dữ liệu lịch sử đã hoàn thành trong snapshot đã audit. Container API hiện tại vẫn chứa mã ghi đè cũ; bản sửa phòng tái phát đã có trong repository nhưng chưa được phát hành vào container đó. Không đánh dấu QA-047 đóng ở mọi môi trường, không kết luận toàn dự án0 lỗi.
+
+## Kiểm chứng code trước phục hồi —2026-12-02 (snapshot lịch sử)
 
 Đợt kiểm chứng bổ sung hiện hành: [FOLLOWTHROUGH-VALIDATION-20261202.md](FOLLOWTHROUGH-VALIDATION-20261202.md). Guard CSS đã củng cố; API396 chạy mới, web unit284, build API/web và architecture đạt.343 ca browser duy nhất được đối soát bằng342 ca thành công của lượt đầy đủ +5 focused calibration, trừ4 ca trùng; không gọi lượt đầy đủ ban đầu là PASS. Hai finding mới QA-050 (hai nhóm điều khiển có tên thiếu role) và QA-051 (bảng benchmark rỗng) đã sửa và kiểm chứng.
 

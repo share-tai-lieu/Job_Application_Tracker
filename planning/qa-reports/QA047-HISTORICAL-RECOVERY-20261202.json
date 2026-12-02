@@ -1,0 +1,118 @@
+{
+  "date": "2026-12-02",
+  "baseline": "1d9aeb31a0ffa56cea2f2c83d6b461c3d074e3f5",
+  "issue": "QA-047",
+  "historicalRecoveryStatus": "completed-for-identified-source-and-audited-snapshot",
+  "deploymentPreventionStatus": "pending-release-of-existing-source-fix",
+  "sourceDiscovery": {
+    "method": "Followed the running JobTrack API container actual PostgreSQL endpoint; no source-default inference or dotenv/backup/browser credential access",
+    "activeSource": "API-connected Supabase PostgreSQL",
+    "localCompose": {
+      "contacts": 0,
+      "interactions": 0,
+      "stale": 0
+    },
+    "localDev": {
+      "crmTablesPresent": false
+    },
+    "coverage": "Both owner scopes and all17contacts/14interactions in identified active source; does not include unknown browser origins, unprovided exports or other deployments"
+  },
+  "before": {
+    "contacts": 17,
+    "interactions": 14,
+    "ownerScopes": 2,
+    "staleCandidates": 2,
+    "quarantined": 0,
+    "invalidDates": 0,
+    "ownerMismatches": 0,
+    "orphaned": 0
+  },
+  "execution": {
+    "applied": true,
+    "updatedRows": 2,
+    "completedOwnerScopes": 2,
+    "onlyChangedColumn": "last_contacted_at",
+    "separateOwnerTransactions": true,
+    "repeated": false,
+    "originalBeforeImagesStoredPrivately": true,
+    "compareAndSwapAndHistoryValidation": true,
+    "validatedImmediateForeignKey": true,
+    "noUserDefinedContactOrInteractionTriggers": true
+  },
+  "after": {
+    "verifiedAt": "2026-12-02T04:39:43.372Z",
+    "separateNewReadOnlyConnection": true,
+    "contacts": 17,
+    "interactions": 14,
+    "ownerScopes": 2,
+    "staleCandidates": 0,
+    "quarantined": 0,
+    "allOtherContactFieldsIncludingUpdatedAtUnchanged": true,
+    "allInteractionsUnchanged": true,
+    "exactPlannedRowsOnly": true,
+    "completeExpectedPostSnapshotMatched": true
+  },
+  "datePolicy": {
+    "rule": "Maximum finite timestamp already stored for a same-owner contact interaction, preserving a later existing manual date",
+    "existingFutureInteractionPreserved": true,
+    "existingFutureInteractionDate": "2027-05-01",
+    "interactionDateEdited": false,
+    "businessValidityOfExistingFutureDateCertified": false
+  },
+  "sourceProtection": {
+    "applicationCodeChanged": false,
+    "sourceDigest": "0b3d4618e274127c496886a08bd14d56d2e2f3c0fd3b3675855205334ac0277a",
+    "adapterSha256": "7af8995eb62de90bcefb4c7486f19c03e67a160ca35a3e6981084f3aaf5ebb4d",
+    "preexistingGitignorePreserved": true,
+    "noMigrations": true,
+    "noAccountCreation": true,
+    "noProcessRestart": true,
+    "noPush": true,
+    "noDeploy": true
+  },
+  "recurrenceRisk": {
+    "deployedContainerSourceStillUnconditional": true,
+    "deployedSourceSha256": "2df7d4ce2731a208ab13393d0aee00de9384eeeacdb0239d2466c35a18d7ed82",
+    "sourceFixCommit": "441a8ebc40b409d60b00e2cd73aaff486cf482d6",
+    "requiresMaintainedRelease": true,
+    "wholeIssueClosedAcrossAllEnvironments": false
+  },
+  "validation": {
+    "actualReadOnlyAudit": true,
+    "actualApplyReceipt": true,
+    "actualFreshConnectionPostVerification": true,
+    "apiUnitBuildBrowserSuitesRerun": false,
+    "reason": "No application source changes; validates actual repair and preservation at data level. Prior suite results remain historical."
+  },
+  "review": {
+    "preApply": "PASS",
+    "reviewer": "/root/qa047_recovery_preapply_review",
+    "finalEvidenceAcceptance": "PASS",
+    "managedControllerReceipt": false,
+    "finalReviewer": "/root/qa047_recovery_final_evidence"
+  },
+  "privacy": {
+    "rawIdentifiersNamesEmailsNotesCredentialsCommitted": false,
+    "privateBeforeImagesAndRawReceiptsExcludedFromCommit": true
+  },
+  "artifactDirectory": "F:/Temp/jobtrack-qa047-recovery-20261202/",
+  "artifactSha256": {
+    "historical-provenance-review.json": "ad63d5735f15609f309aa0b01bd5068303700b6e9b6a7a3dae2009c6cbde06fc",
+    "runtime-discovery.json": "87a14e93882671069cbb6a822ec7dc8ae7a7bd2c7dcf182dd791f18dfd87b70a",
+    "storage-discovery.json": "228ea40682489729a582d443b067f7d804da38cd7785bb2f5d317e65a5b7f609",
+    "repair-scope-redacted.json": "8b0e5374d9b4555e314d75db762b056266917cf2ecdeb9e767cee60c84cffe5e",
+    "cloud-audit-summary.json": "4bb17ed20978c7b2d5cd87e75b355479fe2b088127754596de57f7860e35fb66",
+    "write-preflight.json": "c150bf9faa70015cb92a694532859ef8250f257e5c4a76cb795ddc8875d08485",
+    "recovery-independent-review.json": "cef502e82d67310dbfab8f745a6ad20eba6b564a2e2109a917d4fcf54cc4810a",
+    "apply-confirmed-history.mjs": "842af89bf5845fadba078a18a54ec424d1196a344d7c145a34a2c83656f7914e",
+    "recovery-apply-intent.json": "54b651bcc9a582ad3808d2d11571633ce61f20f3465738902e80911e2a52c63f",
+    "recovery-apply-summary.json": "f23acac9a2036a337a6c9f9685a1779f3dd0cb5e252ac85f8c957d6b870273b5",
+    "post-recovery-verification.json": "a18e7784fabdd9a051527a3f015c1e583b830d479ec796c71217282407440c14",
+    "deployed-prevention-state.json": "840b97adc101051b951121cba1e2fd646f70db94524a2c84304fc0c3ad0e2a35",
+    "cloud-readonly-audit.private.json": "0721494574016cc8802fc1ebe045bd8289f859b206e4c5aad4a263325d102cca",
+    "cloud-postverify.private.json": "7ed34178f6cb67d974dcb30b06df0a461d1faeda81424810f85927ef0482b0a4",
+    "recovery-apply-attempt.private.json": "3e749efb0ed89f6e43c363030fee50eb7fc24e446508728e5adfc83443921c69",
+    "final-independent-acceptance.json": "1c64b4dcd5cd3e809dc6cb9599a22bb97a318df9d34703567408c9861daa523e"
+  },
+  "zeroProjectDefectsClaim": false
+}

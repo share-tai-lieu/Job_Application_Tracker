@@ -1,5 +1,8 @@
 # Đối soát QA backlog JobTrack — 2026-12-01
 
+> Cập nhật2026-12-02:8 khoản nợ bảo trì của snapshot này đã được xử lý và kiểm chứng trong [MAINTENANCE-CLOSURE-20261202.md](MAINTENANCE-CLOSURE-20261202.md). Các số đếm/trạng thái bên dưới được giữ làm lịch sử ngày2026-12-01.
+
+
 Trạng thái: đã nghiệm thu đợt sửa lỗi; 8 khoản nợ bảo trì vẫn giữ mở.
 
 Baseline: `9c4398f76c945d781645662457d8cf851a97b052`. Nhánh: `fix/qa-backlog-reconcile-20261201`. Phạm vi là 48 ID lịch sử; không suy rộng thành cam kết phần mềm không còn lỗi.

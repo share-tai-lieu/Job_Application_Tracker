@@ -20,7 +20,7 @@ export default function Sidebar({
   const isActive = (href: string) => `#${routePage === 'f' ? `f/${routeId}` : routePage}` === href;
 
   return (
-    <aside className="sidebar" aria-label="Thanh điều hướng" data-rail={collapsed ? 'true' : 'false'}>
+    <aside className="sidebar" aria-label="Thanh điều hướng">
       <div className="sidebar-head">
         <Logo />
         <button

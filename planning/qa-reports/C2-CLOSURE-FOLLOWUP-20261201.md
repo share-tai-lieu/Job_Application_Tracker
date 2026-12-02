@@ -1,5 +1,8 @@
 # C2 — Cập nhật sau closure, 2026-12-01
 
+> Cập nhật2026-12-02:8 khoản nợ bảo trì của snapshot này đã được xử lý và kiểm chứng trong [MAINTENANCE-CLOSURE-20261202.md](MAINTENANCE-CLOSURE-20261202.md). Các số đếm/trạng thái bên dưới được giữ làm lịch sử ngày2026-12-01.
+
+
 Trạng thái: source và runtime đã được kiểm chứng trong phạm vi công bố; các giới hạn và nợ bảo trì bên dưới vẫn giữ nguyên.
 
 Baseline `b3d72f4617215833a4e349e55c50e0105543f9ca`. Source digest bản sửa: `7916ad067017855d2576a1435645a6dc5f3eead7750ffeaf286840b62ad17887` (3 file, SHA-256 trong JSON kèm theo). [Dữ liệu và bằng chứng](C2-CLOSURE-FOLLOWUP-20261201.json).

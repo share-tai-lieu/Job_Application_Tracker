@@ -1,0 +1,2588 @@
+{
+  "version": 1,
+  "baseline": "8d59b8fb829ad7d261b8334269a84664a21a627d",
+  "scope": [
+    "QA-014",
+    "QA-015",
+    "QA-027",
+    "QA-028",
+    "QA-031",
+    "QA-032",
+    "QA-033",
+    "QA-034"
+  ],
+  "retiredClasses": [
+    "pro-pill-badge",
+    "sidebar-group-label",
+    "sidebar-message",
+    "sidebar-rule",
+    "footer-dot",
+    "pipeline-open",
+    "account-summary",
+    "ats-results-view",
+    "ats-score-row",
+    "ats-score-badge",
+    "score-excellent",
+    "score-good",
+    "score-fair",
+    "score-low",
+    "ats-score-number",
+    "ats-score-unit",
+    "ats-fit-summary",
+    "ats-fit-label",
+    "ats-skills-breakdown",
+    "skills-column",
+    "skills-tags",
+    "skill-chip-matched",
+    "skill-chip-missing",
+    "skill-chip-empty",
+    "ats-recommendations-box",
+    "sidebar-trash-btn",
+    "radar-btn-scan",
+    "stat-card",
+    "stat-card-active",
+    "stat-card-header",
+    "stat-icon-upcoming",
+    "stat-icon-today",
+    "stat-icon-overdue",
+    "stat-icon-done",
+    "stat-label",
+    "stat-value",
+    "pipeline-card-select",
+    "offer-eval-modal-body",
+    "offer-header-card",
+    "offer-header-info",
+    "offer-badge-pill",
+    "offer-job-title",
+    "offer-company-name",
+    "offer-score-header-box",
+    "offer-score-circle",
+    "offer-score-num",
+    "offer-score-max",
+    "offer-grade-tag",
+    "offer-tabs-nav",
+    "offer-tab-btn",
+    "offer-tab-content",
+    "tc-hero-card",
+    "tc-hero-label",
+    "tc-hero-amount",
+    "tc-hero-period",
+    "tc-hero-sub",
+    "tc-bar-section",
+    "tc-bar-header",
+    "tc-progress-bar",
+    "tc-bar-guaranteed",
+    "tc-bar-variable",
+    "offer-inputs-grid",
+    "offer-field-card",
+    "offer-field-label",
+    "offer-input-with-unit",
+    "offer-number-input",
+    "offer-currency-select",
+    "offer-unit-tag",
+    "evaluation-pros-cons-grid",
+    "pros-column",
+    "cons-column",
+    "pros-title",
+    "cons-title",
+    "factors-intro",
+    "factors-grid",
+    "factor-control-box",
+    "factor-label-box",
+    "factor-title",
+    "factor-val-badge",
+    "factor-desc",
+    "factor-slider-row",
+    "factor-slider",
+    "comparison-container",
+    "comparison-summary-banner",
+    "matrix-table-wrapper",
+    "matrix-table",
+    "matrix-score-pill",
+    "negotiate-controls-card",
+    "negotiate-inputs-row",
+    "negotiate-field",
+    "negotiate-label",
+    "negotiate-select",
+    "negotiate-results-container",
+    "script-box",
+    "script-header",
+    "email-subject-line",
+    "script-body-text",
+    "call-script-box",
+    "call-script-text",
+    "negotiate-guidance-grid",
+    "guidance-card",
+    "metric-label",
+    "metric-value",
+    "walk-away-text",
+    "resume-tailor-modal",
+    "tailor-input-grid",
+    "field-row",
+    "tailor-actions-bar",
+    "ats-score-banner",
+    "score-stat-card",
+    "score-arrow",
+    "score-delta-badge",
+    "diff-view-panel",
+    "diff-item",
+    "diff-header",
+    "diff-badge",
+    "diff-modified",
+    "diff-added",
+    "diff-retained",
+    "diff-section-tag",
+    "diff-reason",
+    "diff-box",
+    "box-title",
+    "diff-original",
+    "diff-tailored",
+    "tailored-cv-preview",
+    "cv-header-block",
+    "cv-role",
+    "cv-section",
+    "cv-experience-card",
+    "exp-heading",
+    "exp-period",
+    "bullet-points-list",
+    "tech-tags-list",
+    "tech-tag",
+    "skill-groups-container",
+    "skill-group-card",
+    "skill-category-title",
+    "skill-chips-row",
+    "keywords-view-panel",
+    "keywords-summary-bar",
+    "keywords-grid",
+    "keyword-chip",
+    "keyword-status",
+    "keyword-found-in",
+    "tailoring-notes-box",
+    "modal-footer-actions",
+    "signals-grid",
+    "follow-up-modal-card",
+    "cadence-status-banner",
+    "cadence-status-header",
+    "cadence-urgency-container",
+    "urgency-badge",
+    "days-counter",
+    "cadence-target-info",
+    "follow-up-sequencer-body",
+    "sequencer-left-pane",
+    "sequencer-right-pane",
+    "sequencer-section",
+    "tone-pill-list",
+    "tone-pill-btn",
+    "tone-pill-label",
+    "tone-pill-desc",
+    "sequencer-customization-form",
+    "suggestions-box",
+    "follow-up-suggestions-list",
+    "email-editor-container",
+    "editor-header",
+    "editor-label",
+    "editor-header-actions",
+    "log-outreach-form",
+    "log-form-inputs",
+    "log-form-actions",
+    "email-fields",
+    "field-title",
+    "follow-up-subject-input",
+    "follow-up-body-textarea",
+    "outreach-history-container",
+    "history-header",
+    "empty-history-text",
+    "follow-up-history-list",
+    "follow-up-history-item",
+    "history-item-top",
+    "history-tone-tag",
+    "history-subject",
+    "history-recipient",
+    "history-notes",
+    "card-top-meta",
+    "priority-select",
+    "priority-badge",
+    "card-company-row",
+    "card-company-info",
+    "card-meta-line",
+    "card-sla-pill",
+    "card-attention-pill",
+    "card-tags-row",
+    "card-tag-pill",
+    "card-footer-actions",
+    "quick-advance-btn",
+    "recipient-item-card",
+    "feedback-score-badge",
+    "score-num",
+    "feedback-rubric-row",
+    "rubric-pill",
+    "rubric-name",
+    "rubric-val",
+    "exemplar-section",
+    "exemplar-toggle-btn",
+    "exemplar-box",
+    "exemplar-content",
+    "report-score-gauge",
+    "gauge-val",
+    "gauge-label",
+    "report-grade-badge",
+    "report-focus-callout",
+    "focus-header",
+    "focus-body",
+    "report-columns-grid",
+    "report-col",
+    "col-title",
+    "dossier-modal-container",
+    "dossier-modal-header",
+    "dossier-header-title-box",
+    "dossier-header-icon-wrap",
+    "dossier-title-row",
+    "dossier-modal-title",
+    "dossier-verified-badge",
+    "dossier-modal-sub",
+    "dossier-header-actions",
+    "dossier-preview-btn",
+    "dossier-close-btn",
+    "dossier-nav-tabs",
+    "dossier-tab-btn",
+    "dossier-alert",
+    "dossier-modal-body",
+    "dossier-form-section",
+    "dossier-form-grid",
+    "slug-input-wrapper",
+    "slug-prefix",
+    "slug-input",
+    "dossier-submit-row",
+    "dossier-save-btn",
+    "privacy-intro-box",
+    "privacy-toggle-list",
+    "privacy-toggle-card",
+    "share-active-box",
+    "share-token-header",
+    "token-status-badge",
+    "token-expiry-text",
+    "public-link-box",
+    "public-link-url",
+    "copy-link-btn",
+    "share-audit-row",
+    "audit-metric-card",
+    "audit-label",
+    "audit-num",
+    "audit-val",
+    "share-token-actions",
+    "revoke-btn",
+    "share-empty-box",
+    "share-empty-icon-wrap",
+    "share-empty-title",
+    "share-empty-sub",
+    "share-expiry-picker",
+    "generate-token-btn",
+    "preview-submodal-backdrop",
+    "preview-card-container",
+    "preview-card-header",
+    "preview-stamp",
+    "preview-close-btn",
+    "preview-card-body",
+    "preview-hero",
+    "preview-name-row",
+    "preview-candidate-name",
+    "preview-verified-pill",
+    "preview-headline",
+    "preview-location",
+    "preview-roles-list",
+    "preview-role-chip",
+    "preview-bio-text",
+    "preview-grid-cols",
+    "preview-block",
+    "preview-block-title",
+    "preview-skills-grid",
+    "preview-skill-badge",
+    "preview-readiness-box",
+    "readiness-gauge",
+    "gauge-score",
+    "gauge-max",
+    "readiness-grade-text",
+    "readiness-track-text",
+    "roadmap-header-row",
+    "roadmap-percent",
+    "preview-progress-bar",
+    "preview-progress-fill",
+    "preview-salary-box",
+    "preview-fingerprint-box",
+    "fp-label",
+    "fp-code",
+    "fp-timestamp",
+    "preview-card-footer",
+    "preview-contact-btn",
+    "compensation-layout-split",
+    "comp-scenario-tab",
+    "metric-val",
+    "comp-4year-gross",
+    "comp-4year-net",
+    "comp-4year-equity",
+    "comp-timeline-grid",
+    "script-text",
+    "roadmap-tab",
+    "career-track-btn",
+    "career-horizon-btn",
+    "career-gap-badge",
+    "optimizer-score-top-row",
+    "optimizer-score-dial",
+    "optimizer-score-num",
+    "optimizer-score-label",
+    "optimizer-4pillar-grid",
+    "optimizer-pillar-card",
+    "is-unscored",
+    "pillar-header",
+    "pillar-title",
+    "pillar-score",
+    "pillar-weight",
+    "pillar-desc",
+    "pillar-bar-bg",
+    "pillar-bar-fill",
+    "optimizer-unscored-box",
+    "optimizer-unscored-title",
+    "optimizer-unscored-list",
+    "optimizer-recommendations-list",
+    "optimizer-rec-item",
+    "importance-tag",
+    "weakness-tag",
+    "optimizer-variant-tabs",
+    "optimizer-variant-tab-btn",
+    "optimizer-variant-content-box",
+    "rewritten-headline",
+    "rewritten-text",
+    "xyz-formula-pills",
+    "xyz-pill",
+    "xyz-label",
+    "xyz-text",
+    "pill-x",
+    "pill-y",
+    "pill-z",
+    "preview-status-pill",
+    "velocity-kpi-card",
+    "stage-count-col",
+    "severity-tag",
+    "horizon-btn",
+    "sim-result-card",
+    "culture-radar-embedded",
+    "hh-tab-btn",
+    "hh-channel-btn",
+    "hh-intent-btn",
+    "cr-preset-chip",
+    "cr-tab-btn",
+    "sds-tab-btn",
+    "elm-tab-btn",
+    "bci-tab-btn",
+    "ecg-tab-btn",
+    "ecg-tab-count",
+    "ecg-cri-circle",
+    "ecg-tier-tag",
+    "ecg-pillar-score-badge",
+    "ecg-redline-status",
+    "eoc-tab-btn",
+    "eoc-diag-score",
+    "eoc-badge-status",
+    "ban-tab-btn",
+    "esg-tab-btn",
+    "tdd-studio-tab-btn",
+    "org-studio-tab-btn",
+    "ai-gov-studio-tab-btn",
+    "ai-gov-studio-rank-badge",
+    "ai-gov-studio-sim-stat",
+    "ai-gov-studio-index-row",
+    "ai-gov-studio-check-item",
+    "ai-gov-studio-nist-card",
+    "ai-gov-studio-signoff-role",
+    "succession-studio-tab",
+    "succession-studio-cell",
+    "succession-studio-container",
+    "cyber-studio-tab",
+    "esg-studio-tab",
+    "sc-studio-tab",
+    "tr-metric-val",
+    "tr-tab-btn",
+    "tr-anomaly-badge",
+    "treasury-nexus-tab-btn",
+    "treasury-nexus-pill-util",
+    "sox-nexus-tab-btn",
+    "sox-nexus-pill-status",
+    "ir-nexus-tab-btn",
+    "trade-nexus-tab-btn",
+    "ir-tab-btn",
+    "comms-nexus-tab-btn",
+    "activism-nexus-tab-btn",
+    "antitrust-nexus-tab-btn",
+    "privacy-sovereignty-tab-btn",
+    "sidebar-group",
+    "page-heading-wide-actions",
+    "outreach-campaign-container",
+    "pipeline-velocity-modal-header",
+    "pipeline-velocity-modal-container",
+    "crm-modal-body",
+    "pipeline-velocity-modal-body",
+    "dossier-icon",
+    "preview-empty-note",
+    "public-dossier-readiness",
+    "public-dossier-progress",
+    "public-dossier-progress-label",
+    "public-dossier-foot",
+    "public-dossier-fingerprint",
+    "public-dossier-timestamp"
+  ],
+  "retiredCustomProperties": [
+    "--custom-080d1a",
+    "--custom-090f1d",
+    "--custom-0e1728",
+    "--custom-090d16",
+    "--custom-0d1527",
+    "--custom-0d1322",
+    "--custom-0e1526",
+    "--custom-172236",
+    "--custom-090e1a",
+    "--custom-1c2541",
+    "--custom-060a17",
+    "--custom-070b14",
+    "--custom-021913",
+    "--custom-060a12",
+    "--custom-060a14",
+    "--custom-060d1a",
+    "--custom-0a1120",
+    "--custom-0b1120",
+    "--custom-111a2e",
+    "--custom-0d1d36",
+    "--custom-17243b",
+    "--custom-021711",
+    "--custom-031d16",
+    "--custom-03221a",
+    "--custom-087354",
+    "--custom-0a172c",
+    "--custom-0b0f19",
+    "--custom-0b132b",
+    "--custom-162032",
+    "--custom-a92843",
+    "--custom-e6f5ee",
+    "--custom-f1f4f9",
+    "--custom-f7f9fc",
+    "--custom-021712",
+    "--custom-021a14",
+    "--custom-04261e",
+    "--custom-04281e",
+    "--custom-04291f",
+    "--custom-070d18",
+    "--custom-080e1e",
+    "--custom-081324",
+    "--custom-090d1f",
+    "--custom-091222",
+    "--custom-0a0f1d",
+    "--custom-0b1329",
+    "--custom-0d1524",
+    "--custom-13111c",
+    "--custom-131d31",
+    "--custom-1e1b2e",
+    "--custom-41506a",
+    "--custom-4b586e",
+    "--custom-6536b8",
+    "--custom-69788d",
+    "--custom-8b9ab0",
+    "--custom-8c1b34",
+    "--custom-c2cddd",
+    "--custom-e0e6ef",
+    "--custom-eef1f6",
+    "--custom-f2ecff",
+    "--custom-fff4df",
+    "--custom-fff5f5",
+    "--custom-fffaf0",
+    "--custom-fffbfb"
+  ],
+  "retiredKeyframes": [
+    "vsm-spin",
+    "finops-spin",
+    "ai-gov-spin"
+  ],
+  "managedTokens": {
+    "--font-size-body": "13px",
+    "--font-size-caption": "11px",
+    "--font-size-control": "12.5px",
+    "--font-size-heading": "16px",
+    "--font-size-lead": "14px",
+    "--font-size-small": "12px",
+    "--radius-card": "10px",
+    "--font-size-micro": "10px",
+    "--font-size-title": "20px",
+    "--font-size-subheading": "15px",
+    "--radius-subtle": "4px",
+    "--shadow-surface-subtle": "0 1px 3px rgba(0,0,0,0.03)",
+    "--radius-compact": "6px",
+    "--font-size-compact-label": "11.5px",
+    "--gradient-surface-ai": "linear-gradient(135deg,var(--custom-f0f7ff) 0%,var(--indigo-50) 100%)",
+    "--shadow-surface-low": "0 1px 3px rgba(0,0,0,0.04)",
+    "--shadow-surface-hover": "0 4px 12px rgba(0,0,0,0.04)",
+    "--gradient-offer-celebration-banner": "linear-gradient(135deg,var(--green-50) 0%,var(--emerald-50) 100%)",
+    "--gradient-progress-applications": "linear-gradient(90deg,var(--blue-500),var(--blue-600))",
+    "--gradient-progress-interviews": "linear-gradient(90deg,var(--violet-500),var(--violet-600))",
+    "--gradient-progress-offers": "linear-gradient(90deg,var(--emerald-500),var(--emerald-600))",
+    "--gradient-surface-company": "linear-gradient(135deg,var(--slate-50) 0%,var(--slate-100) 100%)",
+    "--gradient-avatar-crm": "linear-gradient(135deg, var(--blue-500), var(--indigo-500))",
+    "--gradient-surface-winner": "linear-gradient(135deg, var(--yellow-50) 0%, var(--amber-100) 100%)",
+    "--gradient-coverage-meter-fill": "linear-gradient(90deg, var(--emerald-500), var(--emerald-600))",
+    "--gradient-overall-progress-fill": "linear-gradient(90deg, var(--blue-500), var(--blue-600))",
+    "--shadow-dialog-floating": "0 25px 50px -12px rgba(0,0,0,0.25)",
+    "--gradient-icon-simulation": "linear-gradient(135deg,var(--blue-600),var(--indigo-600))",
+    "--shadow-control-raised": "0 1px 3px rgba(0,0,0,0.1)",
+    "--gradient-action-simulation": "linear-gradient(135deg,var(--blue-600),var(--blue-700))",
+    "--gradient-hero-report": "linear-gradient(135deg,var(--slate-900),var(--slate-800))",
+    "--shadow-control-soft": "0 1px 3px rgba(0,0,0,0.08)",
+    "--gradient-optimizer-score-banner": "linear-gradient(135deg, var(--emerald-900) 0%, var(--emerald-800) 100%)",
+    "--checkout-white": "#ffffff",
+    "--checkout-surface-muted": "#f8fafc",
+    "--checkout-border": "#e2e8f0",
+    "--checkout-primary": "#2563eb",
+    "--checkout-primary-shadow": "rgba(37, 99, 235, 0.15)",
+    "--checkout-heading": "#1e3a8a",
+    "--checkout-text": "#1f2937",
+    "--checkout-muted": "#6b7280",
+    "--checkout-success": "#059669",
+    "--checkout-success-muted": "rgba(5, 150, 105, 0.08)",
+    "--checkout-success-border": "rgba(5, 150, 105, 0.25)",
+    "--checkout-warning": "#d97706"
+  },
+  "gradientBindings": [
+    {
+      "context": "",
+      "selector": ".ai-header-banner",
+      "property": "background",
+      "value": "var(--gradient-surface-ai)"
+    },
+    {
+      "context": "",
+      "selector": ".offer-celebration-banner",
+      "property": "background",
+      "value": "var(--gradient-offer-celebration-banner)"
+    },
+    {
+      "context": "",
+      "selector": ".goal-fill-apps",
+      "property": "background",
+      "value": "var(--gradient-progress-applications)"
+    },
+    {
+      "context": "",
+      "selector": ".goal-fill-interviews",
+      "property": "background",
+      "value": "var(--gradient-progress-interviews)"
+    },
+    {
+      "context": "",
+      "selector": ".goal-fill-offers",
+      "property": "background",
+      "value": "var(--gradient-progress-offers)"
+    },
+    {
+      "context": "",
+      "selector": ".company-hero-card",
+      "property": "background",
+      "value": "var(--gradient-surface-company)"
+    },
+    {
+      "context": "",
+      "selector": ".crm-avatar-circle",
+      "property": "background",
+      "value": "var(--gradient-avatar-crm)"
+    },
+    {
+      "context": "",
+      "selector": ".dm-winner-banner",
+      "property": "background",
+      "value": "var(--gradient-surface-winner)"
+    },
+    {
+      "context": "",
+      "selector": ".coverage-meter-fill",
+      "property": "background",
+      "value": "var(--gradient-coverage-meter-fill)"
+    },
+    {
+      "context": "",
+      "selector": ".overall-progress-fill",
+      "property": "background",
+      "value": "var(--gradient-overall-progress-fill)"
+    },
+    {
+      "context": "",
+      "selector": ".simulation-header-icon-wrap",
+      "property": "background",
+      "value": "var(--gradient-icon-simulation)"
+    },
+    {
+      "context": "",
+      "selector": ".simulation-start-submit-btn",
+      "property": "background",
+      "value": "var(--gradient-action-simulation)"
+    },
+    {
+      "context": "",
+      "selector": ".report-hero-card",
+      "property": "background",
+      "value": "var(--gradient-hero-report)"
+    },
+    {
+      "context": "",
+      "selector": ".optimizer-score-banner",
+      "property": "background",
+      "value": "var(--gradient-optimizer-score-banner)"
+    }
+  ],
+  "importantExceptions": [
+    {
+      "context": "@media (max-width:700px)",
+      "selector": ".application-row",
+      "property": "border",
+      "value": "1px solid var(--line)",
+      "reason": "Preserve selection/hover and responsive row precedence."
+    },
+    {
+      "context": "@media (max-width:700px)",
+      "selector": ".recent-panel .application-row",
+      "property": "border",
+      "value": "0",
+      "reason": "Preserve selection/hover and responsive row precedence."
+    },
+    {
+      "context": "@media (max-width:700px)",
+      "selector": ".recent-panel .application-row",
+      "property": "border-top",
+      "value": "1px solid var(--line)",
+      "reason": "Preserve selection/hover and responsive row precedence."
+    },
+    {
+      "context": "@media (max-width:700px)",
+      "selector": ".pipeline-card>p, .pipeline-card>.deadline",
+      "property": "grid-column",
+      "value": "1/-1",
+      "reason": "Preserve existing responsive or component cascade contract."
+    },
+    {
+      "context": "@media (prefers-reduced-motion:reduce)",
+      "selector": "*,*::before,*::after",
+      "property": "animation-duration",
+      "value": ".01ms",
+      "reason": "Respect reduced-motion preference over animation selectors."
+    },
+    {
+      "context": "@media (prefers-reduced-motion:reduce)",
+      "selector": "*,*::before,*::after",
+      "property": "transition-duration",
+      "value": ".01ms",
+      "reason": "Respect reduced-motion preference over animation selectors."
+    },
+    {
+      "context": "@media (prefers-reduced-motion:reduce)",
+      "selector": "*,*::before,*::after",
+      "property": "scroll-behavior",
+      "value": "auto",
+      "reason": "Respect reduced-motion preference over animation selectors."
+    },
+    {
+      "context": "",
+      "selector": ".row-selected",
+      "property": "background",
+      "value": "var(--custom-f0f7ff)",
+      "reason": "Preserve selection/hover and responsive row precedence."
+    },
+    {
+      "context": "",
+      "selector": "html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=reduce] *::after",
+      "property": "animation-duration",
+      "value": ".01ms",
+      "reason": "Respect reduced-motion preference over animation selectors."
+    },
+    {
+      "context": "",
+      "selector": "html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=reduce] *::after",
+      "property": "animation-iteration-count",
+      "value": "1",
+      "reason": "Respect reduced-motion preference over animation selectors."
+    },
+    {
+      "context": "",
+      "selector": "html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=reduce] *::after",
+      "property": "transition-duration",
+      "value": ".01ms",
+      "reason": "Respect reduced-motion preference over animation selectors."
+    },
+    {
+      "context": "",
+      "selector": "html[data-motion=reduce] *,html[data-motion=reduce] *::before,html[data-motion=reduce] *::after",
+      "property": "scroll-behavior",
+      "value": "auto",
+      "reason": "Respect reduced-motion preference over animation selectors."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div,.feature-page>section",
+      "property": "position",
+      "value": "static",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div,.feature-page>section",
+      "property": "inset",
+      "value": "auto",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div,.feature-page>section",
+      "property": "z-index",
+      "value": "auto",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div,.feature-page>section",
+      "property": "background",
+      "value": "none",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div,.feature-page>section",
+      "property": "backdrop-filter",
+      "value": "none",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div,.feature-page>section",
+      "property": "padding",
+      "value": "0",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div,.feature-page>section",
+      "property": "max-height",
+      "value": "none",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div,.feature-page>section",
+      "property": "box-shadow",
+      "value": "none",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div,.feature-page>section",
+      "property": "border",
+      "value": "0",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div,.feature-page>section",
+      "property": "border-radius",
+      "value": "0",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div,.feature-page>section",
+      "property": "height",
+      "value": "auto",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div,.feature-page>section",
+      "property": "min-height",
+      "value": "0",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div,.feature-page>section",
+      "property": "margin",
+      "value": "0",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div,.feature-page>section",
+      "property": "animation",
+      "value": "none",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div>div,.feature-page>section>div",
+      "property": "position",
+      "value": "static",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div>div,.feature-page>section>div",
+      "property": "max-height",
+      "value": "none",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div>div,.feature-page>section>div",
+      "property": "height",
+      "value": "auto",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div>div,.feature-page>section>div",
+      "property": "box-shadow",
+      "value": "none",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div>div,.feature-page>section>div",
+      "property": "border",
+      "value": "0",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div>div,.feature-page>section>div",
+      "property": "border-radius",
+      "value": "0",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page>div>div,.feature-page>section>div",
+      "property": "background",
+      "value": "transparent",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .modal-card",
+      "property": "max-height",
+      "value": "none",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .modal-card",
+      "property": "overflow",
+      "value": "visible",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .modal-card",
+      "property": "background",
+      "value": "transparent",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .modal-card",
+      "property": "box-shadow",
+      "value": "none",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .modal-card",
+      "property": "border-radius",
+      "value": "0",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .modal-card",
+      "property": "width",
+      "value": "100%",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .modal-card",
+      "property": "max-width",
+      "value": "100%",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .modal-card",
+      "property": "margin",
+      "value": "0",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .company-intelligence-modal",
+      "property": "max-width",
+      "value": "100%",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .company-intelligence-modal",
+      "property": "width",
+      "value": "100%",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .modal-header",
+      "property": "padding",
+      "value": "0 0 16px",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .modal-body",
+      "property": "padding",
+      "value": "0",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .modal-body",
+      "property": "overflow",
+      "value": "visible",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .modal-body",
+      "property": "flex",
+      "value": "none",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .modal-body",
+      "property": "min-height",
+      "value": "0",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .crm-modal-container, .feature-page .resume-optimizer-modal-container, .feature-page .simulation-modal-container",
+      "property": "max-height",
+      "value": "none",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .crm-modal-container, .feature-page .resume-optimizer-modal-container, .feature-page .simulation-modal-container",
+      "property": "height",
+      "value": "auto",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .crm-modal-container, .feature-page .resume-optimizer-modal-container, .feature-page .simulation-modal-container",
+      "property": "overflow",
+      "value": "visible",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .crm-modal-container, .feature-page .resume-optimizer-modal-container, .feature-page .simulation-modal-container",
+      "property": "box-shadow",
+      "value": "none",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .crm-modal-container, .feature-page .resume-optimizer-modal-container, .feature-page .simulation-modal-container",
+      "property": "border",
+      "value": "0",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .crm-modal-container, .feature-page .resume-optimizer-modal-container, .feature-page .simulation-modal-container",
+      "property": "border-radius",
+      "value": "0",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .crm-modal-container, .feature-page .resume-optimizer-modal-container, .feature-page .simulation-modal-container",
+      "property": "background",
+      "value": "transparent",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .crm-modal-header, .feature-page .resume-optimizer-header, .feature-page .simulation-modal-header",
+      "property": "background",
+      "value": "transparent",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .crm-modal-header, .feature-page .resume-optimizer-header, .feature-page .simulation-modal-header",
+      "property": "padding",
+      "value": "0 0 16px",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .resume-optimizer-body, .feature-page .simulation-modal-body",
+      "property": "padding",
+      "value": "0",
+      "reason": "Workspace adapter must override legacy component specificity."
+    },
+    {
+      "context": "",
+      "selector": ".feature-page .resume-optimizer-body, .feature-page .simulation-modal-body",
+      "property": "overflow",
+      "value": "visible",
+      "reason": "Workspace adapter must override legacy component specificity."
+    }
+  ],
+  "spinDefinition": "@keyframes spin{to{transform:rotate(360deg)}}",
+  "checkoutClasses": [
+    "pro-vietqr-card",
+    "pro-vietqr-title",
+    "pro-vietqr-image-wrap",
+    "pro-vietqr-image",
+    "pro-vietqr-bank-details",
+    "pro-vietqr-account-number",
+    "pro-vietqr-amount",
+    "pro-vietqr-transfer-code",
+    "pro-vietqr-checkout-link-wrap",
+    "pro-vietqr-checkout-link",
+    "pro-vietqr-note",
+    "pro-payos-card",
+    "pro-payos-checkout-link",
+    "pro-payos-note"
+  ],
+  "checkoutHandlerPrefixSha": "39d72607854e2d6f2c448dd3210813b35205121deafdefca8f9d70f3cfe2da15",
+  "unchangedPlanGuardSha": "1f02262529959a64a906b0ad3b70616d6c7c52242d176b177bf3d562b6523793",
+  "scaleExceptionGroups": [
+    {
+      "property": "font-size",
+      "value": "30px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          "h1"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "17px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          "h2"
+        ],
+        [
+          "",
+          ".schedule-main h3"
+        ],
+        [
+          "",
+          ".crm-modal-title"
+        ],
+        [
+          "",
+          ".email-ingest-container .proposal-title-box h2"
+        ],
+        [
+          "",
+          ".simulation-modal-title"
+        ],
+        [
+          "",
+          ".report-role-title"
+        ],
+        [
+          "",
+          ".resume-optimizer-title"
+        ],
+        [
+          "",
+          ".mobile-drawer-head h2"
+        ]
+      ]
+    },
+    {
+      "property": "border-radius",
+      "value": "3px",
+      "reason": "Preserve circular, capsule, asymmetric and component-specific geometry.",
+      "consumers": [
+        [
+          "",
+          ".sidebar::-webkit-scrollbar-thumb"
+        ],
+        [
+          "",
+          ".rubric-bar"
+        ],
+        [
+          "",
+          ".rubric-fill"
+        ],
+        [
+          "",
+          ".bar-track"
+        ],
+        [
+          "",
+          ".bar-fill"
+        ],
+        [
+          "",
+          ".dm-meter-bar"
+        ],
+        [
+          "",
+          ".dm-meter-fill"
+        ],
+        [
+          "",
+          ".resource-type-pill"
+        ],
+        [
+          "",
+          ".progress-bar-container"
+        ],
+        [
+          "",
+          ".progress-bar-fill"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "23px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".brand"
+        ],
+        [
+          "@media (max-width:360px)",
+          ".page-heading h1"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "22px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".brand-mark"
+        ],
+        [
+          "",
+          ".empty-state h2"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".next-action-panel h3"
+        ],
+        [
+          "@media (max-width:360px)",
+          ".focus-panel h3"
+        ],
+        [
+          "",
+          ".interviews-title"
+        ],
+        [
+          "",
+          ".score-number"
+        ],
+        [
+          "",
+          ".pro-success-title"
+        ],
+        [
+          "",
+          ".company-avatar-box"
+        ],
+        [
+          "",
+          ".company-profile-name"
+        ],
+        [
+          "",
+          ".career-roadmap-view h1"
+        ],
+        [
+          "",
+          ".feature-page .modal-title"
+        ]
+      ]
+    },
+    {
+      "property": "border-radius",
+      "value": "50%",
+      "reason": "Preserve circular, capsule, asymmetric and component-specific geometry.",
+      "consumers": [
+        [
+          "",
+          ".avatar"
+        ],
+        [
+          "",
+          ".demo-label>span"
+        ],
+        [
+          "",
+          ".live-dot"
+        ],
+        [
+          "",
+          ".task-indicator"
+        ],
+        [
+          "",
+          ".status>span"
+        ],
+        [
+          "",
+          ".chat-send-btn"
+        ],
+        [
+          "",
+          ".preview-avatar"
+        ],
+        [
+          "",
+          ".bulk-clear-btn"
+        ],
+        [
+          "",
+          ".timeline-icon-wrapper"
+        ],
+        [
+          "",
+          ".mock-q-idx"
+        ],
+        [
+          "",
+          ".score-circle"
+        ],
+        [
+          "",
+          ".mock-reverse-num"
+        ],
+        [
+          "",
+          ".csv-dropzone-icon"
+        ],
+        [
+          "",
+          ".pro-success-circle"
+        ],
+        [
+          "",
+          ".stage-index"
+        ],
+        [
+          "",
+          ".crm-avatar-circle"
+        ],
+        [
+          "",
+          ".pill-status-dot"
+        ],
+        [
+          "",
+          ".switch-toggle .slider:before"
+        ],
+        [
+          "",
+          ".skill-dot"
+        ],
+        [
+          "",
+          ".settings-toggle input::after"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "27px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".focus-panel h3"
+        ],
+        [
+          "@media (max-width:1000px)",
+          ".page-heading h1"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".page-heading h1"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "9px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".date-tile>span"
+        ],
+        [
+          "",
+          ".schedule-bottom small"
+        ],
+        [
+          "",
+          ".recent-panel .status"
+        ],
+        [
+          "@media (max-width:1240px)",
+          ".recent-panel .application-name span"
+        ],
+        [
+          "@media (max-width:1000px)",
+          ".sidebar-account small"
+        ],
+        [
+          "@media (max-width:1000px)",
+          ".schedule-bottom>div"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".demo-label"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".today-line>span:last-child"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".focus-panel .deadline"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".scheduled-label"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".schedule-bottom>div"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".recent-panel .application-name span"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".workspace-footer"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".application-row>.status"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".detail-status>span:last-child"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".demo-entry small"
+        ],
+        [
+          "",
+          ".chat-badge"
+        ],
+        [
+          "",
+          ".chat-time"
+        ],
+        [
+          "",
+          ".chat-prov-tag"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "31px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".date-tile>strong"
+        ],
+        [
+          "@media (min-width:1650px)",
+          ".focus-panel h3"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "26px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".metric-strip strong"
+        ],
+        [
+          "@media (max-width:1000px)",
+          ".detail-heading h1"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".focus-panel h3"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".auth-form h2"
+        ],
+        [
+          "",
+          ".public-dossier-head h1"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 2px 4px var(--custom-17243b08)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".view-switch [aria-pressed=true]"
+        ]
+      ]
+    },
+    {
+      "property": "border-radius",
+      "value": "9px",
+      "reason": "Preserve circular, capsule, asymmetric and component-specific geometry.",
+      "consumers": [
+        [
+          "",
+          ".monogram"
+        ],
+        [
+          "",
+          ".pipeline-card"
+        ],
+        [
+          "",
+          ".auth-example-icon"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".mobile-brand .brand-mark"
+        ],
+        [
+          "",
+          ".modal-icon-badge"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 0 0 4px var(--soft),0 4px 14px rgba(0,0,0,.08)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".pipeline-card:focus-visible"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "none",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".pipeline-card:focus-within:not(:focus-visible)"
+        ],
+        [
+          "",
+          ".feature-page .dialog-inline"
+        ],
+        [
+          "",
+          ".radar-embedded-inner"
+        ],
+        [
+          "",
+          ".feature-page>div,.feature-page>section"
+        ],
+        [
+          "",
+          ".feature-page>div>div,.feature-page>section>div"
+        ],
+        [
+          "",
+          ".feature-page .modal-card"
+        ],
+        [
+          "",
+          ".feature-page .crm-modal-container, .feature-page .resume-optimizer-modal-container, .feature-page .simulation-modal-container"
+        ],
+        [
+          "",
+          ".feature-route .feature-content>div"
+        ]
+      ]
+    },
+    {
+      "property": "border-radius",
+      "value": "13px",
+      "reason": "Preserve circular, capsule, asymmetric and component-specific geometry.",
+      "consumers": [
+        [
+          "",
+          ".detail-heading>.monogram"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "28px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".detail-heading h1"
+        ],
+        [
+          "",
+          ".tile-val"
+        ],
+        [
+          "",
+          ".rating-num-big"
+        ],
+        [
+          "",
+          ".feature-route-header h1"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "21px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".next-action-panel h3"
+        ],
+        [
+          "",
+          ".dialog-header h2"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".mobile-brand .brand"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".schedule-time"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".empty-state h2"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".auth-story .brand"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".career-roadmap-view h1"
+        ],
+        [
+          "@media (max-width: 640px)",
+          ".public-dossier-head h1"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 20px 80px var(--custom-12234530)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".dialog"
+        ]
+      ]
+    },
+    {
+      "property": "border-radius",
+      "value": "14px",
+      "reason": "Preserve circular, capsule, asymmetric and component-specific geometry.",
+      "consumers": [
+        [
+          "",
+          ".delete-icon"
+        ],
+        [
+          "",
+          ".quick-prompt-chip"
+        ],
+        [
+          "",
+          ".funnel-rate-tag"
+        ],
+        [
+          "",
+          ".stale-count-badge"
+        ],
+        [
+          "",
+          ".dm-chip"
+        ],
+        [
+          "",
+          ".report-hero-card"
+        ],
+        [
+          "",
+          ".optimizer-score-banner"
+        ],
+        [
+          "",
+          ".modal-card"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 8px 32px var(--custom-15253e20)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".toast"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "clamp(38px,4.4vw,64px)",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".auth-story h1"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "29px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".auth-form h2"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".date-tile>strong"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "13.5px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".auth-google"
+        ],
+        [
+          "",
+          ".interviews-subtitle"
+        ],
+        [
+          "",
+          ".timeline-content-header h3"
+        ],
+        [
+          "",
+          ".pro-success-subtitle"
+        ],
+        [
+          "",
+          ".analytics-subtitle"
+        ],
+        [
+          "",
+          ".stage-name"
+        ],
+        [
+          "",
+          ".tab-btn"
+        ],
+        [
+          "",
+          ".company-empty-block p"
+        ],
+        [
+          "",
+          ".salary-form-grid input,.salary-form-grid select"
+        ],
+        [
+          "",
+          ".crm-timeline-title"
+        ],
+        [
+          "",
+          ".dm-weights-intro h4"
+        ],
+        [
+          "",
+          ".roadmap-subtitle"
+        ],
+        [
+          "",
+          ".simulation-start-submit-btn"
+        ],
+        [
+          "",
+          ".arena-textarea"
+        ],
+        [
+          "",
+          ".arena-submit-btn"
+        ],
+        [
+          "",
+          ".intro-title"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 1px 3px var(--custom-17243b14)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".auth-google:hover"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "25px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "@media (max-width:1240px)",
+          ".focus-panel h3"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".metric-strip strong"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".detail-heading h1"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "24px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "@media (max-width:1000px)",
+          ".focus-panel h3"
+        ],
+        [
+          "",
+          ".pro-price-amount"
+        ],
+        [
+          "",
+          ".arena-timer-digits"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "8px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "@media (max-width:1000px)",
+          ".schedule-bottom small"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".schedule-bottom small"
+        ],
+        [
+          "@media (max-width:700px)",
+          ".recent-panel .status"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "43px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "@media (max-width:1000px)",
+          ".auth-story h1"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "19px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "@media (max-width:700px)",
+          ".mobile-brand .brand-mark"
+        ]
+      ]
+    },
+    {
+      "property": "border-radius",
+      "value": "0",
+      "reason": "Preserve circular, capsule, asymmetric and component-specific geometry.",
+      "consumers": [
+        [
+          "@media (max-width:700px)",
+          ".recent-panel .application-row"
+        ],
+        [
+          "",
+          ".feature-page .dialog-inline"
+        ],
+        [
+          "",
+          ".feature-page>div,.feature-page>section"
+        ],
+        [
+          "",
+          ".feature-page>div>div,.feature-page>section>div"
+        ],
+        [
+          "",
+          ".feature-page .modal-card"
+        ],
+        [
+          "",
+          ".feature-page .crm-modal-container, .feature-page .resume-optimizer-modal-container, .feature-page .simulation-modal-container"
+        ],
+        [
+          "",
+          ".feature-route .feature-content>div"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "33px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "@media (max-width:700px)",
+          ".auth-story h1"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 16px 48px rgba(23,36,59,0.15)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".chat-drawer"
+        ]
+      ]
+    },
+    {
+      "property": "border-radius",
+      "value": "20px",
+      "reason": "Preserve circular, capsule, asymmetric and component-specific geometry.",
+      "consumers": [
+        [
+          "",
+          ".chat-input-bar input"
+        ],
+        [
+          "",
+          ".chip"
+        ],
+        [
+          "",
+          ".bulk-status-selector"
+        ],
+        [
+          "",
+          ".bulk-export-btn"
+        ],
+        [
+          "",
+          ".bulk-trash-btn"
+        ],
+        [
+          "",
+          ".mock-company-pill"
+        ],
+        [
+          "",
+          ".pro-header-badge"
+        ],
+        [
+          "",
+          ".pro-success-expiry"
+        ],
+        [
+          "",
+          ".crm-stat-chip"
+        ],
+        [
+          "",
+          ".coverage-badge"
+        ],
+        [
+          "",
+          ".missing-count-badge"
+        ],
+        [
+          "",
+          ".action-badge"
+        ],
+        [
+          "",
+          ".simulation-session-pill"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 1px 2px rgba(0,0,0,0.08)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".lang-btn.active"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 2px 8px rgba(0,0,0,0.04)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".radar-card:hover"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "10.5px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".radar-last-checked"
+        ],
+        [
+          "",
+          ".pro-savings-tag"
+        ],
+        [
+          "",
+          ".dm-champ-dim"
+        ],
+        [
+          "",
+          ".dm-champ-coverage"
+        ],
+        [
+          "",
+          ".dm-rank-pill"
+        ],
+        [
+          "",
+          ".demand-category-tag"
+        ],
+        [
+          "",
+          ".proficiency-tag"
+        ],
+        [
+          "",
+          ".entity-item small"
+        ],
+        [
+          "",
+          ".preset-footer"
+        ],
+        [
+          "",
+          ".arena-tag"
+        ],
+        [
+          "",
+          ".injection-check"
+        ]
+      ]
+    },
+    {
+      "property": "border-radius",
+      "value": "40px",
+      "reason": "Preserve circular, capsule, asymmetric and component-specific geometry.",
+      "consumers": [
+        [
+          "",
+          ".bulk-actions-bar"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 12px 30px -4px rgba(0,0,0,0.35)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".bulk-actions-bar"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "18px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".mock-role-title"
+        ],
+        [
+          "",
+          ".stat-num"
+        ],
+        [
+          "",
+          ".pro-checkout-title"
+        ],
+        [
+          "",
+          ".dm-final-score"
+        ],
+        [
+          "",
+          ".roadmap-timeline-header h2"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 0 0 3px var(--custom-315bef15)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".mock-answer-textarea:focus"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 4px 12px rgba(0,0,0,.05)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".pro-pricing-card:hover"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 0 0 1px var(--primary),0 6px 20px rgba(37,99,235,.1)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".pro-pricing-card.selected"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 10px 25px -5px var(--checkout-primary-shadow)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".pro-view-checkout .pro-vietqr-card"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 2px 8px rgba(67,56,202,.12)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".analytics-header-icon"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 1px 3px rgba(0,0,0,.08)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".timeframe-btn.active"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 1px 4px rgba(0,0,0,.02)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".analytics-card"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "16.5px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".analytics-card .card-title-wrap h2"
+        ]
+      ]
+    },
+    {
+      "property": "border-radius",
+      "value": "999px",
+      "reason": "Preserve circular, capsule, asymmetric and component-specific geometry.",
+      "consumers": [
+        [
+          "",
+          ".company-provenance-tag"
+        ],
+        [
+          "",
+          ".settings-toggle input"
+        ],
+        [
+          "",
+          ".badge"
+        ],
+        [
+          "",
+          ".public-dossier-stamp"
+        ],
+        [
+          "",
+          ".public-dossier-role"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 2px 6px rgba(0,0,0,.04)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".company-overall-rating-card"
+        ]
+      ]
+    },
+    {
+      "property": "border-radius",
+      "value": "2px",
+      "reason": "Preserve circular, capsule, asymmetric and component-specific geometry.",
+      "consumers": [
+        [
+          "",
+          ".salary-range-mini-bar"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 20px 40px -15px rgba(0,0,0,0.2)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".crm-modal-container"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 0 0 1.5px var(--primary)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".crm-contact-card.selected"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 15px 30px rgba(0,0,0,0.2)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".crm-nested-modal"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 2px 6px rgba(49,91,239,0.25)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".dm-tab-btn.active"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 3px 8px rgba(245,158,11,0.3)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".dm-winner-icon"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "32px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".dm-score-num"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "9.5px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".resource-type-pill"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 2px 6px rgba(59,130,246,0.06)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".ingest-proposal-card"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 4px 8px -2px rgba(59,130,246,0.15)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".simulation-preset-card:hover"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 4px 10px rgba(37,99,235,0.3)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".simulation-start-submit-btn"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 6px 14px rgba(37,99,235,0.4)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".simulation-start-submit-btn:hover:not(:disabled)"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "15.5px",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".arena-q-text"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 0 0 3px rgba(59,130,246,0.15)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".arena-textarea:focus"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 4px 6px -1px rgba(0,0,0,0.05)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".arena-feedback-card"
+        ]
+      ]
+    },
+    {
+      "property": "border-radius",
+      "value": "24px",
+      "reason": "Preserve circular, capsule, asymmetric and component-specific geometry.",
+      "consumers": [
+        [
+          "",
+          ".switch-toggle .slider"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 20px 25px -5px rgba(0,0,0,0.1),0 8px 10px -6px rgba(0,0,0,0.1)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".resume-optimizer-modal-container"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 0 0 2px rgba(37,99,235,0.15)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".optimizer-custom-edit-input:focus"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 1px 2px rgba(0,0,0,0.05)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".optimizer-filter-tab.active"
+        ]
+      ]
+    },
+    {
+      "property": "font-size",
+      "value": "2rem",
+      "reason": "Preserve component display or responsive typography.",
+      "consumers": [
+        [
+          "",
+          ".banner-icon"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 18px 48px var(--custom-17243b26)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "@media (hover:hover) and (min-width:1001px)",
+          ".app-shell.sidebar-collapsed .sidebar:is(:hover,:has(:focus-visible))"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 12px 32px var(--custom-17243b1f)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".page-heading-more-menu"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 1px 3px var(--custom-0f172a33)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".settings-toggle input::after"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 0 0 1px var(--primary)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".settings-choice>label.active"
+        ]
+      ]
+    },
+    {
+      "property": "border-radius",
+      "value": "18px 18px 0 0",
+      "reason": "Preserve circular, capsule, asymmetric and component-specific geometry.",
+      "consumers": [
+        [
+          "",
+          ".mobile-drawer"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 0 0 3px var(--blue-100)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".input:focus"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 0 0 3px rgba(16,185,129,.15)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".form-input:focus"
+        ],
+        [
+          "",
+          ".form-textarea:focus"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 20px 60px rgba(15,23,42,.28)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".modal-card"
+        ]
+      ]
+    },
+    {
+      "property": "box-shadow",
+      "value": "0 12px 32px rgba(15, 23, 42, 0.08)",
+      "reason": "Preserve component-specific inset, outline and elevation treatment.",
+      "consumers": [
+        [
+          "",
+          ".public-dossier-card"
+        ]
+      ]
+    }
+  ],
+  "scaleTokens": {
+    "--font-size-body": "13px",
+    "--font-size-caption": "11px",
+    "--font-size-control": "12.5px",
+    "--font-size-heading": "16px",
+    "--font-size-lead": "14px",
+    "--font-size-small": "12px",
+    "--radius-card": "10px",
+    "--font-size-micro": "10px",
+    "--font-size-title": "20px",
+    "--font-size-subheading": "15px",
+    "--radius-subtle": "4px",
+    "--shadow-surface-subtle": "0 1px 3px rgba(0,0,0,0.03)",
+    "--radius-compact": "6px",
+    "--font-size-compact-label": "11.5px",
+    "--shadow-surface-low": "0 1px 3px rgba(0,0,0,0.04)",
+    "--shadow-surface-hover": "0 4px 12px rgba(0,0,0,0.04)",
+    "--shadow-dialog-floating": "0 25px 50px -12px rgba(0,0,0,0.25)",
+    "--shadow-control-raised": "0 1px 3px rgba(0,0,0,0.1)",
+    "--shadow-control-soft": "0 1px 3px rgba(0,0,0,0.08)",
+    "--radius-badge": "5px",
+    "--radius-field": "7px",
+    "--radius-control": "8px",
+    "--radius-panel": "12px",
+    "--radius-dialog": "16px"
+  }
+}

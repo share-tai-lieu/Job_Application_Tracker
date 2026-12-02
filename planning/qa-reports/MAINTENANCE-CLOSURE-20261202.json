@@ -1,0 +1,191 @@
+{
+  "date": "2026-12-02",
+  "state": "VERIFIED_MAINTENANCE_CLOSURE",
+  "baseline": "8d59b8fb829ad7d261b8334269a84664a21a627d",
+  "branch": "fix/qa-backlog-reconcile-20261201",
+  "scope": "Eight previously identified maintenance IDs only",
+  "closedMaintenanceCount": 8,
+  "openMaintenanceIdsInScope": [],
+  "entries": [
+    {
+      "id": "QA-014",
+      "status": "CLOSED_VERIFIED_MAINTENANCE",
+      "change": "Removed417 audited obsolete classes through549 whole rules and13 mixed selector lists:571 selectors. Kept data-driven and dynamic classes conservatively."
+    },
+    {
+      "id": "QA-015",
+      "status": "CLOSED_VERIFIED_MAINTENANCE",
+      "change": "Added10 typography,3 radius and6 shadow exact-value aliases; reused5 existing radius tokens.78 exception groups preserve236 intentional component declarations."
+    },
+    {
+      "id": "QA-027",
+      "status": "CLOSED_VERIFIED_MAINTENANCE",
+      "change": "Moved14 static checkout style objects into14 scoped classes with12 fixed checkout color tokens; handler/effect prefix unchanged."
+    },
+    {
+      "id": "QA-028",
+      "status": "CLOSED_VERIFIED_MAINTENANCE",
+      "change": "Removed the unconsumed Sidebar data-rail attribute only; collapse/pin/focus/hover/ARIA behavior unchanged."
+    },
+    {
+      "id": "QA-031",
+      "status": "CLOSED_VERIFIED_MAINTENANCE",
+      "change": "Removed3 unconsumed spin aliases with identical bodies; shared spinner and other animations retained."
+    },
+    {
+      "id": "QA-032",
+      "status": "CLOSED_VERIFIED_MAINTENANCE",
+      "change": "Removed63 unused --custom-* leaf definitions;123 definitions become60 referenced definitions."
+    },
+    {
+      "id": "QA-033",
+      "status": "CLOSED_VERIFIED_MAINTENANCE",
+      "change": "Removed5 flags with dead rules and5 proven redundant active important flags.59 remaining flags retain explicit cascade reasons and a regression registry."
+    },
+    {
+      "id": "QA-034",
+      "status": "CLOSED_VERIFIED_MAINTENANCE",
+      "change": "Removed10 obsolete gradient declarations and moved all14 surviving gradients into named exact-value tokens with guarded consumers."
+    }
+  ],
+  "sourceDigest": "93338d3ecc631fbe7299ae3d66cc171f589ab5a401691991c6fa495be73f0330",
+  "sourceFiles": [
+    {
+      "path": "apps/web/src/jobtrack.css",
+      "sha256": "fbdfdca0bd90bd022e9f9518765a3ac9941a9899f7910463cd537b7b387c81c1",
+      "lfSha256": "9eacfe39c7c96f1c5857dcabf25fc73008353ea1eea32a5b95ef44940354e158"
+    },
+    {
+      "path": "apps/web/src/components/ProUpgradeModal.tsx",
+      "sha256": "004086126928756bf732c252e3174659f58be01e151ba6bd59fa830ced592a6a",
+      "lfSha256": "004086126928756bf732c252e3174659f58be01e151ba6bd59fa830ced592a6a"
+    },
+    {
+      "path": "apps/web/src/components/Sidebar.tsx",
+      "sha256": "3bd77a9dbbded3d4a0323daee53d8a5a339a376dcc8c2b2e3862cd99f5c6909a",
+      "lfSha256": "3bd77a9dbbded3d4a0323daee53d8a5a339a376dcc8c2b2e3862cd99f5c6909a"
+    },
+    {
+      "path": "apps/web/src/maintenance-contract.json",
+      "sha256": "efb1fcbc9927ff33e55ba2af49481eba4e16ca99059dc153e88c6e5f0f45ae78",
+      "lfSha256": "efb1fcbc9927ff33e55ba2af49481eba4e16ca99059dc153e88c6e5f0f45ae78"
+    },
+    {
+      "path": "apps/web/src/maintenance-guard.test.ts",
+      "sha256": "f2453bb291b3139bb5558ffbaf0dae72939523b461f68714ec82fd3bc0506697",
+      "lfSha256": "f2453bb291b3139bb5558ffbaf0dae72939523b461f68714ec82fd3bc0506697"
+    },
+    {
+      "path": "apps/web/e2e/maintenance-regression.spec.ts",
+      "sha256": "030154f64c43c66a573f5153fb6e9a482736fe1a4b494a0225395bb1f9370610",
+      "lfSha256": "647a57baedc5273c5492be086e768d6755a0b866e5cdb0b286be7cd9b58a2724"
+    }
+  ],
+  "cssMetrics": {
+    "before": {
+      "bytes": 265595,
+      "rules": 2673,
+      "important": 69,
+      "customDefinitions": 123,
+      "rawComponentGradients": 24,
+      "fontValues": 41,
+      "radiusValues": 26,
+      "shadowValues": 58
+    },
+    "after": {
+      "bytes": 226262,
+      "rules": 2135,
+      "important": 59,
+      "customDefinitions": 60,
+      "rawComponentGradients": 0,
+      "fontValues": 36,
+      "radiusValues": 21,
+      "shadowValues": 46
+    },
+    "savedBytes": 39333,
+    "savedPercent": 14.809390237015004
+  },
+  "checks": {
+    "webUnit": {
+      "passed": 269,
+      "files": 34,
+      "result": "delivery-web-unit-result.json"
+    },
+    "productionBuild": {
+      "passed": true,
+      "nodeEnv": "production",
+      "mainChunkKB": 461.99,
+      "lucideWarnings": 0,
+      "chunkSizeWarnings": 0,
+      "result": "delivery-web-build-result.json"
+    },
+    "existingBrowser": {
+      "passed": 315,
+      "skipped": 0,
+      "flaky": 0,
+      "retries": 0,
+      "result": "final-browser-result.json",
+      "qualification": "Last edit after this run removed whitespace in one JSX opening tag. Canonical AST remained equal and all25 emitted build assets are byte-identical; final unit/build and affected23 browser cases reran after the edit."
+    },
+    "maintenanceBrowser": {
+      "passed": 23,
+      "skipped": 0,
+      "flaky": 0,
+      "retries": 0,
+      "result": "delivery-maintenance-result.json"
+    },
+    "staticDiffCheck": true,
+    "existingPlanGuardUnchanged": true
+  },
+  "parity": {
+    "maintenance": {
+      "pngExact": 56,
+      "pngTotal": 56,
+      "jsonExact": 44,
+      "jsonTotal": 56,
+      "computedStyleValuesAllEqual": true,
+      "nonSpinnerGeometryAllEqual": true,
+      "animatedSvgGeometryFields": 238,
+      "rawReport": "delivery-maintenance-parity.json",
+      "qualification": "Only bounding rectangles of the rotating RefreshCw and its SVG paths differ before the animation-disabled screenshot."
+    },
+    "g7": {
+      "pngExact": 62,
+      "pngTotal": 68,
+      "jsonExact": 68,
+      "jsonTotal": 68,
+      "rawReport": "g7-parity.json",
+      "qualification": "Five captures contain fixture date/timestamp differences (2026-12-01 versus 2026-12-02, and demo-tok-Date.now). Outside those dynamic text regions,51 pixels differ by one channel level; pixelmatch threshold0.1 reports0 differences there. Sixth capture simulation-setup has10 of those51 raster pixels. No raw evidence was masked or rewritten.",
+      "regions": "g7-pixel-region-analysis.json"
+    }
+  },
+  "apiEvidence": {
+    "rerunInThisTask": false,
+    "lastExecutedDate": "2026-12-01",
+    "tests": 396,
+    "apiTree": "0fd88bc90cda1c1dfc886cfdbd99e8458029311c",
+    "contractTree": "6fe47a062d537aed547c95c101f4a868226eb248",
+    "lockBlob": "3e7a5d292b73cebd1881ac44bb6916e2d09ffdee",
+    "unchangedInputsVerified": true
+  },
+  "review": {
+    "method": "Native read-only proposal leads plus fresh independent source and evidence reviewers. Root is sole writer/check runner/committer.",
+    "acceptanceArtifact": "final-acceptance.json",
+    "managedControllerReceipt": false
+  },
+  "limits": [
+    "No whole-project zero-defect guarantee.",
+    "Retained scale and cascade exceptions are intentional frozen visual contracts, not claims that all design values were unified.",
+    "Raw axe incomplete remains; measured contrast scope and browser regressions are not a full accessibility certification.",
+    "API/database did not rerun in this web-only task. Historical783 gate is not current evidence.",
+    "Synthetic payment fixtures only; no production payment, provider, database or deployment validation."
+  ],
+  "artifactsDirectory": "F:/Temp/jobtrack-maintenance-20261202",
+  "noPushOrDeploy": true,
+  "lessons": [
+    "Compare dynamic fixture dates/tokens and animation geometry honestly; preserve raw observations.",
+    "Use fixed checkout tokens because global theme aliases remap in dark mode.",
+    "Guard hash and dynamic consumer coverage before pruning CSS."
+  ],
+  "instructionChanges": "none; existing ownership, test and review rules cover this work"
+}

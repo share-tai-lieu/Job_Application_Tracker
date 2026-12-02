@@ -1009,5 +1009,7 @@
     "normalHooks": true,
     "codeCommit": "441a8ebc40b409d60b00e2cd73aaff486cf482d6",
     "docsCommit": "Commit containing this report; see Git history."
-  }
+  },
+  "historicalSnapshot": true,
+  "maintenanceStatusSupersededBy": "MAINTENANCE-CLOSURE-20261202.json"
 }

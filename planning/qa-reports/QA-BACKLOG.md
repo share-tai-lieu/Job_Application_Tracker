@@ -1,6 +1,11 @@
 # QA Backlog — JobTrack
 
-## Đối soát hiện hành — 2026-12-01
+## Đối soát hiện hành —2026-12-02
+
+Đã đóng đủ8 khoản nợ bảo trì còn mở: QA-014, QA-015, QA-027, QA-028, QA-031, QA-032, QA-033, QA-034. Xem [báo cáo đóng bảo trì](MAINTENANCE-CLOSURE-20261202.md) và [dữ liệu kiểm chứng](MAINTENANCE-CLOSURE-20261202.json). Web unit269/269, regression cũ315/315 và23/23 ca bảo trì; build production đạt. Các giới hạn API, accessibility và dữ liệu lịch sử được nêu rõ trong báo cáo. Không kết luận toàn dự án có0 lỗi.
+
+
+## Đối soát trước —2026-12-01 (lịch sử)
 
 Đã đối soát đủ 48 ID trên baseline `9c4398f`: 27 mục đã được xử lý trong source từ trước; 4 lỗi cũ còn tái hiện đã sửa và kiểm chứng; 1 mục đã xác minh runtime; 8 khoản nợ bảo trì giữ mở; 8 mục không phải lỗi theo chính sách. Review độc lập phát hiện thêm QA-049 (P2 tương phản CSV dark), đã sửa và kiểm chứng riêng ngoài 48 ID ban đầu. Tổng cộng 5 lỗi được sửa trong đợt này.
 

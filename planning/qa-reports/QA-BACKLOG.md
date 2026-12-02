@@ -1,5 +1,25 @@
 # QA Backlog — JobTrack
 
+## Bản sửa strict modal wrap đã phát hành Web — 2026-12-02
+
+[Báo cáo phát hành modal](DIALOG-MODAL-WEB-RELEASE-20261202.md): image `47479d4f5a33` đang phục vụ trên container `jobtrack-web`. Canary và live đều đạt 1.354 hash tệp, HTTP/proxy và bốn tổ hợp strict Tab/Shift+Tab Firefox; diễn tập chuyển–khôi phục và review độc lập đạt. API cùng fingerprint dữ liệu/schema giữ nguyên; canary đã dọn, Web trước được giữ dừng/disconnect để rollback. Các ghi chú “chưa phát hành” phía dưới là snapshot trước lần phát hành này. Chưa có môi trường test provider thật; không kết luận toàn dự án 0 lỗi.
+
+## Strict wrap Firefox đã sửa và nghiệm thu source — 2026-12-02
+
+[Báo cáo nghiệm thu mới](DIALOG-STRICT-WRAP-CLOSURE-20261202.md): bản sửa Dialog đạt strict forward/reverse wrap trên cả bốn tổ hợp Firefox ở bundle candidate; suite modal 30/30 ca duy nhất trên ba engine, ba ca cùng ID siết thêm chạy lại đạt, hồi quy hiện hữu 10/10, Web unit 284 và build đạt. Gate SameSite WebKit 2404 chạy lại 12/12, từ chối toolchain 2388 và kiểm tra cleanup khi TLS lỗi. Review độc lập PASS theo sáu hash code cuối. **Bản sửa modal mới chưa phát hành vào container Web**; API/data/schema và runtime không đổi. C2 và tám khoản nợ bảo trì giữ trạng thái hoàn tất theo phạm vi trước; ba provider thật vẫn thiếu môi trường test. Không kết luận toàn dự án 100% hoặc 0 lỗi.
+
+## Snapshot Firefox modal / WebKit SameSite trước bản sửa strict wrap — 2026-12-02
+
+[Báo cáo hiện hành](BROWSER-POLICY-VERIFICATION-20261202.md): WebKit revision 2404 đạt 12/12 ca enforcement HTTP/HTTPS bằng cookie server thực nhận; Chromium đối chứng đạt, WebKit Windows cũ 2388 còn sáu failure cross-site. Firefox đủ bốn tổ hợp đạt isolation, truy cập đủ control và Escape trả focus; **strict forward/reverse wrap vẫn NOT PASS ở cả bốn**, tái hiện cả trên native calibration. Không sửa ứng dụng hoặc cookie để ép PASS. Các trạng thái “chưa xác minh” phía dưới là lịch sử; strict-wrap bắt buộc vẫn là mục mở, không kết luận toàn kế hoạch 100%.
+
+## QA-053/QA-054 đã phát hành Web — 2026-12-02
+
+[Báo cáo phát hành](QA053054-WEB-RELEASE-20261202.md): image candidate đã được chuyển vào Web production, kiểm tra 157 file/154 asset khớp hash và 8 ca regression tương phản live đạt. API và fingerprint dữ liệu/schema giữ nguyên; review độc lập trước/sau PASS. Canary đã dọn, Web cũ giữ dừng/disconnect để rollback. Không chạy lại 84 ca audit trên live; các giới hạn Firefox modal boundary, WebKit SameSite và provider thật vẫn mở. Các trạng thái candidate-only dưới đây là lịch sử trước phát hành.
+
+## Kiểm chứng tích hợp thật bổ sung — 2026-12-02
+
+[Báo cáo hiện hành](REAL-INTEGRATION-20261202.md): luồng Web/API/PostgreSQL thật trên ba engine đã hoàn tất theo phase; ứng viên CSS QA-053/QA-054 đạt 284 unit, build và 84 case audit duy nhất (76 r4 + 8 r5), đủ 12 nhóm QA-052 thường/hover. QA-053/QA-054 chưa phát hành production. Firefox native modal boundary wrapping còn chưa xác minh; Google OAuth/email inbox/PayOS thật thiếu môi trường test; WebKit SameSite enforcement còn giới hạn. Chưa kết luận kế hoạch kiểm chứng 100% hoặc toàn dự án 0 lỗi.
+
 ## Đóng các khoảng trống kiểm chứng —2026-12-02
 
 [Báo cáo kiểm chứng mới](VERIFICATION-CLOSURE-20261202.md): full browser **386/386 PASS**,39 file,0 skip/0 flaky/0 retry; API **396/396 PASS**,0 skip; Web unit284, build API/Web production, Chrome thật và4 hành vi reminder synthetic đạt. G7 giữ đủ raw incomplete và69 rendered closure PASS; salary companion8 ca/102 lượt đo đạt. Snapshot43 bảng/18 migration/430 cột và hai container vận hành không đổi.

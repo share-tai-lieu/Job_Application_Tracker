@@ -2,6 +2,12 @@
 
 ## Đối soát hiện hành —2026-12-02
 
+Đợt kiểm chứng bổ sung hiện hành: [FOLLOWTHROUGH-VALIDATION-20261202.md](FOLLOWTHROUGH-VALIDATION-20261202.md). Guard CSS đã củng cố; API396 chạy mới, web unit284, build API/web và architecture đạt.343 ca browser duy nhất được đối soát bằng342 ca thành công của lượt đầy đủ +5 focused calibration, trừ4 ca trùng; không gọi lượt đầy đủ ban đầu là PASS. Hai finding mới QA-050 (hai nhóm điều khiển có tên thiếu role) và QA-051 (bảng benchmark rỗng) đã sửa và kiểm chứng.
+
+QA-047 đã có công cụ audit/copy/DB recovery được kiểm thử synthetic; **chưa phục hồi dữ liệu lịch sử thật vì chưa xác định nguồn**. Không kết luận toàn dự án có0 lỗi hoặc chứng nhận accessibility toàn diện.
+
+### Mốc bảo trì trước đợt kiểm chứng bổ sung
+
 Đã đóng đủ8 khoản nợ bảo trì còn mở: QA-014, QA-015, QA-027, QA-028, QA-031, QA-032, QA-033, QA-034. Xem [báo cáo đóng bảo trì](MAINTENANCE-CLOSURE-20261202.md) và [dữ liệu kiểm chứng](MAINTENANCE-CLOSURE-20261202.json). Web unit269/269, regression cũ315/315 và23/23 ca bảo trì; build production đạt. Các giới hạn API, accessibility và dữ liệu lịch sử được nêu rõ trong báo cáo. Không kết luận toàn dự án có0 lỗi.
 
 

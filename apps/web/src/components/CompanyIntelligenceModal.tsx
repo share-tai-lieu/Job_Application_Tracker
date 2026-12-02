@@ -561,43 +561,45 @@ export function CompanyIntelligenceModal({
                     </div>
                   )}
 
-                  <div className="salaries-table-wrap" tabIndex={0} role="region" aria-label="Bảng lương công ty">
-                    <table className="salaries-table">
-                      <thead>
-                        <tr>
-                          <th>Vị trí</th>
-                          <th>Cấp bậc</th>
-                          <th>Phổ lương (Min ➔ Max)</th>
-                          <th>Trung vị (Median)</th>
-                          <th>Mẫu</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {profile.salaryBenchmarks.map((sal, i) => (
-                          <tr key={i} className="salary-row">
-                            <td className="font-semibold">{sal.role}</td>
-                            <td>
-                              <span className={`badge badge-level-${sal.level.toLowerCase()}`}>{sal.level}</span>
-                            </td>
-                            <td>
-                              <div className="salary-range-cell">
-                                <span className="range-text">
-                                  {formatCurrency(sal.min, sal.currency)} - {formatCurrency(sal.max, sal.currency)}
-                                </span>
-                                <div className="salary-range-mini-bar">
-                                  <div className="range-fill" />
-                                </div>
-                              </div>
-                            </td>
-                            <td className="font-bold text-accent">
-                              {formatCurrency(sal.median, sal.currency)}
-                            </td>
-                            <td className="muted-text">{sal.sampleSize} báo cáo</td>
+                  {profile.salaryBenchmarks.length > 0 && (
+                    <div className="salaries-table-wrap" tabIndex={0} role="region" aria-label="Bảng lương công ty">
+                      <table className="salaries-table">
+                        <thead>
+                          <tr>
+                            <th>Vị trí</th>
+                            <th>Cấp bậc</th>
+                            <th>Phổ lương (Min ➔ Max)</th>
+                            <th>Trung vị (Median)</th>
+                            <th>Mẫu</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                        </thead>
+                        <tbody>
+                          {profile.salaryBenchmarks.map((sal, i) => (
+                            <tr key={i} className="salary-row">
+                              <td className="font-semibold">{sal.role}</td>
+                              <td>
+                                <span className={`badge badge-level-${sal.level.toLowerCase()}`}>{sal.level}</span>
+                              </td>
+                              <td>
+                                <div className="salary-range-cell">
+                                  <span className="range-text">
+                                    {formatCurrency(sal.min, sal.currency)} - {formatCurrency(sal.max, sal.currency)}
+                                  </span>
+                                  <div className="salary-range-mini-bar">
+                                    <div className="range-fill" />
+                                  </div>
+                                </div>
+                              </td>
+                              <td className="font-bold text-accent">
+                                {formatCurrency(sal.median, sal.currency)}
+                              </td>
+                              <td className="muted-text">{sal.sampleSize} báo cáo</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
               )}
 

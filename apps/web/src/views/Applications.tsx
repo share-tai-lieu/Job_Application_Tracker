@@ -530,7 +530,7 @@ export default function Applications({
       </div>
 
       {allTags.length > 0 && (
-        <div className="pipeline-tags-bar" aria-label="Lọc theo thẻ tag">
+        <div className="pipeline-tags-bar" role="group" aria-label="Lọc theo thẻ tag">
           <span className="pipeline-tags-label"><Tag size={13} /> Thẻ:</span>
           <div className="pipeline-tags-chips">
             {allTags.map(t => (
@@ -558,7 +558,7 @@ export default function Applications({
       )}
 
       <div className="list-toolbar">
-        <div className="view-switch" aria-label="Kiểu hiển thị">
+        <div className="view-switch" role="group" aria-label="Kiểu hiển thị">
           <button aria-pressed={filters.view === 'list'} onClick={() => set('view', 'list')}>
             <List size={17} />Danh sách
           </button>

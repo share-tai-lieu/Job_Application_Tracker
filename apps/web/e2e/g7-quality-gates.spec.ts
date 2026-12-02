@@ -54,6 +54,7 @@ async function audit(page: Page, name: string, width: number) {
       width: innerWidth,
       scrollWidth: document.documentElement.scrollWidth,
       manualContrast,
+      axeIncomplete: results.incomplete,
       violations: results.violations.map((v: any) => ({ id: v.id, impact: v.impact, nodes: v.nodes.map((n: any) => ({ target: n.target, summary: n.failureSummary, html: n.html })) })),
       incomplete: results.incomplete.filter((v: any) => v.id === 'color-contrast').map((v: any) => ({ id: v.id, nodes: v.nodes.map((n: any) => ({ target: n.target, summary: n.failureSummary })) }))
     };
@@ -68,6 +69,7 @@ async function audit(page: Page, name: string, width: number) {
   const filename = name.replaceAll('/', '-');
   await page.screenshot({ path: resolve(output, `${filename}.png`), fullPage: true, animations: 'disabled' });
   writeFileSync(resolve(output, `${filename}.json`), JSON.stringify(audited, null, 2));
+  expect(result.axeIncomplete.filter((rule: any) => rule.id !== 'color-contrast'), name + ' manual review rules').toEqual([]);
   return { name, ...audited };
 }
 
@@ -85,6 +87,10 @@ for (const width of [390, 768, 1440]) {
       }
       await page.goto(`/#${route}`);
       results.push(await audit(page, route, width));
+      if (route === 'applications') {
+        await expect(page.getByRole('group', { name: 'Lọc theo thẻ tag', exact: true })).toBeVisible();
+        await expect(page.getByRole('group', { name: 'Kiểu hiển thị', exact: true })).toBeVisible();
+      }
       if (route === 'f/resume' && width === 390) {
         const name = page.locator('.variant-name');
         await expect(name).toHaveCount(1);
@@ -304,6 +310,7 @@ test('G7 expanded forms remain accessible', async ({ page }) => {
   await page.getByRole('button', { name: 'Tra cứu', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Đóng góp mức lương của bạn', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Đóng góp mức lương của bạn' }).click();
+  await expect(page.locator('.salaries-table')).toHaveCount(0);
   results.push(await audit(page, 'company-salary', 1440));
   await page.locator('.salary-form').getByLabel('Vị trí', { exact: true }).fill('Company A salary draft');
   await page.getByLabel('Tên công ty', { exact: true }).fill('Synthetic Company B');

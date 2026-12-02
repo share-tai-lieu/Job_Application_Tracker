@@ -75,3 +75,36 @@ test('rendered contrast never accepts text hidden under an unrelated overlay', a
   await info.attach('contrast-generated-overlay-calibration', { body: JSON.stringify({ pseudo, ancestorPseudo }), contentType: 'application/json' });
   await expect(page.locator('[data-contrast-probe]')).toHaveCount(0);
 });
+
+test('rendered textarea contrast preserves nonzero internal scrolling', async ({ page }, info) => {
+  await page.setContent('<style>body{margin:40px;background:white}textarea{display:block;box-sizing:border-box;width:280px;height:74px;padding:0;border:1px solid black;background:white;color:black;font:16px/24px Arial;resize:none}</style><textarea id="internal" aria-label="Synthetic internally scrolled text"></textarea>');
+  const textarea = page.locator('#internal');
+  const value = Array.from({ length: 8 }, (_, index) => 'Synthetic visible row ' + index).join('\n');
+  await textarea.fill(value);
+  await textarea.evaluate(element => { element.blur(); element.scrollTop = 48; });
+  const before = await textarea.evaluate(element => ({ top: element.scrollTop, height: element.scrollHeight, available: element.clientHeight }));
+  expect(before.top).toBe(48);
+  expect(before.height).toBeGreaterThan(before.available);
+  const result = await resolveIncompleteContrast(page, [{ target: ['#internal'] }]);
+  await info.attach('contrast-internal-scroll-calibration', { body: JSON.stringify({ before, result }, null, 2), contentType: 'application/json' });
+  await info.attach('contrast-internal-scroll-screen', { body: await page.screenshot({ fullPage: false, animations: 'disabled', caret: 'hide' }), contentType: 'image/png' });
+  expect(result.map(row => row.status)).toEqual(['pass']);
+  expect(result[0].samples.length).toBeGreaterThan(0);
+  for (const sample of result[0].samples) {
+    expect(sample.method).toBe('control-text-mirror');
+    expect(sample.ratio).toBeCloseTo(21, 3);
+    expect(sample.pixels).toBeGreaterThan(0);
+  }
+  expect(await textarea.evaluate(element => element.scrollTop)).toBe(before.top);
+  await expect(textarea).toHaveValue(value);
+  await expect(page.locator('[data-contrast-probe]')).toHaveCount(0);
+  await textarea.evaluate(element => { element.style.height = '86px'; element.style.padding = '8px'; element.scrollTop = 48; });
+  const clipped = await resolveIncompleteContrast(page, [{ target: ['#internal'] }]);
+  await info.attach('contrast-internal-scroll-clipped-negative', { body: JSON.stringify(clipped, null, 2), contentType: 'application/json' });
+  expect(clipped.map(row => row.status)).toEqual(['unresolved']);
+  expect(clipped[0].failure).toContain('Painted font band extends outside its owner fragments');
+  expect(clipped[0].samples).toEqual([]);
+  expect(await textarea.evaluate(element => element.scrollTop)).toBe(48);
+  await expect(textarea).toHaveValue(value);
+  await expect(page.locator('[data-contrast-probe]')).toHaveCount(0);
+});

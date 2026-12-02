@@ -10,6 +10,60 @@ const tree = parse(css);
 const contract = JSON.parse(readFileSync(resolve(sourceRoot, 'maintenance-contract.json'), 'utf8'));
 const digest = (text: string) => createHash('sha256').update(text).digest('hex');
 
+const exactScaleReference = /^var\(\s*(--[\w-]+)\s*\)$/;
+const scalePrefixes: Record<string, string> = {
+  'font-size': '--font-size-',
+  'border-radius': '--radius-',
+  'box-shadow': '--shadow-'
+};
+
+function invalidScaleReferences(stylesheet: ReturnType<typeof parse>) {
+  const definitions = new Map<string, Declaration[]>();
+  const permittedScaleTokens: Record<string, string> = {
+    ...contract.scaleTokens,
+    '--shadow-low': '0 1px 2px rgba(23,36,59,.06)',
+    '--shadow-med': '0 4px 16px rgba(23,36,59,.08)',
+    '--shadow-high': '0 20px 60px rgba(18,35,69,.18)'
+  };
+
+  stylesheet.walkDecls(/^--/, declaration => {
+    const declarations = definitions.get(declaration.prop) ?? [];
+    declarations.push(declaration);
+    definitions.set(declaration.prop, declarations);
+  });
+
+  function resolvesReference(value: string, prefix: string, path: ReadonlySet<string>): boolean {
+    const name = value.match(exactScaleReference)?.[1];
+    if (!name || path.has(name)) return false;
+    if (!name.startsWith(prefix) && !(prefix === '--radius-' && name === '--radius')) return false;
+
+    const declarations = definitions.get(name);
+    if (!declarations?.some(declaration =>
+      declaration.parent?.type === 'rule' &&
+      declaration.parent.selector === ':root' &&
+      declaration.parent.parent?.type === 'root'
+    )) return false;
+
+    const nextPath = new Set(path).add(name);
+    return declarations.every(declaration => exactScaleReference.test(declaration.value)
+      ? resolvesReference(declaration.value, prefix, nextPath)
+      : Object.entries(permittedScaleTokens).some(([token, literal]) =>
+        token.startsWith(prefix) && literal === declaration.value
+      )
+    );
+  }
+
+  const invalid: string[] = [];
+  stylesheet.walkDecls(declaration => {
+    const prefix = scalePrefixes[declaration.prop];
+    if (prefix && /^var\(/.test(declaration.value) &&
+      !resolvesReference(declaration.value, prefix, new Set<string>())) {
+      invalid.push(declaration.toString());
+    }
+  });
+  return invalid;
+}
+
 function entry(declaration: Declaration) {
   const context: string[] = [];
   for (let parent = declaration.parent?.parent; parent && parent.type !== 'root'; parent = parent.parent) {
@@ -98,6 +152,7 @@ describe('maintenance closure contract', () => {
   });
 
   test('scale aliases and intentional geometric exceptions stay explicit', () => {
+    expect(invalidScaleReferences(tree)).toEqual([]);
     const exceptions: ReturnType<typeof entry>[] = [];
     const unmanaged: string[] = [];
     for (const [name, value] of Object.entries(contract.scaleTokens)) {
@@ -107,7 +162,7 @@ describe('maintenance closure contract', () => {
     }
     tree.walkDecls(declaration => {
       if (!['font-size', 'border-radius', 'box-shadow'].includes(declaration.prop)) return;
-      if (/^var\(--/.test(declaration.value)) return;
+      if (exactScaleReference.test(declaration.value)) return;
       const prefix = declaration.prop === 'font-size' ? '--font-size-' : declaration.prop === 'border-radius' ? '--radius-' : '--shadow-';
       if (Object.entries(contract.scaleTokens).some(([name, value]) => name.startsWith(prefix) && value === declaration.value)) unmanaged.push(declaration.toString());
       exceptions.push(entry(declaration));
@@ -116,6 +171,36 @@ describe('maintenance closure contract', () => {
     expect(unmanaged).toEqual([]);
     expect(sortedEntries(exceptions)).toEqual(sortedEntries(expected));
     expect(contract.scaleExceptionGroups.every((item: { reason: string }) => item.reason.length > 15)).toBe(true);
+  });
+
+  test('scale reference validation preserves aliases and foundation shadows', () => {
+    const fixture = tree.clone();
+    fixture.append([
+      ':root { --font-size-proxy: var(--font-size-body); }',
+      '.scale-guard-probe { font-size: var( --font-size-proxy ); border-radius: var(--radius); box-shadow: var(--shadow-low); }',
+      '.scale-guard-probe-med { box-shadow: var(--shadow-med); }',
+      '.scale-guard-probe-high { box-shadow: var(--shadow-high); }'
+    ].join('\n'));
+    expect(invalidScaleReferences(fixture)).toEqual([]);
+  });
+
+  test.each([
+    ['wrong font family', ':root{--radius-panel:12px}.probe{font-size:var(--radius-panel)}'],
+    ['wrong radius family', ':root{--font-size-body:13px}.probe{border-radius:var(--font-size-body)}'],
+    ['wrong shadow family', ':root{--radius-panel:12px}.probe{box-shadow:var(--radius-panel)}'],
+    ['undefined reference', '.probe{font-size:var(--font-size-missing)}'],
+    ['undefined alias target', ':root{--font-size-proxy:var(--font-size-missing)}.probe{font-size:var(--font-size-proxy)}'],
+    ['self cycle', ':root{--font-size-proxy:var(--font-size-proxy)}.probe{font-size:var(--font-size-proxy)}'],
+    ['indirect cycle', ':root{--font-size-proxy:var(--font-size-hop);--font-size-hop:var(--font-size-proxy)}.probe{font-size:var(--font-size-proxy)}'],
+    ['chained family bypass', ':root{--font-size-proxy:var(--font-size-hop);--font-size-hop:var(--radius-panel);--radius-panel:12px}.probe{font-size:var(--font-size-proxy)}'],
+    ['legacy alias in wrong property', ':root{--radius:var(--radius-panel);--radius-panel:12px}.probe{font-size:var(--radius)}'],
+    ['fallback reference', ':root{--font-size-body:13px}.probe{font-size:var(--font-size-body,14px)}'],
+    ['trailing value', ':root{--font-size-body:13px}.probe{font-size:var(--font-size-body) 1px}'],
+    ['unusable terminal', ':root{--font-size-proxy:red}.probe{font-size:var(--font-size-proxy)}'],
+    ['unregistered terminal scale', ':root{--font-size-proxy:999px}.probe{font-size:var(--font-size-proxy)}'],
+    ['invalid scoped override', ':root{--font-size-body:13px}.probe{--font-size-body:var(--radius-panel);font-size:var(--font-size-body)}:root{--radius-panel:12px}']
+  ])('scale reference validation rejects %s', (_name, source) => {
+    expect(invalidScaleReferences(parse(source))).toHaveLength(1);
   });
 
   test('important declarations require an explicit cascade reason', () => {

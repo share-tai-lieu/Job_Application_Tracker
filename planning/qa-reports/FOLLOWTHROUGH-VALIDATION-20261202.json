@@ -1,0 +1,234 @@
+{
+  "date": "2026-12-02",
+  "baseline": "7a43fa881787946b89399be6dde22dc0f10db6bd",
+  "branch": "fix/qa-backlog-reconcile-20261201",
+  "status": "Code and scoped validation completed; independent final acceptance PASS; local commit pending at report snapshot",
+  "sourceDigest": "0b3d4618e274127c496886a08bd14d56d2e2f3c0fd3b3675855205334ac0277a",
+  "sourceFiles": [
+    {
+      "path": "apps/web/e2e/company-salary-table.spec.ts",
+      "rawSha256": "60577254c6d33f74cbf7ed8d097e347c467d7ac64124e2f8e24797510d06ff6c",
+      "lfSha256": "60577254c6d33f74cbf7ed8d097e347c467d7ac64124e2f8e24797510d06ff6c"
+    },
+    {
+      "path": "apps/web/e2e/contrast-evidence.spec.ts",
+      "rawSha256": "1b8bf86451d5f71971882c9b232cabf3a81ec981b7fa15561656c8694e20c37a",
+      "lfSha256": "1b8bf86451d5f71971882c9b232cabf3a81ec981b7fa15561656c8694e20c37a"
+    },
+    {
+      "path": "apps/web/e2e/cv-facts-workspace.spec.ts",
+      "rawSha256": "4514b6fc5e4d0890b9ba2d0df46cd2246dc726b512542b87aa95ca1e8be81ff8",
+      "lfSha256": "4514b6fc5e4d0890b9ba2d0df46cd2246dc726b512542b87aa95ca1e8be81ff8"
+    },
+    {
+      "path": "apps/web/e2e/g7-quality-gates.spec.ts",
+      "rawSha256": "eade581badb9ddbe9a952c83498b9a18a4aa39f0cdef78b5056afa19df5176d9",
+      "lfSha256": "eade581badb9ddbe9a952c83498b9a18a4aa39f0cdef78b5056afa19df5176d9"
+    },
+    {
+      "path": "apps/web/e2e/mobile-table-keyboard.spec.ts",
+      "rawSha256": "a35861c68463b5ac4071a87b48ec5aad39e3ae6adea55cc21a12606c08917952",
+      "lfSha256": "a35861c68463b5ac4071a87b48ec5aad39e3ae6adea55cc21a12606c08917952"
+    },
+    {
+      "path": "apps/web/src/components/CompanyIntelligenceModal.tsx",
+      "rawSha256": "dd103fe2e55f177c43bc2faf1f34d75b8e8a3e93a2bf4106352c20a59cc087c2",
+      "lfSha256": "dd103fe2e55f177c43bc2faf1f34d75b8e8a3e93a2bf4106352c20a59cc087c2"
+    },
+    {
+      "path": "apps/web/src/maintenance-guard.test.ts",
+      "rawSha256": "b68f195469182388138974e5a1317547fb8795f72d43707b67d68cfd5909e5c9",
+      "lfSha256": "b68f195469182388138974e5a1317547fb8795f72d43707b67d68cfd5909e5c9"
+    },
+    {
+      "path": "apps/web/src/views/Applications.tsx",
+      "rawSha256": "acd36041dc8ae6c480423c6437b957c1fd7ac5b24f59e33da9496c678f34f9df",
+      "lfSha256": "62df127f6fcd6506d10de4edae55d04f7ceb1e64c1630c6cb35d5dd048bea700"
+    },
+    {
+      "path": "tools/maintenance/qa047-contact-dates-db.mjs",
+      "rawSha256": "7af8995eb62de90bcefb4c7486f19c03e67a160ca35a3e6981084f3aaf5ebb4d",
+      "lfSha256": "7af8995eb62de90bcefb4c7486f19c03e67a160ca35a3e6981084f3aaf5ebb4d"
+    },
+    {
+      "path": "tools/maintenance/qa047-contact-dates-db.test.mjs",
+      "rawSha256": "e5ea761b6f97179d353450ed5ae71696f84571d4d119ddabc42d12eac816af66",
+      "lfSha256": "e5ea761b6f97179d353450ed5ae71696f84571d4d119ddabc42d12eac816af66"
+    },
+    {
+      "path": "tools/maintenance/qa047-contact-dates.mjs",
+      "rawSha256": "1b8d744421986f7b20bb9776ebe13d2bb38897ffeb4868f9fbf03a9a871043f1",
+      "lfSha256": "1b8d744421986f7b20bb9776ebe13d2bb38897ffeb4868f9fbf03a9a871043f1"
+    },
+    {
+      "path": "tools/maintenance/qa047-contact-dates.test.mjs",
+      "rawSha256": "bdb8cac533867dfad517e85249eeb2bcaa9040ccf154513d513b63ee6224c07b",
+      "lfSha256": "bdb8cac533867dfad517e85249eeb2bcaa9040ccf154513d513b63ee6224c07b"
+    }
+  ],
+  "gates": {
+    "api": {
+      "passed": 396,
+      "failed": 0,
+      "skipped": 0,
+      "fresh": true,
+      "ownedSyntheticDatabase": true
+    },
+    "webUnit": {
+      "passed": 284,
+      "files": 34
+    },
+    "webBuild": {
+      "passed": true,
+      "nodeEnv": "production",
+      "mainChunkKb": 462.01,
+      "lucideOrChunkSizeWarnings": 0
+    },
+    "apiBuild": {
+      "passed": true
+    },
+    "architecture": {
+      "passed": true
+    },
+    "qa047Database": {
+      "nodeTests": 10,
+      "parentTests": 1,
+      "subtests": 9,
+      "passed": true
+    },
+    "qa047JsonFile": {
+      "tests": 8,
+      "passed": true
+    },
+    "qa047Cli": {
+      "passed": true,
+      "syntheticOnly": true,
+      "originalPreserved": true
+    },
+    "browser": {
+      "method": "342 successful full-run cases plus focused5, overlap4, effective343 unique cases",
+      "uniqueAccepted": 343,
+      "initialFull": {
+        "passed": 342,
+        "failed": 1,
+        "skipped": 0,
+        "flaky": 0
+      },
+      "focusedCalibration": {
+        "passed": 5,
+        "overlapWithInitialSuccessfulCases": 4
+      },
+      "singleFullRunPassed": false,
+      "originalFailureRetained": true
+    }
+  },
+  "findings": [
+    {
+      "id": "QA-050",
+      "severity": "P2",
+      "status": "fixed-and-verified",
+      "detail": "Two named application control groups now have group roles;12 raw occurrences resolved"
+    },
+    {
+      "id": "QA-051",
+      "severity": "P2",
+      "status": "fixed-and-verified",
+      "detail": "Empty salary benchmark table omitted; empty and populated cases verified"
+    }
+  ],
+  "accessibility": {
+    "g7": {
+      "reports": 68,
+      "violations": 0,
+      "rawIncompleteByRule": {
+        "color-contrast": 57
+      },
+      "rawCheckCounts": {
+        "color-contrast": 57
+      },
+      "contrastOccurrences": 69,
+      "contrastSamples": 97,
+      "nonContrastIncomplete": 0
+    },
+    "textarea": {
+      "occurrences": 6,
+      "samples": 26
+    },
+    "totalMeasuredProductionContrastOccurrences": 75,
+    "totalMeasuredProductionContrastSamples": 123,
+    "rawIncompleteRetained": true,
+    "nonContrastIncompleteAfterFix": 0,
+    "certificate": false,
+    "scope": "Known fixtures/routes/widths and WCAG2.0/2.1A/AA axe tags only; mobile keyboard light390px; Chromium native200percent zoom checks retained"
+  },
+  "qa047": {
+    "prospectiveFix": "already present at baseline",
+    "recoveryCapability": "implemented-and-synthetic-tested",
+    "actualHistoricalTarget": "unidentified",
+    "actualHistoricalDataRead": false,
+    "actualHistoricalDataRepaired": false,
+    "actualStaleRows": null,
+    "operationalPending": "Identify the explicit account export/demo storage snapshot or PostgreSQL owner/target, review an audit plan before any real apply"
+  },
+  "protectedInputs": {
+    "apiTree": "0fd88bc90cda1c1dfc886cfdbd99e8458029311c",
+    "contractTree": "6fe47a062d537aed547c95c101f4a868226eb248",
+    "rootLockBlob": "3e7a5d292b73cebd1881ac44bb6916e2d09ffdee",
+    "apiContractLockCssAndOldGuardUnchanged": true,
+    "preexistingGitignoreSha256": "f7d0cff6659c71ad8ab46002f90775e2312750783ceeff8594cbcb7f863dad75"
+  },
+  "runtime": {
+    "databaseCleanup": {
+      "id": "2431b4ec93cdf4d5891c6fb0309cdd8b0940d1b0af8dfbfec2409ea4a7542dd2",
+      "removed": true,
+      "cleanupVerified": true,
+      "onlyOwnedContainerStopped": true,
+      "firstImmediateInspect": "still-present-during-auto-removal",
+      "followupRead": {
+        "command": "rtk docker inspect --format {{.Id}} 2431b4ec93cdf4d5891c6fb0309cdd8b0940d1b0af8dfbfec2409ea4a7542dd2",
+        "exit": 1,
+        "error": "no such object"
+      },
+      "stopRepeated": false,
+      "stopDeprecationWarning": "--time is deprecated; use --timeout"
+    },
+    "operationalPortsTouched": false,
+    "push": false,
+    "deploy": false
+  },
+  "review": {
+    "managedControllerReceipt": false,
+    "initialDatabaseP1": "fixed; fresh independent source reviewPASS",
+    "initialCalibrationP2": "positive fixture repaired; original geometry retained as strict negative;focused5PASS",
+    "finalAcceptance": "PASS"
+  },
+  "artifactDirectory": "F:/Temp/jobtrack-followthrough-20261202/",
+  "artifactSha256": {
+    "fresh-api-all-result.json": "4438c27f86cc8f5b334a0710b7a7ba79918166bd94f2393fefabd76cff861b64",
+    "fresh-api-all.log": "c6aaaf5e5582fcc88cbd465e94a37dd8d9ef48a16bb61f4f7f11535efaaa40ff",
+    "qa047-database-hardened-result.json": "4fc40db95e0d6b5ebcd4533d3f592e460a32d147c6cac05752f0abb18b2f8502",
+    "qa047-database-hardened.log": "900b6a499abd553b4bfc9397dfea20689ecfc02b8d9b44c20e194a7a1f19d706",
+    "qa047-json-result.json": "1ab08e4101180e70007a5db8b4da7440d914c67049dcddbd757217280d4f3188",
+    "qa047-json.log": "a59d324181c94f34764aadcd330233f0eef013f6cf69d8a448de69c8e9c951b1",
+    "cli-smoke-result.json": "b84f7c3b2d2135693917d5971cae03ec0b30d39ff44dfccda0b2720ecd8aa9eb",
+    "web-unit-final-result.json": "ed3920e0859c6226b7eb7ca7a5ed66ce27a05b9cf3fb43679db0c6b3c996ae20",
+    "web-unit-final.log": "86c45042f40818f74eea7c637e460b0d4ab344158326cbbf8a4d1049023752bc",
+    "web-build-final-result.json": "fb06a8a99b03c815d0ad739c9a7c3f1c8a3cc702f0924c9660d9a177c4b48509",
+    "web-build-final.log": "fba64163b9fc390c213755113375f634d6414139dccd9f2a846dadbed4e20151",
+    "api-build-fresh-result.json": "225ed4d50494215dcc4e9ee3ba00e1b5ebc64f4410fc2fef732acf832310bc81",
+    "api-build-fresh.log": "35066a516c909d5acd84bc28fefcb1b29434a45d0a2b2f803cb6d05faf2f320f",
+    "followthrough-architecture-result.json": "7979f037403986356cb0883da5a005046390538b4a706cafa9fe86795aff474a",
+    "final-browser-result.json": "568e83e7c5a0283d52ab6018600696546f98b423adf0bf277ae9b9dd3fbafd1a",
+    "final-browser-report.json": "e2b4b7810df229d27d536bf03a5119a7bbf80f13a4bffa24384c8030d281fa06",
+    "calibration-final-result.json": "3784c236b6bc24519e29a684baadcb30930bb804ec3129f0e71039e11fd6691a",
+    "calibration-final-report.json": "bd2c97888ee0265756495985ed51a2e91767cfdfb8a17b87c554a0eba9e131c4",
+    "accepted-browser-evidence.json": "793c40569012ce61e9c23cd8d0a9dd0fe81a02a0eb2c82fcfac39d64a899142f",
+    "calibration-source-equivalence.json": "475405fa081ed015d07ae562d50fa8e100d85449b244a9de6d24e4aa99b800ed",
+    "final-axe-inventory.json": "00297a55e84cf7e616c43e8dfd9681ca84ee782458562707fb2dce0bcca0fc63",
+    "final-a11y-extra-inventory.json": "199d8d41c8a3c96d705c305b9c82b4c8c69bc4d66919ad8f6ae3b735dc2426f1",
+    "database-cleanup-result.json": "76634f57ecf1db7cdecb516ad5e0e0f591f93255d9fa0489cd7a9efaaca47f7b",
+    "source-review-records.json": "8f91ef23b9d11eb85a0a3ca3b7e50fa069553f9cb22b4caf2b86a31d9022210d",
+    "final-independent-acceptance.json": "c60eed2620630519b1bcdec6b76b75ba656370ded402f41a1566a88cb186760e"
+  },
+  "zeroProjectDefectsClaim": false
+}

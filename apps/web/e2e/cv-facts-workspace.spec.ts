@@ -221,9 +221,10 @@ for (const width of [320, 390, 768, 1440]) {
     await injectAxe(page);
     const axe = await page.evaluate(async () => {
       const result = await (window as any).axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
-      return { violations: result.violations.map((item: any) => ({ id: item.id, impact: item.impact, targets: item.nodes.map((node: any) => node.target) })), incomplete: result.incomplete.filter((item: any) => item.id === 'color-contrast').map((item: any) => ({ id: item.id, targets: item.nodes.map((node: any) => node.target) })) };
+      return { axeIncomplete: result.incomplete, violations: result.violations.map((item: any) => ({ id: item.id, impact: item.impact, targets: item.nodes.map((node: any) => node.target) })), incomplete: result.incomplete.filter((item: any) => item.id === 'color-contrast').map((item: any) => ({ id: item.id, targets: item.nodes.map((node: any) => node.target) })) };
     });
     await test.info().attach(`axe-preview-${width}`, { body: JSON.stringify(axe), contentType: 'application/json' });
     expect(axe.violations).toEqual([]);
+    expect(axe.axeIncomplete.filter((rule: any) => rule.id !== 'color-contrast')).toEqual([]);
   });
 }

@@ -1,0 +1,188 @@
+{
+  "date": "2026-12-02",
+  "baseline": "8c739ac8b72531df6cd6c1c4a7d5d041e1e1d750",
+  "issue": "QA-047",
+  "task": "retire-stopped-old-rollback-container",
+  "status": "completed-and-runtime-postverified",
+  "completedAt": "2026-12-02T05:34:51.167Z",
+  "retirement": {
+    "container": "37af811a40400b108c63ff5d2f0578ab2a28f9dd545479557c1dd2f8b3f0c577",
+    "name": "jobtrack-api-qa047-rollback-20261202",
+    "removedThisTask": true,
+    "deleteRequests": 1,
+    "force": false,
+    "removeVolumes": false,
+    "removeImages": false,
+    "preconditions": {
+      "stopped": true,
+      "detachedFromAllNetworks": true,
+      "noMounts": true,
+      "writableLayerEmpty": true,
+      "notActiveApi": true
+    },
+    "absentAfter": true
+  },
+  "activeApi": {
+    "container": "eeea5a1251fd94fdc94b38a53dd678800284950e8ff3583c01052c6142b354de",
+    "image": "sha256:01b91b309e42f5132292f376893e0c8cce813994c5e38c8319f5328eae2f5472",
+    "sourceSha256": "82ee73bb3870135df00ff318395412ba012f0051773d7f59fcfb24a15064651f",
+    "hasGreatest": true,
+    "startedAt": "2026-12-02T05:20:34.187598789Z",
+    "restartCount": 0,
+    "notRestarted": true,
+    "configurationUnchanged": true,
+    "environmentFingerprint": "c9a17b6419de786cff7de785902d805293cf31f42f15eb9a33f3129b28995039",
+    "networkIp": "172.18.0.2",
+    "aliases": [
+      "jobtrack-api",
+      "api"
+    ],
+    "http": [
+      {
+        "path": "/api/health",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        }
+      },
+      {
+        "path": "/api/ready",
+        "status": 200,
+        "body": {
+          "status": "ready",
+          "version": 18
+        }
+      }
+    ],
+    "proxy": [
+      {
+        "path": "/api/health",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        }
+      },
+      {
+        "path": "/api/ready",
+        "status": 200,
+        "body": {
+          "status": "ready",
+          "version": 18
+        }
+      }
+    ]
+  },
+  "data": {
+    "contacts": 17,
+    "interactions": 14,
+    "staleCandidates": 0,
+    "allCrmRowsUnchanged": true,
+    "schemaUnchanged": true,
+    "migrationHistoryUnchanged": true,
+    "before": {
+      "database": "postgres",
+      "read_only": "on",
+      "contacts": 17,
+      "interactions": 14,
+      "contacts_digest": "279001ac2e9b156136b4534b21fb2831",
+      "interactions_digest": "50ea1fe1608ca13cdb1f7046a0a19592",
+      "stale": 0,
+      "migrations_digest": "2ee1d9808422e756f24253f6f89702c7",
+      "schema_digest": "6cdf1aca00a2592dc43f05052b4958ef"
+    },
+    "after": {
+      "database": "postgres",
+      "read_only": "on",
+      "contacts": 17,
+      "interactions": 14,
+      "contacts_digest": "279001ac2e9b156136b4534b21fb2831",
+      "interactions_digest": "50ea1fe1608ca13cdb1f7046a0a19592",
+      "stale": 0,
+      "migrations_digest": "2ee1d9808422e756f24253f6f89702c7",
+      "schema_digest": "6cdf1aca00a2592dc43f05052b4958ef"
+    },
+    "operationalWrites": false,
+    "operationalMigration": false
+  },
+  "compose": {
+    "apiServiceContainers": [
+      {
+        "id": "eeea5a1251fd94fdc94b38a53dd678800284950e8ff3583c01052c6142b354de",
+        "name": "/jobtrack-api",
+        "state": "running"
+      }
+    ],
+    "apiServiceContainerCount": 1,
+    "duplicateMetadataFromRetiredContainerResolved": true,
+    "lifecycleCommandsExecuted": false,
+    "allComposeConfigurationCertified": false
+  },
+  "rollback": {
+    "oldContainerCanBeStarted": false,
+    "image": {
+      "id": "sha256:f98683581cff06270ed31d7a77bd450a74ccc78a022ec110af4153267ca823da",
+      "tag": "jobtrack-api:qa047-base-20261202-f98683581cff",
+      "preserved": true
+    },
+    "configurationReconstructibleFromActiveAtCleanup": true,
+    "environmentFingerprintMatchedBeforeDelete": true,
+    "rawConfigurationOrCredentialsExported": false,
+    "method": "A future approved rollback must recreate a container from the retained pinned image using reviewed active Config/HostConfig with Env held only in maintainer memory; no restart by removed container ID",
+    "oldFaultyBehaviorReturnsIfUsed": true,
+    "performedThisTask": false
+  },
+  "otherServicesUnchanged": [
+    {
+      "id": "b856549879d8546957200d45e91afcdcaa7ff93cc61ebd65d9d56034ed9df1c1",
+      "name": "/jobtrack-web",
+      "startedAt": "2026-11-25T22:51:39.138500566Z",
+      "running": true
+    },
+    {
+      "id": "793d50c1b4514186373fb79a170751c96fcf8ed693aa7d402be73c8be6a95819",
+      "name": "/jobtrack-postgres",
+      "startedAt": "2026-11-25T22:51:39.121018983Z",
+      "running": true
+    },
+    {
+      "id": "12a3150972dfb34a120fe7f03fe0f1793d1fe07ea3e8595624da3b1d4d3bddfb",
+      "name": "/jobtrack-postgres-dev",
+      "startedAt": "2026-11-26T00:51:23.439901235Z",
+      "running": true
+    }
+  ],
+  "sourceProtection": {
+    "repositoryApplicationSourceChanged": false,
+    "repositorySourceDigest": "0b3d4618e274127c496886a08bd14d56d2e2f3c0fd3b3675855205334ac0277a",
+    "preexistingGitignorePreserved": true,
+    "packageLockMigrationsUnchanged": true
+  },
+  "validation": {
+    "freshPreflightAndPostDeletionRuntimeChecks": true,
+    "apiUnitBuildBrowserSuitesRerun": false,
+    "reason": "Container-only cleanup; no image or application source changes. Verification targets exact removed identity, active runtime, data/schema preservation and service-label uniqueness."
+  },
+  "review": {
+    "finalEvidenceAcceptance": "PASS",
+    "managedControllerReceipt": false,
+    "finalReviewer": "/root/qa047_rollback_retirement_review"
+  },
+  "delivery": {
+    "localDocumentationCommit": "pending-at-report-snapshot",
+    "pushed": false,
+    "deployedOrRestartedServices": false
+  },
+  "artifactDirectory": "F:/Temp/jobtrack-qa047-rollback-retire-20261202/",
+  "artifactSha256": {
+    "preflight.json": "e0abae54aa520421820861f290e49f95a4138a8331161d851d0783e653a18b10",
+    "retirement-intent.json": "b607aa9249fa70d38d9635f055643d3148f2b3372be0ea3cc4109f29d3f6b98d",
+    "retirement-result.json": "8e693614c40bf229eefd23505d9a6a5c193bd54c18deb5124b54a630ec40fc99",
+    "retire-rollback.mjs": "3a15a42ef0226100ea9a6834fdf245873f65c3aec3b089a1381a4e4aac22d1d8",
+    "final-independent-acceptance.json": "c8542b94ff472b791b22996de8d02b1bc022de21a4ae061b70db6bb50a035ed1"
+  },
+  "dependencySha256": {
+    "F:/Temp/jobtrack-qa047-api-release-20261202/release-lib.mjs": "16202adc7116b7d20f71cf33ed5bb521a6c8cb2dbb8153b35012b7af9de4842d",
+    "F:/Temp/jobtrack-qa047-api-release-20261202/release-state.mjs": "36e8a927ce4adb078607ad305028a484ae625770b0aa7c89d9b918df01dc825b"
+  },
+  "zeroProjectDefectsClaim": false
+}

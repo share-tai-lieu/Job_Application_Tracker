@@ -1,5 +1,7 @@
 # QA-047 — Phát hành bản sửa chống ghi lùi ngày, 2026-12-02
 
+> Cập nhật vòng đời sau phát hành: [container rollback cũ đã được gỡ an toàn](QA047-ROLLBACK-RETIREMENT-20261202.md), chỉ còn một container mang nhãn service api. Image cũ vẫn được giữ. Phần bên dưới giữ snapshot lúc phát hành; hướng dẫn dùng container rollback cũ được thay bằng runbook tái tạo trong báo cáo cập nhật.
+
 Baseline tài liệu `52e10c2cec9b090a6be42936be2a95b87bdfa123`. [Dữ liệu kiểm chứng](QA047-API-RELEASE-20261202.json). API đã triển khai và kiểm tra sau phát hành thành công; nghiệm thu bằng chứng cuối PASS; commit tài liệu còn pending tại thời điểm chốt báo cáo này.
 
 ## Kết quả vận hành

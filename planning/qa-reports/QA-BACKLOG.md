@@ -4,7 +4,7 @@
 
 [Bản sửa API đã triển khai và kiểm chứng](QA047-API-RELEASE-20261202.md): container đang chạy dùng GREATEST để tương tác cũ không ghi lùi ngày. Health/readiness trực tiếp và qua web proxy đạt200;17 liên hệ/14 tương tác giữ nguyên,0 candidate trong snapshot đã audit; schema/lịch sử migration/environment giữ nguyên. Phần phục hồi2 ngày lịch sử đã hoàn tất trước phát hành. QA-047 được đóng trong phạm vi nguồn và API đang hoạt động đã kiểm tra, không phải mọi môi trường hoặc toàn dự án0 lỗi.
 
-Container rollback cũ đang dừng/tách mạng và còn nhãn Compose; xem runbook trong báo cáo trước lần thao tác Compose tiếp theo.
+[Container rollback cũ đã được gỡ an toàn](QA047-ROLLBACK-RETIREMENT-20261202.md); service Compose api còn đúng một container đang chạy. API/data/schema giữ nguyên; image cũ vẫn được ghim để tái tạo trong một quy trình rollback được kiểm soát khi cần.
 
 ## Phục hồi QA-047 trước phát hành —2026-12-02 (snapshot lịch sử)
 

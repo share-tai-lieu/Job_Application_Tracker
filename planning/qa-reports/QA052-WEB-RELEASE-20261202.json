@@ -1,0 +1,523 @@
+{
+  "task": "QA-052 Web-only container release",
+  "at": "2026-12-02T11:11:15.846Z",
+  "status": "deployed-and-verified",
+  "sourceCommit": "164861e265e8de9b3ec44f973538a0989b833263",
+  "sourceBranch": "fix/qa-backlog-reconcile-20261201",
+  "imageId": "sha256:1abeb19be2aaa5af668ac05fe240b9511b05bd7292d1d9faafd4e1279bb124b9",
+  "imageTag": "jobtrack-web:qa052-164861e-20261202",
+  "sourceDigest": "52add2c6923704c62e85374e45081823322315f2b90a04d7f805f4eddeafd66a",
+  "sourceInputs": 182,
+  "applicationDeltaFromPriorRuntime": "Only 9 CSS lines for scoped company lookup primary-button normal/hover colors; other181 build source inputs unchanged.",
+  "productionDataMode": "api",
+  "runtime": {
+    "id": "8280ef916ce51f032776b5f38f34e7c774abe81896dc8ae71fc9b08377e502fe",
+    "name": "/jobtrack-web",
+    "image": "sha256:1abeb19be2aaa5af668ac05fe240b9511b05bd7292d1d9faafd4e1279bb124b9",
+    "startedAt": "2026-12-02T11:05:31.976253535Z",
+    "restarts": 0,
+    "configHash": "c4d8d3bc08c47e36bb03bf7ba9e8ad16a188e97a7c40ef204063a3270c6c561d",
+    "hostHash": "ae3f08a38be09d43d14cb97fc93f167809633558e44c4d7a9fa155527d42158a",
+    "envHash": "60774d5080749aed563fa7a07ae40ae5f24cf6ec6f19b7ea608e8bcc8637926c",
+    "networkId": "e1c4f4cdca1bce75fd0358523b231c1914eaf1f90fab90f9c3ea5caa177507a0",
+    "ip": "172.18.0.4",
+    "aliases": [
+      "jobtrack-web",
+      "web"
+    ],
+    "nginxPreserved": true,
+    "ports": {
+      "80/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "64364"
+        }
+      ]
+    }
+  },
+  "verification": {
+    "canaryCases": 8,
+    "liveCases": 8,
+    "statesPerCase": 2,
+    "renderedSamplesCanary": 16,
+    "renderedSamplesLive": 16,
+    "contrast": {
+      "light": {
+        "normal": 5.421555966059987,
+        "hover": 7.447552953161846
+      },
+      "dark": {
+        "normal": 6.08611422704119,
+        "hover": 7.808939352383715
+      }
+    },
+    "viewports": [
+      390,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "tableStates": [
+      "empty",
+      "populated"
+    ],
+    "httpFiles": 143,
+    "assets": 140,
+    "compatibilityAssets": 126,
+    "proxy": [
+      {
+        "path": "/api/health",
+        "status": 200
+      },
+      {
+        "path": "/api/ready",
+        "status": 200
+      },
+      {
+        "path": "/api/auth/me",
+        "status": 401
+      }
+    ],
+    "missingAssetStatus": 404,
+    "cacheAndSecurityHeaders": "passed",
+    "nginxPreserved": true,
+    "api": {
+      "id": "6ff2dbbe2ec5060afea209fb979b8bc437540668a036964979f1675342ba8185",
+      "image": "sha256:5c43b59dbda151d3adf6cd95d4358e6655a6ebbd0dfa2f2c033b778e42d90b65",
+      "startedAt": "2026-12-02T07:41:37.570513965Z",
+      "restarts": 0,
+      "healthy": true,
+      "configPreserved": true,
+      "hostPreserved": true,
+      "networkPreserved": true
+    },
+    "data": {
+      "readOnly": "on",
+      "tables": 43,
+      "migrations": 18,
+      "columns": 430,
+      "stale": 0,
+      "fingerprint": "f681db827459807f51b4798511d1c531d919ec9db1f51f0a82e5bee9d19964ae"
+    },
+    "dataVerifiedAt": "2026-12-02T11:10:53.827Z",
+    "ownedCanaryCutoverRollback": "passed-v2",
+    "lostConnectResponseRehearsed": true,
+    "recoveryIoFaultCases": 3,
+    "sourceBoundNegativeControl": true
+  },
+  "reviews": {
+    "predeploy": {
+      "reviewer": "/root/qa052_predeploy_independent_review",
+      "verdict": "PASS",
+      "candidateDigest": "c00ee38234f560339e3399dfe9ed803de8594485c186978af59d1fef5c212a15"
+    },
+    "live": {
+      "reviewer": "/root/qa052_live_acceptance_review",
+      "verdict": "PASS",
+      "candidateDigest": "c900605d669ba90b32098965b82ca31c871a4bb4094723f0e85bed23d3fd6001",
+      "cleanupApproved": true
+    }
+  },
+  "cleanup": {
+    "at": "2026-12-02T11:10:53.827Z",
+    "removedIds": [
+      "2793999c93e02af0d8db968a8571e1d83f51d5f7d8ca714946b2af412f4b0dde",
+      "4bc99b97ddba129a3d0a046037d9ba4fe3fd12325df77085af928bcb4e325fb3"
+    ],
+    "canaryPortClosed": 64584,
+    "ownedContainersRemaining": [
+      "8280ef916ce51f032776b5f38f34e7c774abe81896dc8ae71fc9b08377e502fe"
+    ],
+    "force": false,
+    "deleteVolumes": false,
+    "imagesPruned": false,
+    "sharedNetworkPreserved": true
+  },
+  "rollback": {
+    "tag": "jobtrack-web:rollback-pre-qa052-20261202",
+    "imageId": "sha256:368117c2fadd250c03604c3ae80d0a98fecf49340a9f0e80e486a607b8c5bd77",
+    "legacyPinsPreserved": true,
+    "oldContainerRetired": true
+  },
+  "preservation": {
+    "apiRebuilt": false,
+    "apiRestarted": false,
+    "databaseWrites": false,
+    "migrationsRun": false,
+    "environmentValuesLogged": false,
+    "applicationSourceModifiedDuringRelease": false,
+    "gitignoreSha256": "f7d0cff6659c71ad8ab46002f90775e2312750783ceeff8594cbcb7f863dad75",
+    "userUntrackedFilesUntouched": true,
+    "pushed": false
+  },
+  "limitations": [
+    "Production-bundle UI probes use new isolated browser contexts with synthetic auth/company/SSE fixtures. Every real API browser request, mutation and external origin is blocked.",
+    "Real unauthenticated Web proxy health/readiness/auth rejection is verified separately. No claim of real authenticated company backend roundtrip, Google login, mail delivery or payment.",
+    "This release does not rerun the full386-browser/396-API/284-Web-unit source-closure suites; those accepted gates remain historical at the source commit.",
+    "No claim of project-wide zero bugs or comprehensive WCAG certification."
+  ],
+  "diagnosticHistory": [
+    "Probev1 blocked an unlisted GET SSE stream before forwarding; exact synthetic CONNECTED fixture was added forv2. No app source change.",
+    "Owned rehearsalv1 hit HTTP ECONNRESET after container Running but before nginx readiness; owned rollback restored the canary. Bounded read-only readiness observation was used inv2, which passed. Production was untouched.",
+    "Independent review blocked rollout for journal/receipt IO dependency in recovery. Fixed before deployment and verified with3 source-bound fault-injection cases plus negative control."
+  ],
+  "artifactDirectory": "F:/Temp/jobtrack-qa052-web-release-20261202",
+  "artifactBindings": [
+    {
+      "path": "F:/Temp/jobtrack-full-release-20261202/data-snapshot.mjs",
+      "sha256": "9935a95af79121c284f675f381e642efd4464389276912af8ad180b251aa6958"
+    },
+    {
+      "path": "F:/Temp/jobtrack-full-release-20261202/endpoint-state.mjs",
+      "sha256": "5b522dcfa000545b4d6d1836d2e12f36a46d9d5b1ca12b95137015d1492de74f"
+    },
+    {
+      "path": "F:/Temp/jobtrack-full-release-20261202/release-lib.mjs",
+      "sha256": "7f0250ce1a9c868d20f0b5bb91e554adc43bd6cf6d19a2280ad358fb8d4494f8"
+    },
+    {
+      "path": "F:/Temp/jobtrack-full-release-20261202/release-state.mjs",
+      "sha256": "36e8a927ce4adb078607ad305028a484ae625770b0aa7c89d9b918df01dc825b"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/build-intent.json",
+      "sha256": "729075283609e34801f414f18d6a86d872f52497a880a64f464f1fbdfa2b9449"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/build-result.json",
+      "sha256": "acee07df187f4b62ba67d8ca25dbdb735783672ad5f8cde38d7e7c7e34057d9d"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/build-web.log",
+      "sha256": "21aeb78459105edc623ed39164e53bbdaae5c72c6c48daebf9b94f1eff354821"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-390-light-empty-failure.json",
+      "sha256": "145c9017a557d86769995801458136f328682e9589658a3ee78cef733d851a61"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-390-light-empty-failure.png",
+      "sha256": "d28a1e3ee4a60d4b8be0a3e20d7f01ac9f4397a4b2a869ea21b1d381a5eb1911"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-http-result.json",
+      "sha256": "3b35748feb44a442dafb2d67986adc7c02572b15a48833730dbe35b9885f87ef"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-identity.json",
+      "sha256": "fe8bf784d2de56e7da442ac4ee3bc661d59799e3301857b4c44bbe29a2486d22"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-1440-dark-empty.json",
+      "sha256": "6faba6e22032c0a9f5638a5b891fe790b99379279ce07abf80cd997cdac6b271"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-1440-dark-empty.png",
+      "sha256": "3d132f46fa2449d391073367e22d5a6a7644c40d81bcb09067b83cd780465ac5"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-1440-dark-populated.json",
+      "sha256": "205bbd3099cbc5f1885619b4ecb977c3125471d885312e5f2de0070980ecca58"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-1440-dark-populated.png",
+      "sha256": "082685e9c5ce37a5edd657761b830cf1027a1f0a9c1d01232dd404bfbf60f5fe"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-1440-light-empty.json",
+      "sha256": "e7756fa9e353f9a847783035dbf4837a219d749e09e4bffecd0d98e5d0bd62e7"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-1440-light-empty.png",
+      "sha256": "b4255aa22cb6e628bb4a6976e2c37432eddec8a79255c89108bdd2e3a1973977"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-1440-light-populated.json",
+      "sha256": "06c956c6d904944792d88a72f978fc8f0022f2bb8c6960f7c8cfcc4a4d7dc2c9"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-1440-light-populated.png",
+      "sha256": "c2d2309ec8398350e0255f960507a6ca6642c030cf4ecc77fcac696e6bbd08e1"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-390-dark-empty.json",
+      "sha256": "af32e26d45a91531c46c7585ca3b4b7d3deaae2e814a3732e0c3239ee4355fcf"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-390-dark-empty.png",
+      "sha256": "4394ccd8a7f605de76d6be69e7ad98e626a0472c8270988e5d7199c6fe5732da"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-390-dark-populated.json",
+      "sha256": "a1e12c833fb579df388f90e477d664477a7b910cc89fef3e99dd34ceb5ceebcb"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-390-dark-populated.png",
+      "sha256": "4394ccd8a7f605de76d6be69e7ad98e626a0472c8270988e5d7199c6fe5732da"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-390-light-empty.json",
+      "sha256": "e3e48728a0432813acd4e1dea7e5bbffd81c8e3fe73cf1b3fa32c1221ea17323"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-390-light-empty.png",
+      "sha256": "d28a1e3ee4a60d4b8be0a3e20d7f01ac9f4397a4b2a869ea21b1d381a5eb1911"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-390-light-populated.json",
+      "sha256": "77e222349e54e691d7807efe0372cc2ee81e8eafec7133b4f60dc7b39144d073"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-390-light-populated.png",
+      "sha256": "d28a1e3ee4a60d4b8be0a3e20d7f01ac9f4397a4b2a869ea21b1d381a5eb1911"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/canary-v2-contrast-result.json",
+      "sha256": "e4bd6b28b76465740a2b91e5f5c1761068852eb19a05bada5377e0a05af2a638"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/capture-baseline.mjs",
+      "sha256": "01b91b3cfd65345907d6adcfbe486843c1bcd1f8d34e536b955e6c57c520b18a"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/check-canary-http.mjs",
+      "sha256": "06a306a166b51350c0d77bca718faee410fa5bddbbbb63fb816467a034c87ee6"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/cleanup-intent.json",
+      "sha256": "470e3199dddfef4e8fe6a1e88b1d282763dc3d22de7baa2d0fa32fa103d26785"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/cleanup-result.json",
+      "sha256": "2d4e9005e37a1ebcda942f339e23a6323d5560be6e65f7b73184370e725d67dc"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/cleanup-reviewed-web.mjs",
+      "sha256": "02215d4e881f12af2170a091906430a171e4b2ed7f4bc5905119efff3f7b032b"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/create-canary.mjs",
+      "sha256": "af174baff631a84740d9988ecb029507f8bacfa790d8f3af447a0d0553a63632"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/deploy-web-v1.mjs",
+      "sha256": "84c395c0815d61bd77660d197839dc46b4ce4f15fa77ccba48148b4f0ad418a9"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/deploy-web.mjs",
+      "sha256": "85f658d16c07575e4a6f647912575d7cf41c0f08c15f62d4120c6e8beb8a278a"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/documentation-before.json",
+      "sha256": "f247b57ffd67b895bd47e6cff8acb0a76c639ba0796ba50361aba63a90ce4077"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/final-runtime-verification.json",
+      "sha256": "f5ee714b050f15cc32ab527e557a420436b367fc42980b9a6fcaef9e67419cd7"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/image-files.json",
+      "sha256": "62482e879344bf333346749235a32d664cf8f0afa604a2fd3a19e6f652e4c0fa"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-1440-dark-empty.json",
+      "sha256": "30ccb38550bf2e2b591fd38553668189b80fdea284e544ec473a975793c07185"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-1440-dark-empty.png",
+      "sha256": "3d132f46fa2449d391073367e22d5a6a7644c40d81bcb09067b83cd780465ac5"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-1440-dark-populated.json",
+      "sha256": "cf18ec548b363c7bdf58a135dd9aad39149bcd2b62c995345551ba091a276226"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-1440-dark-populated.png",
+      "sha256": "082685e9c5ce37a5edd657761b830cf1027a1f0a9c1d01232dd404bfbf60f5fe"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-1440-light-empty.json",
+      "sha256": "e46b59a58bd9c7710241c1894451a6f9e953ca8b9e0034ef23d18cee968ef537"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-1440-light-empty.png",
+      "sha256": "b4255aa22cb6e628bb4a6976e2c37432eddec8a79255c89108bdd2e3a1973977"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-1440-light-populated.json",
+      "sha256": "a639944e4e33a213d010338ce2bfa93f802feadbc76f63b4d5d7614744d9d081"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-1440-light-populated.png",
+      "sha256": "c2d2309ec8398350e0255f960507a6ca6642c030cf4ecc77fcac696e6bbd08e1"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-390-dark-empty.json",
+      "sha256": "6dc6840d255ba0219b24b948207e1475bb16b4b0bbd1221f02197a5c402367fd"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-390-dark-empty.png",
+      "sha256": "4394ccd8a7f605de76d6be69e7ad98e626a0472c8270988e5d7199c6fe5732da"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-390-dark-populated.json",
+      "sha256": "2e8c65ae8eca125d41c5dff12657c04863e1fc67ab91f14cfe27bdfb066aab2f"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-390-dark-populated.png",
+      "sha256": "4394ccd8a7f605de76d6be69e7ad98e626a0472c8270988e5d7199c6fe5732da"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-390-light-empty.json",
+      "sha256": "8ce16e5c84170dbd3feac0fa80b5794cc3a0325d58aeb53f38f54a9cf6751061"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-390-light-empty.png",
+      "sha256": "d28a1e3ee4a60d4b8be0a3e20d7f01ac9f4397a4b2a869ea21b1d381a5eb1911"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-390-light-populated.json",
+      "sha256": "79731efe651f705149a5fd9656f0f08c025bba3f58b39b546c55ad63b9593800"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-390-light-populated.png",
+      "sha256": "d28a1e3ee4a60d4b8be0a3e20d7f01ac9f4397a4b2a869ea21b1d381a5eb1911"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-acceptance-candidate.json",
+      "sha256": "7a7a9b8cb86246208ba7fb2dbea6ff81ecc590c7c0e87913ee536fb63a6ccf7d"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-acceptance-review.json",
+      "sha256": "46acadbb555c4af7a3aaea8afd0252aef4a3f92388889fffdec66051b3ee0ba2"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/live-contrast-result.json",
+      "sha256": "daab057e76d04ff78e44c6e8d9e9087c94e93ced15b82b6bf0fb77c9f3c52ec0"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/old-web-nginx.conf",
+      "sha256": "2a1df0ced146962dbe068d0b098b3316ac80c6fa41ad4ddc7e436804028a27a6"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/old-web-static-hashes.txt",
+      "sha256": "796c43556a77cbeb68bec2875be5e4f0e182975d4590bd97870aa73eea337f41"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/operational-before.json",
+      "sha256": "2bfb62ee09cc1cc0fac5fefd08e907fd04748bf718367ac208a389144eab171c"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/predeploy-candidate-v2.json",
+      "sha256": "4cb8940809f5c31ab786868d3853e28b858a0199119f11cc80e433b501249c91"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/predeploy-candidate.json",
+      "sha256": "b778643d06173083bc31a9323b0bff43548e96f9315f1c470e8e696d8d578b26"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/predeploy-review-finding-correction.json",
+      "sha256": "7d190f15d7043953549f2fcfe59b704dd4243d5664f70aff2d58a4bf7457205c"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/predeploy-review.json",
+      "sha256": "27a213aaf9de64f6162a0569ffc270686688d95995e090cab00507b312a4653d"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/prepare-and-build.mjs",
+      "sha256": "ebd41c1d0e97f9fc63dd9c412181eac9f8d296869d5ab2e0af18598226e463e4"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/probe-canary-v2.mjs",
+      "sha256": "2bafc5e238a54c55a3a7d1e4367aa00f29147380675d0fff001552ae8a6ed464"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/probe-canary.mjs",
+      "sha256": "7a5c326fc879b42fdadebf148dc240583f72936e4cb3a0713aecb82a162d7a77"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/probe-harness-correction.json",
+      "sha256": "4baabcf048ae97b92797211b7f839ffe7c4166594662c99ff180906d8d5230f7"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/production-contrast-probe-v1.mjs",
+      "sha256": "32bce987cc78a7a9795c4a92ba84b558132a7e96325a780080fea9020ed03faf"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/production-contrast-probe.mjs",
+      "sha256": "b569c5d22965e8963967e4607c5744edff0da2e5b3ea759383a526c7176bae96"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/recovery-io-test-result.json",
+      "sha256": "56b7771ed9f903b5c6e35a042b22312177d8d6d683da36cd17186e64edf4f547"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/rehearsal-harness-correction.json",
+      "sha256": "0eb31f74eec9176557850808dbb25090a998da375a8d6e9239defad9886f388c"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/rehearsal-result.json",
+      "sha256": "386e66b32176698909fc0f56775e9dba49a334ef296c72d94c1bbb32d4ade752"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/rehearsal-v2-result.json",
+      "sha256": "625166a481a029f25b6ccc91b349bd9d9bf41317d064d7ead9ea8118f6373dd6"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/rehearse-web-v2.mjs",
+      "sha256": "3162f468842d47885eabc49a9039ebb86d7c243f692eb3bdbc185d035615f938"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/rehearse-web.mjs",
+      "sha256": "d5aa6e2ad237d959b2df263f9dc69039a238dabacbb6cf904687b22715faaced"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/rollout-intent.json",
+      "sha256": "a0dad2dd618b38a8bd1b5f2b025f0ae60e3eea275ca7c318ace21beb41d5382c"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/rollout-journal.jsonl",
+      "sha256": "e1da31fab40e8c05552495c4a8801f0711c89be4a321757943b8ff372bcc6a3c"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/rollout-result.json",
+      "sha256": "0ab63d4fb4653ab8800b9fbadd726f074416796ec5df420221a48d80e06471db"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/source-manifest.json",
+      "sha256": "98b25286911e33324dbc9ec2ac45ef8dee97732a02816f871a3d7a35b45439a6"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/stage-web.mjs",
+      "sha256": "ac418c73aa35148eecbf7ac386a9b3883d64a7aba7ae8b70ec23715b6f6496bb"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/staging-identity.json",
+      "sha256": "38fc82b8da4619aedad3a940d4598ae2bec3c8f4d3412b62e5a9975367b725be"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/staging-result.json",
+      "sha256": "00d4b2ed9e53861fa27a49d7ed1a049fc1290bd58760fabc25bcbd10f2e8a6fb"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/test-recovery-io.mjs",
+      "sha256": "3a21d0e9dd311e49dfc8302b9de2ae1d9486fe11f45bbe8165afa38310d48bb9"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/verify-final-runtime.mjs",
+      "sha256": "76c38a58957f559ca5ed4844090ca6ceb23040f174aed6f2720e3fea93b97013"
+    },
+    {
+      "path": "F:/Temp/jobtrack-qa052-web-release-20261202/web-release-lib.mjs",
+      "sha256": "a1754f0e752b1cc4a70c32f16cc801d18815c3ea190e079acacd7d85aec07f26"
+    },
+    {
+      "path": "F:/Temp/jobtrack-verification-closure-20261202/source-final/apps/web/e2e/support/contrast.ts",
+      "sha256": "5108acb73a12a625eef4e26ff16cb7b951687b87307a2d2e467972fe4910be5b"
+    }
+  ],
+  "evidenceDigest": "52bbe0235f8351fe7740c8a7397d6cf1d86cbe52ac7ac5f4cdf455c575983b91",
+  "digestMethod": "SHA256(JSON.stringify(artifactBindings))"
+}

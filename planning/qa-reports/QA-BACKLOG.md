@@ -4,7 +4,7 @@
 
 [Báo cáo kiểm chứng mới](VERIFICATION-CLOSURE-20261202.md): full browser **386/386 PASS**,39 file,0 skip/0 flaky/0 retry; API **396/396 PASS**,0 skip; Web unit284, build API/Web production, Chrome thật và4 hành vi reminder synthetic đạt. G7 giữ đủ raw incomplete và69 rendered closure PASS; salary companion8 ca/102 lượt đo đạt. Snapshot43 bảng/18 migration/430 cột và hai container vận hành không đổi.
 
-**QA-052 (P2): nút tra cứu công ty dark2.51:1 đã sửa tại source**, nay6.09/7.81 ở thường/hover, có regression light/dark. **Chưa triển khai bản sửa Web vào container**; đây là việc phát hành riêng, không phải bằng chứng lỗi đã hết ở runtime. Baseline selector Kanban đã sửa và test sidebar fixme đã bật, giữ nguyên assertion. Không kết luận toàn dự án0 lỗi hoặc accessibility toàn diện. Các mục dưới đây là lịch sử theo từng mốc.
+**QA-052 (P2): đã sửa và [triển khai vào container Web](QA052-WEB-RELEASE-20261202.md)** từ source `164861e`; image `1abeb19be2aa` đã qua 8/8 ca canary và 8/8 ca live production-bundle, dark 6.09/7.81 ở thường/hover. 140 asset khớp hash, giữ 126 compatibility asset; proxy thật 200/200/401, API và snapshot 43 bảng/18 migration/430 cột không đổi. Review trước/sau PASS; đã dọn đúng canary và container Web cũ, giữ image rollback. UI dùng auth/company/SSE fixture synthetic, không gọi là authenticated backend roundtrip thật. Baseline selector Kanban đã sửa và test sidebar fixme đã bật, giữ nguyên assertion. Không kết luận toàn dự án0 lỗi hoặc accessibility toàn diện. Các mục dưới đây là lịch sử theo từng mốc.
 
 ## Full Web/API runtime đã phát hành — 2026-12-02
 

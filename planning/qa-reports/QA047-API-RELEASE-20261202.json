@@ -1,0 +1,237 @@
+{
+  "date": "2026-12-02",
+  "baseline": "52e10c2cec9b090a6be42936be2a95b87bdfa123",
+  "issue": "QA-047",
+  "status": "deployed-and-postverified-for-active-api",
+  "deployment": {
+    "completedAt": "2026-12-02T05:20:45.090Z",
+    "postVerifiedAt": "2026-12-02T05:21:12.518Z",
+    "oldContainer": "37af811a40400b108c63ff5d2f0578ab2a28f9dd545479557c1dd2f8b3f0c577",
+    "newContainer": "eeea5a1251fd94fdc94b38a53dd678800284950e8ff3583c01052c6142b354de",
+    "oldImage": "sha256:f98683581cff06270ed31d7a77bd450a74ccc78a022ec110af4153267ca823da",
+    "newImage": "sha256:01b91b309e42f5132292f376893e0c8cce813994c5e38c8319f5328eae2f5472",
+    "productionImageTag": "job_application_tracker-api",
+    "localTagUpdated": true,
+    "sourceBeforeSha256": "2df7d4ce2731a208ab13393d0aee00de9384eeeacdb0239d2466c35a18d7ed82",
+    "sourceAfterSha256": "82ee73bb3870135df00ff318395412ba012f0051773d7f59fcfb24a15064651f",
+    "patch": "$1 replaced by GREATEST(last_contacted_at, $1::timestamptz) in the interaction update",
+    "sourceFixCommit": "441a8ebc40b409d60b00e2cd73aaff486cf482d6",
+    "unchangedBaseLayers": true,
+    "addedImageLayers": 1,
+    "onlyCopiedPath": "/app/apps/api/src/services/contact-service.ts",
+    "fileOwnerAndModePreserved": true,
+    "wholeRepositoryHeadNotRebuilt": true,
+    "repositoryApplicationSourceChanged": false
+  },
+  "runtime": {
+    "environmentFingerprint": "c9a17b6419de786cff7de785902d805293cf31f42f15eb9a33f3129b28995039",
+    "environmentValuesExposed": false,
+    "configPreserved": true,
+    "hostConfigPreservedExceptObservedDefaultNormalization": true,
+    "hostDefaultNormalization": {
+      "OomKillDisable": {
+        "before": null,
+        "after": false
+      }
+    },
+    "network": {
+      "name": "jobtrack-internal",
+      "ip": "172.18.0.2",
+      "aliases": [
+        "jobtrack-api",
+        "api"
+      ],
+      "preserved": true
+    },
+    "gracefulStopSeconds": 45,
+    "oldExitedCleanly": true,
+    "currentRestartCount": 0,
+    "http": [
+      {
+        "path": "/api/health",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        }
+      },
+      {
+        "path": "/api/ready",
+        "status": 200,
+        "body": {
+          "status": "ready",
+          "version": 18
+        }
+      }
+    ],
+    "proxy": [
+      {
+        "path": "/api/health",
+        "status": 200,
+        "body": {
+          "status": "ok"
+        }
+      },
+      {
+        "path": "/api/ready",
+        "status": 200,
+        "body": {
+          "status": "ready",
+          "version": 18
+        }
+      }
+    ],
+    "otherServicesNotRestarted": [
+      {
+        "name": "/jobtrack-web",
+        "id": "b856549879d8546957200d45e91afcdcaa7ff93cc61ebd65d9d56034ed9df1c1",
+        "startedAt": "2026-11-25T22:51:39.138500566Z",
+        "notRestarted": true
+      },
+      {
+        "name": "/jobtrack-postgres",
+        "id": "793d50c1b4514186373fb79a170751c96fcf8ed693aa7d402be73c8be6a95819",
+        "startedAt": "2026-11-25T22:51:39.121018983Z",
+        "notRestarted": true
+      },
+      {
+        "name": "/jobtrack-postgres-dev",
+        "id": "12a3150972dfb34a120fe7f03fe0f1793d1fe07ea3e8595624da3b1d4d3bddfb",
+        "startedAt": "2026-11-26T00:51:23.439901235Z",
+        "notRestarted": true
+      }
+    ]
+  },
+  "data": {
+    "contacts": 17,
+    "interactions": 14,
+    "staleCandidates": 0,
+    "allCrmRowsUnchanged": true,
+    "schemaUnchanged": true,
+    "migrationHistoryUnchanged": true,
+    "operationalWrites": false,
+    "operationalMigration": false,
+    "before": {
+      "database": "postgres",
+      "read_only": "on",
+      "contacts": 17,
+      "interactions": 14,
+      "contacts_digest": "279001ac2e9b156136b4534b21fb2831",
+      "interactions_digest": "50ea1fe1608ca13cdb1f7046a0a19592",
+      "stale": 0,
+      "migrations_digest": "2ee1d9808422e756f24253f6f89702c7",
+      "schema_digest": "6cdf1aca00a2592dc43f05052b4958ef"
+    },
+    "after": {
+      "database": "postgres",
+      "read_only": "on",
+      "contacts": 17,
+      "interactions": 14,
+      "contacts_digest": "279001ac2e9b156136b4534b21fb2831",
+      "interactions_digest": "50ea1fe1608ca13cdb1f7046a0a19592",
+      "stale": 0,
+      "migrations_digest": "2ee1d9808422e756f24253f6f89702c7",
+      "schema_digest": "6cdf1aca00a2592dc43f05052b4958ef"
+    },
+    "scope": "Active API source snapshot; not every database, browser origin or deployment"
+  },
+  "validation": {
+    "imageServiceCases": 3,
+    "nativePostgresCases": 7,
+    "rollbackFaultCases": 12,
+    "isolatedCanary": {
+      "passed": true,
+      "internalNetwork": true,
+      "temporaryDatabaseOnly": true,
+      "readOnlyRole": true,
+      "writePrivileges": false,
+      "productionCredentialsProvided": false,
+      "testDatabaseMigrations": 11,
+      "resourcesRemoved": true
+    },
+    "initialPoolerReadonlyApproaches": {
+      "passed": false,
+      "canaryRemoved": true,
+      "pgOptionsSettingEffective": false,
+      "urlOptionsProbeEffective": false,
+      "operationalCrmMatchedRecoveredSnapshot": true,
+      "supersededByFullyIsolatedCanary": true
+    },
+    "settingsProbe": {
+      "passed": true,
+      "neverStarted": true,
+      "onlyNormalization": "OomKillDisable null to false"
+    },
+    "fullApiUnitBrowserSuitesRerun": false,
+    "previousSuiteResultsRemainHistorical": true
+  },
+  "review": {
+    "firstPredeploy": "BLOCKED",
+    "firstFindings": [
+      "Ambiguous Engine response could interrupt restoration",
+      "Journal append failure could bypass rollback"
+    ],
+    "hardenedPredeploy": "PASS",
+    "hardenedReviewer": "/root/qa047_release_hardened_review",
+    "candidateDigest": "256fed80062fda58e47801968ea779342ce2469224915e0686239a7373e1bf9d",
+    "mutationsAttemptedOnceThenStateReadback": true,
+    "journalErrorsCannotPreventRollback": true,
+    "finalEvidenceAcceptance": "PASS",
+    "managedControllerReceipt": false,
+    "finalEvidenceReviewer": "/root/qa047_api_release_final_evidence"
+  },
+  "rollback": {
+    "triggered": false,
+    "oldContainer": "37af811a40400b108c63ff5d2f0578ab2a28f9dd545479557c1dd2f8b3f0c577",
+    "name": "jobtrack-api-qa047-rollback-20261202",
+    "oldImage": "sha256:f98683581cff06270ed31d7a77bd450a74ccc78a022ec110af4153267ca823da",
+    "retainedStoppedAndDisconnected": true,
+    "oldFaultyBehaviorReturnsIfRolledBack": true,
+    "composeLabelsRetained": true,
+    "operationalNote": "Do not run a separate Compose lifecycle operation while the retained old rollback container still has duplicate service metadata; inspect exact container IDs before later maintenance."
+  },
+  "closure": {
+    "historicalRecoveryAlreadyCompleted": true,
+    "activeApiPreventionDeployed": true,
+    "sourceFixDeploymentPending": false,
+    "qa047ClosedForAuditedActiveSource": true,
+    "allEnvironmentsCertified": false,
+    "zeroProjectDefectsClaim": false
+  },
+  "delivery": {
+    "pushed": false,
+    "deployedApi": true,
+    "deployedWeb": false,
+    "localDocumentationCommit": "pending-at-report-snapshot"
+  },
+  "sourceProtection": {
+    "repositorySourceDigest": "0b3d4618e274127c496886a08bd14d56d2e2f3c0fd3b3675855205334ac0277a",
+    "preexistingGitignoreUnchanged": true,
+    "packageLockMigrationFilesUnchanged": true
+  },
+  "artifactDirectory": "F:/Temp/jobtrack-qa047-api-release-20261202/",
+  "artifactSha256": {
+    "image-candidate.json": "0307de50e9c66b995b596e5d0e71180006153ee1398182f3439daaabd1f10e77",
+    "image-build-result.json": "aefb52d6ff409d859cf4bf4c6ee99e9e205646b4dbb1e6f8cf136d2ec1fc64f6",
+    "image-isolated-test-result.json": "0d5c752e192f3b2cc9d5b5dbddebfb4305959de1c1f88e1143433a579abfc643",
+    "image-isolated-test-summary.json": "9525a2d48933b24b173aba0e7d729643a9084d3dfd322232694db7e68044db7b",
+    "sql-semantics-result.json": "323003e8df9f5bc23f2a14d9ea996ac10d6e47fbc78afb6c2ce5a329f139cff3",
+    "sql-test-cleanup.json": "29097a911e3b100b72b9e3cd457c1e12f005c80e1674a8ed56464a997cfbefc9",
+    "canary-attempt-1-diagnostic.json": "dcb927b61abf5186a64468e63db83d3227056ff4d4ea68cce5f9a9b322429e77",
+    "isolated-canary-result.json": "e61c71389af38633a9b866590e1058c82ea67d3d1b0fb324de0b35ce55999761",
+    "isolated-canary-cleanup.json": "a8051cca7cfaaa65570a4ac8129db05371cf8cf1180d6bf11d1ee5ec7ceead71",
+    "settings-normalization-diagnostic.json": "00d847b67e3998528ddc3b3c7f5af691dc9f79e4cad906f36d15f5da1c457dfa",
+    "settings-probe-result.json": "d23f76d1ce679d90951d78f1d0bbe52cd6445f522f5b42897eaebaef6bf5c582",
+    "predeploy-review-1.json": "19e7d8cdc2283460c958b4de7faeca70cec5b5f36e00e69d7a50557b349dfaa1",
+    "release-state-tests-v2-result.json": "33b509e8df544e161ff083182c78e92f1684821e772c8dc538cc4123e57dd91f",
+    "predeploy-candidate-v2.json": "31aaf06cc2d219a52e7476dc21d0a41cc70ff0d4efe2b6daa8b49dc568712f70",
+    "predeploy-independent-review-v2.json": "fc41a5535ca2518bffff7b68e3bcb2c7ba67c324ca3822c6456a5750ab4268ec",
+    "deploy-reviewed-v2.mjs": "fa30fee0cede83ec95225492470314d6a586484274637594bdd2cec8091ce064",
+    "release-lib.mjs": "16202adc7116b7d20f71cf33ed5bb521a6c8cb2dbb8153b35012b7af9de4842d",
+    "release-state.mjs": "36e8a927ce4adb078607ad305028a484ae625770b0aa7c89d9b918df01dc825b",
+    "rollout-intent.json": "3fa9fe981970e5259130b55f5701c4b675549150828b2522274391265f2b46e2",
+    "rollout-journal.jsonl": "6389025bf2f7f068457bac691e6258139d73f3d65502783479cb1c6c55c36b6b",
+    "rollout-result.json": "4a22b52d8b16e05a2e2853cd5d18c7d852ac048e30aa019651f1c6740b727b40",
+    "post-deployment-verification.json": "bf18fc063dd9c0732680f26aae2eb7ea26cb846dd72ca37446cd21a59e609ed4",
+    "final-independent-acceptance.json": "9b9534221b824061a5616898401750cc7dbd466d84007e709afd31f1f33f57af"
+  }
+}

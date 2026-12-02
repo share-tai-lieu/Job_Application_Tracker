@@ -1,6 +1,12 @@
 # QA Backlog — JobTrack
 
-## Phục hồi QA-047 —2026-12-02
+## QA-047 — đã phục hồi và phát hành chốt phòng tái phát,2026-12-02
+
+[Bản sửa API đã triển khai và kiểm chứng](QA047-API-RELEASE-20261202.md): container đang chạy dùng GREATEST để tương tác cũ không ghi lùi ngày. Health/readiness trực tiếp và qua web proxy đạt200;17 liên hệ/14 tương tác giữ nguyên,0 candidate trong snapshot đã audit; schema/lịch sử migration/environment giữ nguyên. Phần phục hồi2 ngày lịch sử đã hoàn tất trước phát hành. QA-047 được đóng trong phạm vi nguồn và API đang hoạt động đã kiểm tra, không phải mọi môi trường hoặc toàn dự án0 lỗi.
+
+Container rollback cũ đang dừng/tách mạng và còn nhãn Compose; xem runbook trong báo cáo trước lần thao tác Compose tiếp theo.
+
+## Phục hồi QA-047 trước phát hành —2026-12-02 (snapshot lịch sử)
 
 Đã tìm được nguồn PostgreSQL mà API đang kết nối, audit17 liên hệ/14 tương tác thuộc2 owner scopes và phục hồi đúng2 ngày liên hệ bị cũ. Kết nối mới kiểm tra lại:0 candidate/0 quarantine; các trường khác và toàn bộ tương tác giữ nguyên. Xem [báo cáo phục hồi lịch sử](QA047-HISTORICAL-RECOVERY-20261202.md).
 

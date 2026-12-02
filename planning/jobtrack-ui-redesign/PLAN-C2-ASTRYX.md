@@ -2,6 +2,8 @@
 
 Ngày cập nhật: 2026-12-02
 Trạng thái: **D0, D1–D7 và các mục acceptance closure đã hoàn tất ngày 2026-12-01 trong phạm vi C2; không thêm dependency UI mới**. Trạng thái kiểm chứng hiện hành: [kiểm chứng bổ sung 2026-12-02](../qa-reports/FOLLOWTHROUGH-VALIDATION-20261202.md); [cập nhật sau closure 2026-12-01](../qa-reports/C2-CLOSURE-FOLLOWUP-20261201.md) giữ làm lịch sử. [Phục hồi lịch sử QA-047](../qa-reports/QA047-HISTORICAL-RECOVERY-20261202.md) đã tìm được nguồn API PostgreSQL và sửa đúng2 bản ghi; kiểm tra lại0 candidate trong snapshot17 liên hệ/14 tương tác. [Chốt phòng tái phát QA-047 đã được triển khai vào API](../qa-reports/QA047-API-RELEASE-20261202.md), health/proxy đạt200 và snapshot17 liên hệ/14 tương tác giữ nguyên,0 candidate. QA-047 được đóng trong phạm vi nguồn/API hiện tại đã kiểm tra, không chứng nhận mọi môi trường. [Container rollback cũ đã được gỡ](../qa-reports/QA047-ROLLBACK-RETIREMENT-20261202.md); image cũ được giữ, metadata service api không còn trùng. [Acceptance closure gốc](../qa-reports/C2-ACCEPTANCE-CLOSURE-20261201.md) tại code `3eef1b1` và gate `check:all` 783 tại code `86013e5` được giữ làm lịch sử. Backlog QA đã có [đối soát hiện hành](../qa-reports/QA-BACKLOG-RECONCILIATION-20261201.md), là snapshot lịch sử. Cả8 khoản nợ bảo trì đã được [đóng và kiểm chứng ngày2026-12-02](../qa-reports/MAINTENANCE-CLOSURE-20261202.md); các giới hạn kiểm chứng vẫn được ghi rõ.
+Phát hành bổ sung 2026-12-02: [full Web/API runtime và hai phần cuối đã hoàn tất](../qa-reports/FULL-RUNTIME-RELEASE-20261202.md) trên source HEAD `7eacb000eb178ebca4889cdf5a5274cf6f015950`; build/test mới, review độc lập, triển khai, kiểm chứng dữ liệu và dọn container đã đạt. Câu8 khoản nợ mở ở mục4 đã sửa; các số liệu/gate cũ bên dưới giữ ý nghĩa lịch sử. Không có source ứng dụng thay đổi trong lượt phát hành này.
+
 Baseline tiếp quản: `288cf0f` cùng patch digest trong [báo cáo F/W–D0](../qa-reports/FW-D0-TAKEOVER-20261201.md). Baseline lịch sử trước đổi plan: `9eb6abe`.
 
 File này giữ tên cũ để không làm mất liên kết trong các báo cáo trước. Nội dung hiện tại là kế hoạch dùng design system nội bộ của JobTrack.
@@ -115,7 +117,7 @@ Latest verified gates before this plan rewrite: web unit `217/217`, contract `12
 1. D0 đã hoàn tất: inventory, semantic-token guard và baseline trên source đợt tiếp quản; xem báo cáo F/W–D0.
 2. D1–D7 đã hoàn tất qua sáu increment. Các mục D4/Roadmap initial-read/contrast/zoom/axe portability còn thiếu đã được khép trong [báo cáo acceptance closure](../qa-reports/C2-ACCEPTANCE-CLOSURE-20261201.md); source digest, review độc lập và gate297 +6 được ghi riêng với gate lịch sử. Trạng thái sau đợt đối soát QA và bằng chứng hiện hành nằm trong [cập nhật sau closure](../qa-reports/C2-CLOSURE-FOLLOWUP-20261201.md).
 3. Giữ log/trace/ảnh nghiệm thu local; các prerequisite và giới hạn accessibility/coverage được ghi rõ trong báo cáo, không coi đó là chứng nhận mọi trạng thái.
-4. Backlog QA cũ đã được [đối soát đủ 48 ID](../qa-reports/QA-BACKLOG-RECONCILIATION-20261201.md); 8 khoản nợ bảo trì còn mở và tính năng mới cần scope/plan riêng. Push/deploy là bước riêng theo yêu cầu.
+4. Backlog QA cũ đã được [đối soát đủ 48 ID](../qa-reports/QA-BACKLOG-RECONCILIATION-20261201.md); [8 khoản nợ bảo trì đã đóng](../qa-reports/MAINTENANCE-CLOSURE-20261202.md); tính năng mới cần scope/plan riêng. Push/deploy là bước riêng theo yêu cầu.
 
 ## 5. Rollback và giới hạn
 

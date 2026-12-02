@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "status": "completed-in-stated-scope",
+  "date": "2026-12-02",
+  "verifiedAt": "2026-12-02T07:47:26.274Z",
+  "sourceHead": "7eacb000eb178ebca4889cdf5a5274cf6f015950",
+  "branch": "fix/qa-backlog-reconcile-20261201",
+  "scope": [
+    "Deploy full current Web/API runtime from pinned HEAD",
+    "Correct stale plan sentence about eight already-closed maintenance debts"
+  ],
+  "source": {
+    "gitBlobCount": 316,
+    "manifestDigest": "9d3f1328078bc4c86b6adf9fbbf404515076adcb732a51fc1abc9fec6199ecac",
+    "apiContractMcpFilesVerified": 175,
+    "apiSourceMismatches": [],
+    "trackedAppSourceUnchanged": true,
+    "protectedFiles": 12,
+    "protectedDigest": "0b3d4618e274127c496886a08bd14d56d2e2f3c0fd3b3675855205334ac0277a",
+    "gitignorePreserved": true
+  },
+  "services": {
+    "api": {
+      "id": "6ff2dbbe2ec5060afea209fb979b8bc437540668a036964979f1675342ba8185",
+      "imageId": "sha256:5c43b59dbda151d3adf6cd95d4358e6655a6ebbd0dfa2f2c033b778e42d90b65",
+      "startedAt": "2026-12-02T07:41:37.570513965Z",
+      "restartCount": 0,
+      "healthy": "healthy",
+      "envFingerprint": "c9a17b6419de786cff7de785902d805293cf31f42f15eb9a33f3129b28995039",
+      "configFingerprint": "36c2da08f403ad7244263e39057b66c2adb78f85fb5891f76017a81a7d41ffe2",
+      "hostConfigFingerprint": "d0099d75549467161878ba05982c20a4036f6e133307bf8c5f2341463caf8304",
+      "oneComposeContainer": true
+    },
+    "web": {
+      "id": "4bc99b97ddba129a3d0a046037d9ba4fe3fd12325df77085af928bcb4e325fb3",
+      "imageId": "sha256:368117c2fadd250c03604c3ae80d0a98fecf49340a9f0e80e486a607b8c5bd77",
+      "startedAt": "2026-12-02T07:41:46.783227643Z",
+      "restartCount": 0,
+      "healthy": "running",
+      "envFingerprint": "60774d5080749aed563fa7a07ae40ae5f24cf6ec6f19b7ea608e8bcc8637926c",
+      "configFingerprint": "d9e228838cf46448da17d1f8a064c05f4c1cdf93df4e818865166089995cf1c4",
+      "hostConfigFingerprint": "ae3f08a38be09d43d14cb97fc93f167809633558e44c4d7a9fa155527d42158a",
+      "oneComposeContainer": true
+    }
+  },
+  "tests": {
+    "api": {
+      "total": 396,
+      "pass": 395,
+      "fail": 0,
+      "skip": 1,
+      "skipReason": "Chrome/Chromium absent in both baseline and release runtime"
+    },
+    "webUnit": {
+      "files": 34,
+      "pass": 284,
+      "fail": 0
+    },
+    "rollbackAndSettings": {
+      "pass": 20,
+      "fail": 0
+    },
+    "endpointRegression": {
+      "pass": 7,
+      "fail": 0
+    },
+    "actualSyntheticCutoverAndRollback": true,
+    "apiBuild": true,
+    "webProductionBuild": true
+  },
+  "deployment": {
+    "success": true,
+    "attempt": 2,
+    "at": "2026-12-02T07:42:08.298Z",
+    "assetsVerified": 126,
+    "apiHttp": [
+      {
+        "path": "/api/health",
+        "status": 200,
+        "expected": 200
+      },
+      {
+        "path": "/api/ready",
+        "status": 200,
+        "expected": 200,
+        "body": {
+          "status": "ready",
+          "version": 18
+        }
+      },
+      {
+        "path": "/api/auth/providers",
+        "status": 200,
+        "expected": 200
+      },
+      {
+        "path": "/api/auth/me",
+        "status": 401,
+        "expected": 401
+      }
+    ],
+    "webHttp": {
+      "htmlSha256": "2ff6a0e5ac7b40f510a0c1890bccb13aed3fd61b9c9e2c0c18427f11ab8ad6c7",
+      "assetsVerified": 126,
+      "missingAssetStatus": 404,
+      "spaStatus": 200,
+      "unauthenticatedStatus": 401,
+      "proxy": [
+        {
+          "path": "/api/health",
+          "status": 200,
+          "body": {
+            "status": "ok"
+          }
+        },
+        {
+          "path": "/api/ready",
+          "status": 200,
+          "body": {
+            "status": "ready",
+            "version": 18
+          }
+        }
+      ]
+    },
+    "environmentAndHostSettingsPreserved": true,
+    "networkAndPortsPreserved": true,
+    "operationalMigrations": false,
+    "operationalDataWrites": false,
+    "loggingFailures": 0
+  },
+  "database": {
+    "readOnly": true,
+    "publicTableCount": 43,
+    "migrationCount": 18,
+    "columnCount": 430,
+    "dataAndSchemaUnchanged": true,
+    "fingerprint": "f681db827459807f51b4798511d1c531d919ec9db1f51f0a82e5bee9d19964ae",
+    "staleContacts": 0
+  },
+  "cleanup": {
+    "oldContainersRemoved": [
+      {
+        "role": "api",
+        "id": "eeea5a1251fd94fdc94b38a53dd678800284950e8ff3583c01052c6142b354de",
+        "imageId": "sha256:01b91b309e42f5132292f376893e0c8cce813994c5e38c8319f5328eae2f5472",
+        "name": "/jobtrack-api-full-rollback-20261202"
+      },
+      {
+        "role": "web",
+        "id": "b856549879d8546957200d45e91afcdcaa7ff93cc61ebd65d9d56034ed9df1c1",
+        "imageId": "sha256:fb5720703c01f44d7e7d8efdf6ab6e5bcdd0d14254f826fb03eaa211f79df861",
+        "name": "/jobtrack-web-full-rollback-20261202"
+      }
+    ],
+    "oneComposeContainerPerService": true,
+    "ownedTestContainersRemoved": 9,
+    "ownedTestNetworkRemoved": true,
+    "activeContainersNotRestarted": true,
+    "noForceOrVolumeRemoval": true,
+    "noImagePrune": true
+  },
+  "rollback": {
+    "api": {
+      "tag": "jobtrack-api:qa047-20261202",
+      "imageId": "sha256:01b91b309e42f5132292f376893e0c8cce813994c5e38c8319f5328eae2f5472"
+    },
+    "web": {
+      "tag": "jobtrack-web:rollback-live-20261202",
+      "imageId": "sha256:32d5a07ae038e0aac50d6b34f5508aec1e74c34c9a08335171f678d8cf771c57"
+    },
+    "oldWebStaticFiles": 104,
+    "oldWebRetainedAssets": 101,
+    "recreateFromPinnedImagesUsingPreservedActiveRuntimeConfiguration": true,
+    "originalContainersNoLongerExist": true
+  },
+  "reviews": {
+    "predeploy": {
+      "verdict": "PASS",
+      "reviewer": "/root/full_release_endpoint_recheck",
+      "bindingCount": 61,
+      "digest": "e0fc8984e69ee87c27e490a5d5b3aea5a6cac4c99c803ac7548a70d311eb5775"
+    },
+    "liveAcceptance": {
+      "verdict": "PASS",
+      "reviewer": "/root/full_release_live_acceptance",
+      "bindingCount": 15,
+      "digest": "1d891fed4a45b7e311a51aafd8a521baf8b406afc6104c59ea48971405962b2c"
+    },
+    "managedControllerReceipt": false
+  },
+  "priorFailure": {
+    "occurred": true,
+    "productionApiTemporarilyStopped": true,
+    "cause": "Docker stopped endpoints expose empty NetworkID until start; initial observation guard rejected a configured endpoint",
+    "originalsRestored": true,
+    "dataAndSchemaUnchanged": true,
+    "correction": "Explicit pinned stopped IPAM plus independently pinned network identity; strict running NetworkID and actual IP retained",
+    "historyPreserved": true
+  },
+  "limits": [
+    "No universal zero-defect or accessibility certification",
+    "One API browser-dependent test skipped; no fresh full browser E2E suite in this release",
+    "Prior 343-browser composite and historical check:all783 are not fresh release gates",
+    "Production smoke uses health/readiness/providers/unauthenticated me/static only; no login, payments, reminder or feature writes",
+    "Rollback correction exercised on isolated synthetic canary; no claim of planned production rollback rehearsal",
+    "Future rollback requires controlled recreation from preserved images, not starting removed originals",
+    "Existing .gitignore edit and unrelated untracked files excluded; no push"
+  ],
+  "evidence": {
+    "source-manifest.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/source-manifest.json",
+      "sha256": "647ff2b324bb30bc6bfd75a49832b0d54509c0a378583ee6e451d1dffb83ffbc"
+    },
+    "deployment-images.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/deployment-images.json",
+      "sha256": "3c9ef0ff31251235c9f1817628ef18de76c443b537c172972cd95094876bda5c"
+    },
+    "api-image-v2.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/api-image-v2.json",
+      "sha256": "295ffaec7ac9d97aaadbb5f7328fdf9a1210041ba80eb4d28b10c959e728b886"
+    },
+    "api-test-v2-result.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/api-test-v2-result.json",
+      "sha256": "e5c4b3d74ca5cd91caf50d9ac6031a012bf6f1267df4608dc6cc1102473d1c3a"
+    },
+    "web-unit-v2-result.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/web-unit-v2-result.json",
+      "sha256": "8a2821e8dc45fdc5c4b3b4368659f0b93f9fca9af618a94581dcb8211f020c4c"
+    },
+    "release-state-test-result.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/release-state-test-result.json",
+      "sha256": "9ed38ab21c8680214ed7db8b399077320c18b1c9e3ed605d688b6deb4f291d92"
+    },
+    "rollback-sequence-test-result.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/rollback-sequence-test-result.json",
+      "sha256": "c3700dc7ec7641f44e0e702f216f9b528df7fb8557c09a1ba1766d59a570fca9"
+    },
+    "settings-comparator-test-result.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/settings-comparator-test-result.json",
+      "sha256": "2af71819b6f33d5b969435057d41e49de2ed60f9385c10e58b6466af83ebc0de"
+    },
+    "endpoint-state-tests-v2-result.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/endpoint-state-tests-v2-result.json",
+      "sha256": "8cea55fc8971c04bf71720d0d651dfc0d0c888cb9f2900df6780307a499a6161"
+    },
+    "endpoint-rehearsal-v2-result.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/endpoint-rehearsal-v2-result.json",
+      "sha256": "12a79ffca468ffe5b0072a810c926969445a9cded44810d35cc7e77bb058a299"
+    },
+    "predeploy-attempt2-candidate-v2.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/predeploy-attempt2-candidate-v2.json",
+      "sha256": "e8e57464be072d89642a084c20c8190d7e32c97c246eed83fbcbd5383545193a"
+    },
+    "predeploy-review-attempt2.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/predeploy-review-attempt2.json",
+      "sha256": "f8a7c33dfdef7f8a2880e6e622edf26d9c681be3d3ee06acd9454b3258891687"
+    },
+    "live-acceptance-candidate.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/live-acceptance-candidate.json",
+      "sha256": "4d8d67cf8aa0bc5affb50b6715139acf526ac0e8ffdb6c3964f7e7e66148b579"
+    },
+    "live-acceptance-review.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/live-acceptance-review.json",
+      "sha256": "38aa6e41fd29f70eb9efb17f10a38f47cb4decbf3ae362a334a3a1af651b3fb4"
+    },
+    "rollout-failure.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/rollout-failure.json",
+      "sha256": "297020ebb927b811f8d851d72b768f8de74eb16b6ced2a155e66192257c28d8f"
+    },
+    "manual-recovery-verification.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/manual-recovery-verification.json",
+      "sha256": "c04ece4aaa929c067182559e916517209981d88881a358761907da9505cb5492"
+    },
+    "attempt-2/rollout-intent.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/attempt-2/rollout-intent.json",
+      "sha256": "9868aec2ff0f427a39c1d2d76a876b79ec5830a836f66b09039312fa866379c2"
+    },
+    "attempt-2/rollout-journal.jsonl": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/attempt-2/rollout-journal.jsonl",
+      "sha256": "ce10a878ed810f7a5aea6d67485a520f81c99b7b74b0ba3252eaf7b1fc751a5a"
+    },
+    "attempt-2/rollout-result.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/attempt-2/rollout-result.json",
+      "sha256": "e5deec08f12947f4537f1819fc4d2a62963d61576b0322efcc67cb45cea62c99"
+    },
+    "post-deployment-verification.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/post-deployment-verification.json",
+      "sha256": "953ccf8e88fabac059d859b335e85e963702b33bcb3dce77da19d8037a5fd470"
+    },
+    "retirement-result.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/retirement-result.json",
+      "sha256": "4c0ed400266858952be1c9e540001f1dcd40656169eaa0b46fe5886e90b5e8e3"
+    },
+    "test-cleanup-result.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/test-cleanup-result.json",
+      "sha256": "300466e16a2a8e4d319e5bbd4492c7e870ef0e6720d53c9a8744595d0c0d773b"
+    },
+    "verify-final-runtime.mjs": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/verify-final-runtime.mjs",
+      "sha256": "faca5df14e37feb39444578d9364ed0c5d99c534f6007f3b7cd42529727580ee"
+    },
+    "final-runtime-verification.json": {
+      "path": "F:/Temp/jobtrack-full-release-20261202/final-runtime-verification.json",
+      "sha256": "9194ce75fb23fb341b87bd48e4abc3f40a7a89d9f280391cfe78879f1f191b32"
+    }
+  }
+}

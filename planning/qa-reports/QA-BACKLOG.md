@@ -1,5 +1,9 @@
 # QA Backlog — JobTrack
 
+## Full Web/API runtime đã phát hành — 2026-12-02
+
+[Hai phần cuối đã hoàn tất](FULL-RUNTIME-RELEASE-20261202.md): Web/API được build đầy đủ từ HEAD `7eacb000eb178ebca4889cdf5a5274cf6f015950` và triển khai thành công sau review độc lập; câu plan còn ghi8 khoản nợ mở đã sửa. API395 pass/0 fail/1 skip (Chrome vắng mặt), Web unit284 pass;20 test rollback/settings và7 test endpoint đạt.126 asset khớp hash; dữ liệu/schema43 bảng,18 migration,430 cột không đổi,stale contacts0. Hai container cũ đã gỡ, hai image rollback còn ghim;9 container test và mạng test riêng đã dọn. Lượt triển khai đầu có sự cố guard endpoint và đã khôi phục, được ghi đầy đủ trong báo cáo; lượt thứ hai và kiểm tra cuối đạt. Không kết luận toàn dự án0 lỗi hoặc accessibility toàn diện. Các mục bên dưới giữ lịch sử theo từng mốc.
+
 ## QA-047 — đã phục hồi và phát hành chốt phòng tái phát,2026-12-02
 
 [Bản sửa API đã triển khai và kiểm chứng](QA047-API-RELEASE-20261202.md): container đang chạy dùng GREATEST để tương tác cũ không ghi lùi ngày. Health/readiness trực tiếp và qua web proxy đạt200;17 liên hệ/14 tương tác giữ nguyên,0 candidate trong snapshot đã audit; schema/lịch sử migration/environment giữ nguyên. Phần phục hồi2 ngày lịch sử đã hoàn tất trước phát hành. QA-047 được đóng trong phạm vi nguồn và API đang hoạt động đã kiểm tra, không phải mọi môi trường hoặc toàn dự án0 lỗi.

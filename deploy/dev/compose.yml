@@ -1,0 +1,19 @@
+name: jobtrack-developer
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: jobtrack_dev
+      POSTGRES_USER: jobtrack_dev
+      POSTGRES_PASSWORD: ${JOBTRACK_DEV_DB_PASSWORD:?Set JOBTRACK_DEV_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:55439:5432"
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobtrack_dev -d jobtrack_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  database:

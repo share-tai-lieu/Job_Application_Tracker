@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from 'jose';
+import { grantNewUserEliteYear } from './new-user-membership.ts';
 
 export const GOOGLE_AUTH_ENDPOINT = 'https://accounts.google.com/o/oauth2/v2/auth';
 export const GOOGLE_TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
@@ -173,6 +174,7 @@ export async function upsertGoogleUser(pool: Pool, identity: GoogleIdentity): Pr
         'INSERT INTO users (id, email, email_normalized, password_hash) VALUES ($1, $2, $3, NULL)',
         [userId, identity.email, identity.email]
       );
+      await grantNewUserEliteYear(client, userId);
     }
 
     await client.query(

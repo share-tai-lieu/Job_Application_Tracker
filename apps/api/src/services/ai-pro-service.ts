@@ -359,6 +359,10 @@ export class AiProService {
   }
 
   async createCheckout(userId: string, plan: ProPlan = 'monthly'): Promise<CheckoutResult> {
+    const membership = await this.getProStatus(userId);
+    if (membership.tier === 'elite' && membership.isPro) {
+      fail(409, 'Bạn đang có gói Elite còn hạn, chưa cần mua gói Pro thấp hơn.', 'elite_membership_active');
+    }
     const payos = getPayOSClient();
     if (!payos && !isPaymentTestMode()) {
       fail(

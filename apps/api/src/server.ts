@@ -63,6 +63,7 @@ import {
 import { createMcpRouter } from './routes/mcp.ts';
 import { createGoogleOAuthRouter, appRedirect } from './routes/google-oauth.ts';
 import { readGoogleConfig } from './services/google-oauth.ts';
+import { grantNewUserEliteYear } from './services/new-user-membership.ts';
 import {
   decideCredential,
   isOriginExemptGrant,
@@ -603,6 +604,7 @@ app.post('/api/auth/register', authLimit, async (req, res, next) => {
           'INSERT INTO users(id,email,email_normalized,password_hash) VALUES($1,$2,$3,$4)',
           [userId, email, email, hash]
         );
+        await grantNewUserEliteYear(client, userId);
         return createSession(userId, client);
       });
     } catch (error) {

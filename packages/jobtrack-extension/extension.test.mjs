@@ -287,6 +287,7 @@ test('Extension: quick save forwards the structured JobPosting fields', () => {
 test('Extension: no file still points at a retired deployment host', () => {
   const files = ['content.js', 'popup.js', 'options.js', 'options.html', 'manifest.json'];
   const retired = [
+    'ballow.io.vn',
     'job-application-tracker-ai-pro24.vercel.app',
     'job-application-tracker-ecru-kappa.vercel.app'
   ];
@@ -297,7 +298,7 @@ test('Extension: no file still points at a retired deployment host', () => {
       assert.equal(
         text.includes(host),
         false,
-        `${file} still mentions ${host}; the extension must talk to ballow.io.vn`
+        `${file} still mentions ${host}; the extension must talk to jobtrack.pro.vn`
       );
     }
   }
@@ -307,6 +308,6 @@ test('Extension: the default server URL is the live custom domain', () => {
   const content = readFileSync(join(__dirname, 'content.js'), 'utf8');
   const popup = readFileSync(join(__dirname, 'popup.js'), 'utf8');
 
-  assert.match(content, /serverUrl: 'https:\/\/ballow\.io\.vn'/);
-  assert.match(popup, /serverUrl: 'https:\/\/ballow\.io\.vn'/);
+  assert.match(content, /serverUrl: 'https:\/\/jobtrack\.pro\.vn'/);
+  assert.match(popup, /serverUrl: 'https:\/\/jobtrack\.pro\.vn'/);
 });

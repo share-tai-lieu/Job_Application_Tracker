@@ -15,10 +15,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Tải cài đặt hiện tại từ storage.local (không lưu ở sync và không hardcode token mặc định)
   try {
     const config = await chrome.storage.local.get({
-      serverUrl: 'https://ballow.io.vn',
+      serverUrl: 'https://jobtrack.pro.vn',
       apiToken: ''
     });
-    serverUrlInput.value = config.serverUrl || 'https://ballow.io.vn';
+    serverUrlInput.value = config.serverUrl || 'https://jobtrack.pro.vn';
     apiTokenInput.value = config.apiToken || '';
   } catch (err) {
     console.error('Không thể đọc storage:', err);

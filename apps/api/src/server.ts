@@ -79,6 +79,8 @@ import { AiProService, normalizeProPlan } from './services/ai-pro-service.ts';
 import { DatasetService } from './services/dataset-service.ts';
 import { AnalyticsService } from './services/analytics-service.ts';
 import { ResumeService } from './services/resume-service.ts';
+import { parseResumeFile } from './services/resume-file-service.ts';
+import { createRequestJsonParser, createResumeFileJsonParser } from './security/request-json.ts';
 import { CompanyService } from './services/company-service.ts';
 import { CompanyEnrichmentService } from './services/company-enrichment-service.ts';
 import { FollowUpService } from './services/follow-up-service.ts';
@@ -210,12 +212,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use(express.json({
-  limit: '32kb',
-  verify: (req, _res, buffer) => {
-    (req as RawBodyRequest).rawBody = Buffer.from(buffer);
-  }
-}));
+app.use(createRequestJsonParser());
 
 const str = (value: unknown, max: number, field: string, required = false): string => {
   if (typeof value !== 'string' || value.length > max || (required && !value.trim())) {
@@ -2040,34 +2037,10 @@ app.put('/api/trajectory/competencies', auth, async (req, res, next) => {
   }
 });
 
-app.post('/api/resume/parse-file', auth, async (req, res, next) => {
+app.post('/api/resume/parse-file', auth, createResumeFileJsonParser(), async (req, res, next) => {
   try {
-    const { filename, base64 } = req.body || {};
-    if (!base64 || typeof base64 !== 'string') {
-      return res.status(400).json({
-        code: 'validation_error',
-        message: 'Vui lòng cung cấp dữ liệu file (base64).'
-      });
-    }
-    const cleanBase64 = base64.replace(/^data:[^;]+;base64,/, '');
-    const buffer = Buffer.from(cleanBase64, 'base64');
-    const lowerName = (typeof filename === 'string' ? filename : '').toLowerCase();
-
-    let text = '';
-    if (lowerName.endsWith('.docx') || lowerName.endsWith('.doc')) {
-      const mammoth = await import('mammoth');
-      const result = await mammoth.extractRawText({ buffer });
-      text = result.value || '';
-    } else if (lowerName.endsWith('.pdf')) {
-      const { PDFParse } = await import('pdf-parse');
-      const parser = new PDFParse(new Uint8Array(buffer));
-      const resText = await parser.getText();
-      text = typeof resText === 'string' ? resText : (resText && typeof resText.text === 'string' ? resText.text : String(resText || ''));
-    } else {
-      text = buffer.toString('utf-8');
-    }
-
-    res.status(200).json({ text: text.trim() });
+    const text = await parseResumeFile(req.body);
+    res.status(200).json({ text });
   } catch (error) {
     next(error);
   }

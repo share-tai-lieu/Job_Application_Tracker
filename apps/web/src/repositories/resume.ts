@@ -1,4 +1,5 @@
 import { request, ApiError } from '../transport';
+import { validateResumeFile } from '../resume-file';
 import { validApplications } from '../validation';
 import {
   emptyDraft,
@@ -499,6 +500,7 @@ export function saveDemoOptimizations(list: OptimizedResumeVariantDTO[]): void {
 
 export const resumeOptimizerRepository = {
   async parseFile(file: File): Promise<string> {
+    validateResumeFile(file);
     const ext = file.name.split('.').pop()?.toLowerCase();
     if (ext === 'txt' || ext === 'md') {
       return await file.text();
@@ -516,8 +518,11 @@ export const resumeOptimizerRepository = {
     }
     const base64 = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
-      reader.onerror = reject;
+      reader.onload = () => typeof reader.result === 'string'
+        ? resolve(reader.result)
+        : reject(new Error('Không thể đọc dữ liệu file CV.'));
+      reader.onerror = () => reject(new Error('Không thể mở file CV. Hãy chọn lại file và thử lại.'));
+      reader.onabort = () => reject(new Error('Đã hủy đọc file CV.'));
       reader.readAsDataURL(file);
     });
     const res = await request<{ text: string }>('/resume/parse-file', {

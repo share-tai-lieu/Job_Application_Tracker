@@ -20,6 +20,7 @@ import {
   synthesizeOptimizedResume
 } from '../domain.ts';
 import { resumeOptimizerRepository } from '../data.ts';
+import { RESUME_FILE_ACCEPT, validateResumeFile } from '../resume-file';
 import { useWorkspaceGuard, type RegisterWorkspaceGuard } from './useWorkspaceGuard';
 
 interface ResumeOptimizerModalProps {
@@ -115,9 +116,12 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
 
   const handleFileUpload = async (file: File) => {
     if (pendingSave.current || pendingAnalysis.current || pendingParse.current) return;
-    const ext = file.name.split('.').pop()?.toLowerCase();
-    if (!['pdf', 'docx', 'doc', 'txt', 'md'].includes(ext || '')) {
-      notify?.('Chỉ hỗ trợ file .pdf, .docx, .md hoặc .txt.', true);
+    try {
+      validateResumeFile(file);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'File CV chưa hợp lệ.';
+      setActionError(message);
+      notify?.(message, true);
       return;
     }
     const requestId = ++fileRequest.current;
@@ -601,7 +605,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                     <input
                       ref={fileInputRef}
                       type="file"
-                      accept=".pdf,.docx,.doc,.txt,.md"
+                      accept={RESUME_FILE_ACCEPT}
                       style={{ display: 'none' }}
                       onChange={e => {
                         if (e.target.files && e.target.files.length > 0) {
@@ -617,7 +621,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                       </span>
                     </div>
                     <p style={{ margin: '4px 0 0', fontSize: '11px', color: 'var(--muted)' }}>
-                      Kéo thả file vào đây hoặc bấm để chọn — hệ thống tự động bóc tách chữ
+                      Kéo thả file vào đây hoặc bấm để chọn — tối đa 1 MiB, PDF cần có văn bản
                     </p>
                   </div>
 

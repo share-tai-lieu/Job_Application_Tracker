@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -23,6 +24,7 @@ import {
   assertSingleImage,
   buildLaunchArgs,
   buildProbeArgs,
+  stageProbeConfiguration,
   createDockerAdapter,
   forbiddenHostPaths,
   looksLikeImageToken,
@@ -290,4 +292,19 @@ test('the launch refuses an environment variable outside the allow list', async 
   await assert.rejects(() => adapter.launch({ projection, scratch, command: ['node', 'worker.mjs'], env: { READINESS_KEY: 'secret' } }), /may only carry/);
   await assert.rejects(() => adapter.launch({ projection, scratch, command: ['node', 'worker.mjs'], env: { DATABASE_URL: 'postgres://user:pw@host/db' } }), /may only carry/);
   assert.equal(assertAllowedLaunchEnv({ HOME: '/nonexistent', CHECK_ID: 'build:api' }), true);
+});
+
+
+test('large probe manifests stay off argv and are checked for tampering', () => {
+  const { projection, scratch } = fixture();
+  const config = Buffer.from(JSON.stringify({ manifest: Array.from({ length: 4000 }, (_, i) => ({ path: 'apps/web/src/' + i + '.ts', sha256: 'a'.repeat(64) })) })).toString('base64');
+  const staged = stageProbeConfiguration(scratch, config);
+  assert.equal(readFileSync(staged.path, 'utf8'), config);
+  const args = buildProbeArgs({ image: DEFAULT_IMAGE, runId: 'large-config', projection, scratch, config: staged.digest, program: staged.loader + 'process.stdout.write("checked");' });
+  assert.ok(args.join(' ').length < 4000);
+  assert.equal(args.some(value => value.includes(config)), false);
+  const program = staged.loader.replace(JSON.stringify(staged.containerPath), JSON.stringify(staged.path));
+  assert.equal(execFileSync(process.execPath, ['--input-type=module', '--eval', program + 'process.stdout.write(String(process.env.JT_PROBE_CONFIG.length));'], { encoding: 'utf8' }), String(config.length));
+  writeFileSync(staged.path, config + 'tampered');
+  assert.throws(() => execFileSync(process.execPath, ['--input-type=module', '--eval', program], { stdio: 'pipe' }), /integrity mismatch/);
 });

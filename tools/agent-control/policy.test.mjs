@@ -106,3 +106,29 @@ test('command API accepts only exact benign argv forms and rejects wrappers', ()
   for (const argv of [['node', '--version'], ['git', 'status', '--short'], ['git', 'diff', '--check'], ['git', 'rev-parse', 'HEAD']]) assert.deepEqual(assertSafeCommand(argv), argv);
   for (const argv of [[], ['git', 'push'], ['git', 'reset', '--hard'], ['git', 'clean', '-fd'], ['git', 'checkout', '.'], ['git', 'restore', '.'], ['git', 'branch', '-D', 'main'], ['git', 'rebase'], ['git', '-c', 'alias.status=!whoami', 'status'], ['git', 'show', '--output=x'], ['node', '-e', 'process.exit()'], ['powershell', 'Remove-Item', '-Recurse'], ['cmd', '/c', 'git status'], ['git', 'status;whoami'], ['git', 'status', '--short\nwhoami'], ['rtk', 'git', 'status']]) assert.throws(() => assertSafeCommand(argv), JSON.stringify(argv));
 });
+
+
+test('structured validation messages are not mistaken for password credentials', t => {
+  const root = fixture(t);
+  const file = 'apps/api/src/validation.ts';
+  for (const message of ['Mật khẩu cần từ 15–64 ký tự.', 'Cần nhập mật khẩu để xoá tài khoản.']) {
+    const content = 'throw new Problem(422, ' + JSON.stringify(message) + ', "invalid_request", { password: ' + JSON.stringify(message) + ' });';
+    assert.doesNotThrow(() => assertChangeSet(root, 'api', [change(file, content)]));
+  }
+});
+
+test('validation exception cannot exempt credential assignments or known secret markers', t => {
+  const root = fixture(t);
+  const file = 'apps/api/src/validation.ts';
+  const marker = 'sk-' + 'a'.repeat(30);
+  for (const content of [
+    'const password = "Mật khẩu cần từ 15–64 ký tự.";',
+    'const configuration = { password: "Mật khẩu cần từ 15–64 ký tự." };',
+    'throw new Problem(422, "Password is invalid.", "invalid_request", { password: "actual-credential-value" });',
+    'throw new Problem(422, "actual-credential-value", "invalid_request", { password: "actual-credential-value" });',
+    'throw new OtherError(422, "actual-credential-value", "invalid_request", { password: "actual-credential-value" });',
+    'throw new Problem(500, "actual-credential-value", "invalid_request", { password: "actual-credential-value" });',
+    'throw new Problem(422, "Password is invalid.", "invalid_request", { password: "Password is invalid.", access_token: "actual-credential-value" });',
+    'throw new Problem(422, ' + JSON.stringify(marker) + ', "invalid_request", { password: ' + JSON.stringify(marker) + ' });'
+  ]) assert.throws(() => assertChangeSet(root, 'api', [change(file, content)]), /Possible secret/);
+});

@@ -12,6 +12,7 @@ const configurationHash = path => hash(readFileSync(path, 'utf8').replaceAll('\r
 const redact = value => String(value).replace(/(?:sk-(?:proj-|ant-)?|jt_sec_)[A-Za-z0-9_-]{12,}/g, '[REDACTED]').replace(/(postgres(?:ql)?:\/\/[^:\s]+:)[^@\s]+@/g, '$1[REDACTED]@');
 const checks = {
   'build:api': ['npm', ['--prefix', 'apps/api', 'run', 'build']],
+  'test:resume-upload': ['node', ['--test', 'apps/api/src/services/resume-file-service.test.ts']],
   'build:web': ['npm', ['--prefix', 'apps/web', 'run', 'build']],
   'build:mcp': ['npm', ['--prefix', 'packages/jobtrack-mcp', 'run', 'build']],
   'check:contract': ['npm', ['run', 'check:contract']],
@@ -19,11 +20,12 @@ const checks = {
   'test:extension': ['node', ['--test', 'packages/jobtrack-extension/extension.test.mjs']]
 };
 const checkWorkspaces = {
-  'build:api': ['apps/api'],
-  'build:web': ['apps/web'],
+  'build:api': ['apps/api', 'packages/jobtrack-contract', 'packages/jobtrack-mcp'],
+  'test:resume-upload': ['apps/api', 'packages/jobtrack-contract'],
+  'build:web': ['apps/web', 'packages/jobtrack-contract'],
   'build:mcp': ['packages/jobtrack-mcp'],
   'check:contract': ['packages/jobtrack-contract', 'packages/jobtrack-contract/package.json'],
-  'test:web': ['apps/web'],
+  'test:web': ['apps/web', 'packages/jobtrack-contract'],
   'test:extension': ['packages/jobtrack-extension']
 };
 const repositoryManifests = ['package.json', 'package-lock.json'];
@@ -252,7 +254,7 @@ export class AgentController {
     if (!Array.isArray(task.acceptance) || !task.acceptance.length || task.acceptance.some(v => typeof v !== 'string' || !v.trim())) throw Error('Task needs acceptance criteria.');
     if (!Array.isArray(task.checks) || !task.checks.length || task.checks.some(v => !checks[v])) throw Error('Check is not in safe catalog.');
     if (!Array.isArray(task.dependencies || []) || (task.dependencies || []).some(v => !identity.test(v) || v === task.id)) throw Error('Invalid dependencies.');
-    const featureChecks = { web: ['build:web', 'test:web'], api: ['build:api'], extension: ['test:extension'], contracts: ['check:contract'], mcp: ['build:mcp'] };
+    const featureChecks = { web: ['build:web', 'test:web'], api: ['build:api', 'test:resume-upload'], extension: ['test:extension'], contracts: ['check:contract'], mcp: ['build:mcp'] };
     if (task.checks.some(v => !featureChecks[task.feature]?.includes(v))) throw Error('Check is outside the feature catalog.');
     return { id: task.id, feature: task.feature, objective: task.objective, acceptance: task.acceptance, checks: [...new Set(task.checks)], dependencies: task.dependencies || [] };
   }

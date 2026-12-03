@@ -14,7 +14,23 @@ const fail = message => { throw new Error(message); };
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const protectedNames = /^(?:agents\.md|readme(?:\.[^.]+)?|package\.json|package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml|bun\.lockb?|deno\.lock|composer\.lock|cargo\.lock|poetry\.lock|uv\.lock|pipfile\.lock|gemfile\.lock|\.env(?:\..*)?|.*\.(?:pem|key|p12|pfx)|credentials(?:\..*)?|secrets?(?:\..*)?|accounts.*\.txt|id_rsa|id_ed25519)$/i;
 const protectedParts = /^(?:\.git|\.agents|\.codex|\.claude|\.aws|node_modules|agent-control|migrations)$/i;
-const secretPattern = /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:jt_sec_[A-Za-z0-9_-]{24,}|sk-(?:proj-|ant-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{16})\b|\b(?:api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*["'][^"'\r\n]{12,}["']/i;
+const secretMarkerPattern = /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:jt_sec_[A-Za-z0-9_-]{24,}|sk-(?:proj-|ant-)?[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[A-Z0-9]{16})\b/i;
+const credentialAssignmentPattern = /\b(?:api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*(["'])([^"'\r\n]{12,})["']/gi;
+
+const publicPasswordValidationMessages = new Set(['Mật khẩu cần từ 15–64 ký tự.', 'Cần nhập mật khẩu để xoá tài khoản.']);
+
+function hasPossibleSecret(source) {
+  if (secretMarkerPattern.test(source)) return true;
+  for (const match of source.matchAll(credentialAssignmentPattern)) {
+    const validation = /throw\s+new\s+(?:Problem|DomainError)\(\s*(?:400|422)\s*,\s*(["'])([^"'\\\r\n]*)\1\s*,\s*["'](?:invalid_request|validation_error)["']\s*,\s*\{\s*$/.exec(source.slice(0, match.index));
+    const structuredPasswordMessage = /^password\s*:/.test(match[0])
+      && publicPasswordValidationMessages.has(match[2])
+      && validation?.[2] === match[2]
+      && /^\s*\}\s*\)/.test(source.slice(match.index + match[0].length));
+    if (!structuredPasswordMessage) return true;
+  }
+  return false;
+}
 
 export function normalizePath(rel) {
   if (typeof rel !== 'string' || !rel || rel !== rel.normalize('NFC') || rel.length > 240) fail('Invalid relative path');
@@ -166,7 +182,7 @@ export function assertChangeSet(worktree, lane, changes) {
       const size = Buffer.byteLength(change.content, 'utf8');
       total += size;
       if (size > 256 * 1024 || total > 2 * 1024 * 1024) fail('Change size limit exceeded');
-      if (secretPattern.test(change.content)) fail('Possible secret in content');
+      if (hasPossibleSecret(change.content)) fail('Possible secret in content');
       assertNoNewComments(rel, before?.toString('utf8') ?? '', change.content);
     }
     return { path: rel, beforeSha256: change.beforeSha256, content: change.content };

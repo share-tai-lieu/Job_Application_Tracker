@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 
@@ -318,6 +318,18 @@ export function assertNoHostAccess(args, forbidden, expectedMounts = [], options
   return true;
 }
 
+export function stageProbeConfiguration(scratch, config) {
+  const filename = 'probe-config-' + randomUUID() + '.txt';
+  const path = join(assertDirectory(scratch), filename);
+  const digest = createHash('sha256').update(config, 'utf8').digest('hex');
+  writeFileSync(path, config, { flag: 'wx' });
+  const containerPath = SCRATCH_TARGET + '/' + filename;
+  const loader = 'const __probeConfigBytes = (await import("node:fs")).readFileSync(' + JSON.stringify(containerPath) + ', "utf8");'
+    + 'if ((await import("node:crypto")).createHash("sha256").update(__probeConfigBytes, "utf8").digest("hex") !== ' + JSON.stringify(digest) + ') throw Error("Probe configuration integrity mismatch");'
+    + 'process.env.JT_PROBE_CONFIG = __probeConfigBytes;\n';
+  return { path, digest, loader, containerPath };
+}
+
 export function buildProbeArgs(options) {
   const { image, runId, projection, scratch, config = '', program = '', mode = 'run', sourceMapper = value => value } = options;
   assertPinnedImage(image);
@@ -514,7 +526,8 @@ export function createDockerAdapter(options = {}) {
         generalEgressEndpoint: probeOptions.generalEgressEndpoint ?? '',
         timeoutMs: probeOptions.timeoutMs ?? 3000
       }), 'utf8').toString('base64');
-      const args = buildProbeArgs({ image, runId, projection, scratch, config, program, mode: 'create', sourceMapper });
+      const stagedConfig = stageProbeConfiguration(scratch, config);
+      const args = buildProbeArgs({ image, runId, projection, scratch, config: stagedConfig.digest, program: stagedConfig.loader + program, mode: 'create', sourceMapper });
       assertNoHostAccess(args, forbidden, declaredMounts(projection, scratch), { image, sourceMapper });
       const startedAt = new Date().toISOString();
       const created = runDocker(args, '', probeOptions.timeoutMs ?? 120_000);

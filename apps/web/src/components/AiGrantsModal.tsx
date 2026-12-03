@@ -155,7 +155,7 @@ export default function AiGrantsModal({ onClose }: AiGrantsModalProps) {
 
         <fieldset style={{ marginTop: '16px', marginBottom: '24px' }}>
           <legend>Cấp mới quyền kết nối MCP</legend>
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-end' }}>
+          <div className="ai-grant-create-row">
             <div className="field" style={{ flex: 1, marginBottom: 0 }}>
               <label htmlFor="ai-client-select">Chọn trợ lý AI</label>
               <select
@@ -205,6 +205,7 @@ export default function AiGrantsModal({ onClose }: AiGrantsModalProps) {
               {grants.map(grant => (
                 <div
                   key={grant.id}
+                  className="ai-grant-item"
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -215,7 +216,7 @@ export default function AiGrantsModal({ onClose }: AiGrantsModalProps) {
                     background: 'var(--surface)'
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <div className="ai-grant-details" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <KeyRound size={18} color="var(--primary)" />
                     <div>
                       <strong style={{ fontSize: '13px', display: 'block' }}>{grant.client}</strong>

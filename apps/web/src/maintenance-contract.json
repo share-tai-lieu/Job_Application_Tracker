@@ -2517,7 +2517,7 @@
       "consumers": [
         [
           "",
-          ".input:focus"
+          ".input:focus,.text-input:focus,.textarea-input:focus,.select-input:focus"
         ]
       ]
     },

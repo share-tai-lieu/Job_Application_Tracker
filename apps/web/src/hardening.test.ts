@@ -1,10 +1,11 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { actionable, duplicate, emptyDraft, validateDraft, type Application } from './domain';
 import { fixture } from './demo';
 import { validApplications } from './validation';
 import { request } from './transport';
 
-afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+beforeEach(() => { vi.stubEnv('VITE_DATA_MODE', 'api'); });
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 describe('Data boundaries and priority', () => {
   it('rejects malformed stored records before date and timezone rendering', () => {
     const data = fixture();

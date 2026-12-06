@@ -5,7 +5,7 @@ import { actionable, deviceTimezone, formatDate, formatTime, metrics, type Appli
 import { demoMode } from '../data';
 import { Button, Monogram, StatusBadge, TextLink } from '../components/ui';
 
-type Props = { apps: Application[]; onAction: (app: Application) => void; onOpen: (app: Application, interviews?: boolean) => void; onAdd: () => void; onList: () => void; onImport?: () => void };
+type Props = { apps: Application[]; onAction: (app: Application) => void; onOpen: (app: Application, interviews?: boolean) => void; onAdd: () => void; onList: () => void; onImport?: () => void; onStartApplication?: () => void };
 
 export function useDashboardClock(apps: Application[]): number {
   const [now, setNow] = useState(() => Date.now());
@@ -95,7 +95,7 @@ export function ApplicationRow({
   </div>;
 }
 
-export default function Dashboard({ apps, onOpen, onAction, onAdd, onList, onImport }: Props) {
+export default function Dashboard({ apps, onOpen, onAction, onAdd, onList, onImport, onStartApplication }: Props) {
   const [showAll, setShowAll] = useState(false);
   const now = useDashboardClock(apps);
   const tasks = actionable(apps);
@@ -112,13 +112,14 @@ export default function Dashboard({ apps, onOpen, onAction, onAdd, onList, onImp
         <p>{tasks.length ? `${tasks.length} việc cần theo dõi` : apps.length ? 'Chưa có việc cần xử lý. Xem hồ sơ để đặt bước tiếp theo.' : 'Thêm hồ sơ đầu tiên để bắt đầu theo dõi ứng tuyển.'}</p>
       </div>
       <div className="page-heading-actions">
+        {onStartApplication && <Button aria-label="Bắt đầu ứng tuyển" onClick={onStartApplication}><ArrowRight size={18} aria-hidden="true" /><span>Bắt đầu ứng tuyển</span></Button>}
         {onImport && (
           <Button kind="secondary" aria-label="Nhập từ link" onClick={onImport}>
             <Globe size={18} />
             <span>Nhập từ link</span>
           </Button>
         )}
-        <Button aria-label="Thêm hồ sơ" onClick={onAdd}>
+          <Button kind={onStartApplication ? 'secondary' : 'primary'} aria-label="Thêm hồ sơ" onClick={onAdd}>
           <Plus size={18} />
           <span>Thêm hồ sơ</span>
         </Button>

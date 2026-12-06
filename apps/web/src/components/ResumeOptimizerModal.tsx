@@ -19,7 +19,9 @@ import {
   diagnoseAtsKeywordGaps,
   synthesizeOptimizedResume
 } from '../domain.ts';
-import { resumeOptimizerRepository } from '../data.ts';
+import { resumeOptimizerRepository, resumeRepository } from '../data.ts';
+import type { ResumeVariantDTO } from '@jobtrack/contract';
+import { escapeResumeHtml, formatResumeSource, getResumeSourceKey, isResumeSourceStale, transitionToSavedResumeSource } from '../resume-source';
 import { RESUME_FILE_ACCEPT, validateResumeFile } from '../resume-file';
 import { useWorkspaceGuard, type RegisterWorkspaceGuard } from './useWorkspaceGuard';
 
@@ -31,6 +33,7 @@ interface ResumeOptimizerModalProps {
   initialApplicationId?: string;
   notify?: (message: string, isError?: boolean) => void;
   registerGuard?: RegisterWorkspaceGuard;
+  onNextAction?: (applicationId: string) => void;
 }
 
 const DEFAULT_SAMPLE_RESUME = `# Nguyen Van A - Senior Fullstack Engineer
@@ -67,13 +70,21 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
   applications = [],
   initialApplicationId,
   notify,
-  registerGuard
+  registerGuard,
+  onNextAction
 }) => {
   const [selectedAppId, setSelectedAppId] = useState<string>(initialApplicationId || '');
   const [jobTitle, setJobTitle] = useState('');
   const [company, setCompany] = useState('');
   const [jobDescription, setJobDescription] = useState('');
   const [resumeText, setResumeText] = useState('');
+  const [savedResumes, setSavedResumes] = useState<ResumeVariantDTO[]>([]);
+  const [savedOptimizations, setSavedOptimizations] = useState<OptimizedResumeVariantDTO[]>([]);
+  const [libraryLoading, setLibraryLoading] = useState(false);
+  const [resumeLibraryError, setResumeLibraryError] = useState('');
+  const [optimizationLibraryError, setOptimizationLibraryError] = useState('');
+  const [sourceMessage, setSourceMessage] = useState('');
+  const libraryRequest = React.useRef(0);
 
   const [activeStep, setActiveStep] = useState<'input' | 'studio' | 'preview'>('input');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -97,10 +108,16 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
   const fileRequest = React.useRef(0);
   const analysisRequest = React.useRef(0);
   const mounted = React.useRef(true);
-  const sourceKey = JSON.stringify([selectedAppId, jobTitle, company, resumeText, jobDescription]);
+  const sourceKey = getResumeSourceKey({
+    applicationId: selectedAppId,
+    jobTitle,
+    company,
+    resumeText,
+    jobDescription
+  });
   const currentSource = React.useRef(sourceKey);
   currentSource.current = sourceKey;
-  const sourceChanged = Boolean(optimization && analyzedSource !== sourceKey);
+  const sourceChanged = Boolean(optimization && isResumeSourceStale(analyzedSource, sourceKey));
   const missingContext = Boolean(selectedAppId && !applications.some(app => app.id === selectedAppId));
   const editKey = JSON.stringify(acceptedBullets);
   const currentEdits = React.useRef(editKey);
@@ -111,8 +128,44 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
 
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; fileRequest.current += 1; analysisRequest.current += 1; };
+    return () => { mounted.current = false; fileRequest.current += 1; analysisRequest.current += 1; libraryRequest.current += 1; };
   }, []);
+
+  const loadSourceLibrary = async () => {
+    const requestId = ++libraryRequest.current;
+    setLibraryLoading(true);
+    setResumeLibraryError('');
+    setOptimizationLibraryError('');
+    const [resumes, optimizations] = await Promise.allSettled([resumeRepository.list(), resumeOptimizerRepository.list()]);
+    if (!mounted.current || requestId !== libraryRequest.current) return;
+    if (resumes.status === 'fulfilled') setSavedResumes(resumes.value);
+    else setResumeLibraryError('Chưa tải được Kho CV. Bạn vẫn có thể tải file hoặc dán nội dung.');
+    if (optimizations.status === 'fulfilled') setSavedOptimizations(optimizations.value);
+    else setOptimizationLibraryError('Chưa tải được các bản đối chiếu đã lưu. Bản nháp hiện tại được giữ nguyên.');
+    setLibraryLoading(false);
+  };
+
+  useEffect(() => { void loadSourceLibrary(); }, []);
+
+  const selectSavedSource = (value: string) => {
+    if (pendingSave.current || pendingAnalysis.current || pendingParse.current) return;
+    const resume = savedResumes.find(item => 'resume:' + item.id === value);
+    const saved = savedOptimizations.find(item => 'optimization:' + item.id === value);
+    const text = resume ? formatResumeSource(resume) : saved?.synthesizedResume || '';
+    if (!text.trim()) {
+      setActionError('Bản CV được chọn không có nội dung. Hãy chọn bản khác hoặc tải file.');
+      return;
+    }
+    const source = { applicationId: selectedAppId, jobTitle, company, resumeText, jobDescription };
+    let transition = transitionToSavedResumeSource(source, text);
+    if (transition.status === 'confirmation-required') {
+      transition = transitionToSavedResumeSource(source, text, window.confirm('Thay nội dung CV đang nhập bằng bản đã lưu? JD và hồ sơ liên kết được giữ nguyên.'));
+    }
+    if (transition.status !== 'selected') return;
+    setResumeText(transition.source.resumeText);
+    setActionError('');
+    setSourceMessage(`Đã chọn ${resume?.name || saved?.jobTitle || 'bản CV đã lưu'}. Kiểm tra nội dung trước khi đối chiếu lại.`);
+  };
 
   const handleFileUpload = async (file: File) => {
     if (pendingSave.current || pendingAnalysis.current || pendingParse.current) return;
@@ -366,8 +419,9 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
       notify?.('Vui lòng cho phép popup để in / lưu PDF.', true);
       return;
     }
-    const cleanCompany = company || 'Company';
-    const cleanTitle = jobTitle || 'Position';
+    printWindow.opener = null;
+    const cleanCompany = escapeResumeHtml(company || 'Company');
+    const cleanTitle = escapeResumeHtml(jobTitle || 'Position');
 
     const lines = synthesizedPreview.split('\n');
     let htmlContent = '';
@@ -381,16 +435,16 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
       }
       if (line.startsWith('# ')) {
         if (inList) { htmlContent += '</ul>'; inList = false; }
-        htmlContent += `<h1 class="cv-name">${line.replace(/^#\s+/, '')}</h1>`;
+        htmlContent += `<h1 class="cv-name">${escapeResumeHtml(line.replace(/^#\s+/, ''))}</h1>`;
       } else if (line.startsWith('## ')) {
         if (inList) { htmlContent += '</ul>'; inList = false; }
-        htmlContent += `<h2 class="cv-section-title">${line.replace(/^##\s+/, '')}</h2>`;
+        htmlContent += `<h2 class="cv-section-title">${escapeResumeHtml(line.replace(/^##\s+/, ''))}</h2>`;
       } else if (line.startsWith('- ')) {
         if (!inList) { htmlContent += '<ul class="cv-list">'; inList = true; }
-        htmlContent += `<li>${line.replace(/^-\s+/, '')}</li>`;
+        htmlContent += `<li>${escapeResumeHtml(line.replace(/^-\s+/, ''))}</li>`;
       } else {
         if (inList) { htmlContent += '</ul>'; inList = false; }
-        htmlContent += `<p class="cv-p">${line}</p>`;
+        htmlContent += `<p class="cv-p">${escapeResumeHtml(line)}</p>`;
       }
     }
     if (inList) htmlContent += '</ul>';
@@ -472,6 +526,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
       });
       if (!mounted.current) return;
       setSavedEdits(editKey);
+        void loadSourceLibrary();
       setSaveMessage('Đã lưu thay đổi CV.');
       notify?.('Đã lưu các chỉnh sửa CV thành công.');
     } catch (err) {
@@ -496,7 +551,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
             </div>
             <div>
               <h2 className="resume-optimizer-title">Đối chiếu CV & JD</h2>
-              <p className="resume-optimizer-subtitle">Tìm cụm từ trong văn bản và chỉnh sửa nội dung CV của bạn.</p>
+              <p className="resume-optimizer-subtitle">Chọn cơ hội và CV → đối chiếu, duyệt chỉnh sửa → lưu, xuất và đặt bước tiếp theo.</p>
             </div>
           </div>
           {!page && (<button className="resume-optimizer-close-btn" onClick={close} aria-label="Đóng modal">
@@ -573,6 +628,20 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
 
               <div className="optimizer-split-editor">
                 <div className="optimizer-editor-pane">
+                  <div className="optimizer-field-group">
+                    <label htmlFor="optimizer-saved-source" className="optimizer-label">Chọn nội dung CV đã lưu</label>
+                    <select id="optimizer-saved-source" className="optimizer-select" value="" disabled={libraryLoading || isParsingFile || isAnalyzing} onChange={event => selectSavedSource(event.target.value)}>
+                      <option value="">Chọn một bản CV để dùng làm nguồn</option>
+                      {savedResumes.length > 0 && <optgroup label="Kho CV">{savedResumes.map(resume => <option key={resume.id} value={`resume:${resume.id}`}>{resume.name}</option>)}</optgroup>}
+                      {savedOptimizations.length > 0 && <optgroup label="Bản đối chiếu đã lưu">{savedOptimizations.map(saved => <option key={saved.id} value={`optimization:${saved.id}`}>{saved.jobTitle} · {saved.company} · {new Date(saved.updatedAt).toLocaleString('vi-VN')}</option>)}</optgroup>}
+                    </select>
+                    {libraryLoading && <p role="status">Đang tải các bản CV đã lưu…</p>}
+                    {!libraryLoading && !resumeLibraryError && !optimizationLibraryError && !savedResumes.length && !savedOptimizations.length && <p>Chưa có CV đã lưu. Bạn có thể tải file hoặc dán nội dung bên dưới.</p>}
+                    {resumeLibraryError && <p role="alert">{resumeLibraryError}</p>}
+                    {optimizationLibraryError && <p role="alert">{optimizationLibraryError}</p>}
+                    <button type="button" className="optimizer-text-btn" disabled={libraryLoading} onClick={() => void loadSourceLibrary()}>{resumeLibraryError || optimizationLibraryError ? 'Thử tải lại thư viện CV' : 'Làm mới thư viện CV'}</button>
+                    {sourceMessage && <p role="status">{sourceMessage}</p>}
+                  </div>
                   <div className="optimizer-pane-header">
                     <label className="optimizer-pane-title">Nội dung CV hiện tại</label>
                     <button
@@ -720,6 +789,7 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
                           title={k.matched ? 'Cụm từ có trong văn bản CV' : 'Không thấy cụm từ trong văn bản CV'}
                         >
                           <span className="keyword-text">{k.keyword}</span>
+                          <small>CV: {k.frequencyInResume} lần · JD: {k.frequencyInJob} lần</small>
                           {!k.matched && (
                             <span className="injection-check">
                               Chưa thấy trong CV
@@ -858,6 +928,8 @@ export const ResumeOptimizerModal: React.FC<ResumeOptimizerModalProps> = ({
             </>
           ) : (
             <>
+              {onNextAction && <button type="button" className="optimizer-btn-secondary" disabled={!selectedAppId || sourceChanged || isAnalyzing || isParsingFile} onClick={() => onNextAction(selectedAppId)}>Đặt bước tiếp theo</button>}
+              {!selectedAppId && <p>Chọn hồ sơ ứng tuyển ở bước 1 để đặt bước tiếp theo. Nội dung CV vẫn được giữ.</p>}
               <button className="optimizer-btn-secondary" onClick={() => setActiveStep('studio')}>
                 Quay lại chỉnh sửa
               </button>

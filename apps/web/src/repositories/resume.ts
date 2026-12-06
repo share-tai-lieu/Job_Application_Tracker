@@ -516,6 +516,9 @@ export const resumeOptimizerRepository = {
       } catch {
       }
     }
+    if (demoMode) {
+      throw new ApiError('Bản dùng thử không gửi CV tới máy chủ. Hãy dán nội dung, chọn CV mẫu hoặc dùng file TXT, MD hay DOCX có văn bản.', 0, 'demo_api_disabled');
+    }
     const base64 = await new Promise<string>((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => typeof reader.result === 'string'

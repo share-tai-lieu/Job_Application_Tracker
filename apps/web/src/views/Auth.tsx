@@ -4,6 +4,9 @@ import { demoMode, repository } from '../data';
 import { ApiError } from '../transport';
 import { Button, Field, Logo } from '../components/ui';
 
+const passwordRequiredMessage = 'Nhập mật khẩu.';
+const passwordLengthMessage = 'Mật khẩu cần từ 15–64 ký tự.';
+
 export default function Auth({ onEnter, onForgot, errorCode = '' }: { onEnter: (user?: { id: string; email: string }) => void; onForgot?: () => void; errorCode?: string }) {
   const [register, setRegister] = useState(false);
   const [email, setEmail] = useState('');
@@ -12,7 +15,7 @@ export default function Auth({ onEnter, onForgot, errorCode = '' }: { onEnter: (
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [googleAvailable, setGoogleAvailable] = useState(true);
+  const [googleAvailable, setGoogleAvailable] = useState(false);
 
   useEffect(() => {
     if (demoMode) return;
@@ -45,8 +48,8 @@ export default function Auth({ onEnter, onForgot, errorCode = '' }: { onEnter: (
     setError('');
     const invalid: Record<string, string> = {};
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) invalid.email = 'Nhập địa chỉ email hợp lệ.';
-    if (!password) invalid.password = 'Nhập mật khẩu.';
-    else if (register && (password.length < 15 || password.length > 64)) invalid.password = 'Mật khẩu cần từ 15–64 ký tự.';
+    if (!password) invalid.password = passwordRequiredMessage;
+    else if (register && (password.length < 15 || password.length > 64)) invalid.password = passwordLengthMessage;
     setErrors(invalid);
     if (Object.keys(invalid).length) {
       requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.field-error input')?.focus());
@@ -57,7 +60,7 @@ export default function Auth({ onEnter, onForgot, errorCode = '' }: { onEnter: (
       return;
     }
     if (register && (password.length < 15 || password.length > 64)) {
-      setError('Mật khẩu cần từ 15–64 ký tự.');
+      setError(passwordLengthMessage);
       return;
     }
     setBusy(true);
@@ -102,7 +105,7 @@ export default function Auth({ onEnter, onForgot, errorCode = '' }: { onEnter: (
           <form onSubmit={submit} noValidate>
             {error && <div className="notice notice-error" role="alert">{error}</div>}
 
-            {googleAvailable && (
+            {!demoMode && googleAvailable && (
               <>
                 <a className="auth-google" href="/api/auth/google/start">
                   <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
@@ -184,15 +187,15 @@ export default function Auth({ onEnter, onForgot, errorCode = '' }: { onEnter: (
             {register ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký'}
           </button>
 
-          {demoMode && (
             <div className="demo-entry">
               <span>Muốn xem trước?</span>
+              {demoMode ? (
               <Button kind="secondary" onClick={() => onEnter()}>
                 Khám phá giao diện<ArrowRight size={17} />
               </Button>
+              ) : <a className="button button-secondary" href="/demo/">Khám phá giao diện<ArrowRight size={17} /></a>}
               <small>Dữ liệu mẫu được lưu trong trình duyệt này.</small>
             </div>
-          )}
         </div>
       </section>
     </div>

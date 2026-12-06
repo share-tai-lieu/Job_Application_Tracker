@@ -75,6 +75,7 @@ export function fixture(): Application[] {
     location: row[3], nextAction: row[4], source: row[5], jobCode: row[6], workMode: index % 2 ? 'Hybrid' : 'On-site',
     url: `https://example.com/jobs/${row[6]}`, appliedAt: row[2] === 'Saved' ? '' : local(day(-2 - index % 6)).slice(0, 10),
     createdAt: day(-index).toISOString(), priority: demoPriorities[index] || 'target', tags: demoTags[index] || [], statusUpdatedAt: (index === 1 ? day(-18) : index === 2 ? day(-12) : day(-index)).toISOString(), scorecard: demoScorecards[index] || { compensation: 7, work_life_balance: 7, career_growth: 7, company_culture: 7, commute_flexibility: 7, leadership_team: 7, tech_stack: 7 }, salary: index === 0 ? '20–25 triệu/tháng' : '',
+    jobDescription: `Dữ liệu tổng hợp cho bản demo; không phải tin tuyển dụng thật hoặc nội dung được ${row[0]} xác minh.\nVị trí mẫu: ${row[1]}.\nPhát triển giao diện bằng React, TypeScript, JavaScript, HTML và CSS. Tích hợp REST API, viết unit test, dùng Git và code review. Cải thiện performance, accessibility và phối hợp nhóm.\nYêu cầu mẫu: React hooks, TypeScript, testing, Git và giao tiếp rõ ràng.`,
     notes: index === 0 ? 'Ôn React hooks và TypeScript. Chuẩn bị một ví dụ tối ưu hiệu năng từ dự án cá nhân.' : '',
     deadline: row[4] ? local(day(index === 0 ? 0 : 2 + index % 3, 18)) : '',
     interviews: index === 0 ? [

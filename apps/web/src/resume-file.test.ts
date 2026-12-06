@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MAX_RESUME_FILE_BYTES, RESUME_FILE_ACCEPT, validateResumeFile } from './resume-file';
 import { resumeOptimizerRepository } from './repositories/resume';
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.resetModules(); });
 
 describe('CV upload validation', () => {
   it.each(['cv.pdf', 'cv.DOCX', 'cv.txt', 'cv.md'])('accepts a 120 KiB %s file', name => {
@@ -33,11 +33,28 @@ describe('CV upload validation', () => {
   });
 
   it('clears the pending file read by rejecting an aborted FileReader', async () => {
+    vi.stubEnv('VITE_DATA_MODE', 'api');
+    vi.resetModules();
+    const { resumeOptimizerRepository: apiOptimizer } = await import('./repositories/resume');
     vi.stubGlobal('FileReader', class {
       onabort: (() => void) | null = null;
       readAsDataURL() { queueMicrotask(() => this.onabort?.()); }
     });
     const file = { name: 'cv.pdf', size: 120 * 1024 } as File;
-    await expect(resumeOptimizerRepository.parseFile(file)).rejects.toThrow(/Đã hủy/);
+    await expect(apiOptimizer.parseFile(file)).rejects.toThrow(/Đã hủy/);
+  });
+
+  it('keeps demo PDFs local and explains alternatives without reading or sending the file', async () => {
+    vi.stubEnv('VITE_DATA_MODE', 'demo');
+    vi.resetModules();
+    const { resumeOptimizerRepository: demoOptimizer } = await import('./repositories/resume');
+    const fetcher = vi.fn();
+    const reader = vi.fn();
+    vi.stubGlobal('fetch', fetcher);
+    vi.stubGlobal('FileReader', reader);
+    await expect(demoOptimizer.parseFile({ name: 'cv.pdf', size: 120 * 1024 } as File)).rejects.toThrow(/Bản dùng thử không gửi CV/);
+    expect(fetcher).not.toHaveBeenCalled();
+    expect(reader).not.toHaveBeenCalled();
+    await expect(demoOptimizer.parseFile({ name: 'cv.txt', size: 20, text: async () => 'Nội dung CV gốc' } as File)).resolves.toBe('Nội dung CV gốc');
   });
 });

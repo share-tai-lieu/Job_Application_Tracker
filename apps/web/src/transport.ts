@@ -1,3 +1,8 @@
+export function isDemoMode(): boolean {
+  const pathname = typeof window === 'undefined' ? '' : window.location.pathname;
+  return import.meta.env.VITE_DATA_MODE !== 'api' || pathname === '/demo' || pathname === '/demo/';
+}
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -12,6 +17,7 @@ export class ApiError extends Error {
 }
 
 export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  if (isDemoMode()) throw new ApiError('Bản demo chỉ dùng dữ liệu mẫu trong trình duyệt. Đăng nhập ở bản API để thực hiện thao tác này.', 0, 'demo_api_disabled');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {

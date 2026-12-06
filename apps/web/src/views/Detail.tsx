@@ -40,7 +40,7 @@ export default function Detail({
   onStatus: (status: Status) => void;
   notify?: (message: string, isError?: boolean) => void;
   onChat: () => void;
-  onTool: (tool: 'company' | 'contacts' | 'offer' | 'tailor' | 'follow-up') => void;
+  onTool: (tool: 'company' | 'contacts' | 'offer' | 'tailor' | 'follow-up' | 'resumeOptimizer') => void;
   onReady: () => void;
 }) {
 
@@ -72,6 +72,7 @@ export default function Detail({
         <Button kind="secondary" id={`tool-tailor-${app.id}`} className="tailor-resume-btn" onClick={() => onTool('tailor')}>
           <FileText size={16} />May đo CV theo JD
         </Button>
+        <Button kind="secondary" id={`tool-resumeOptimizer-${app.id}`} onClick={() => onTool('resumeOptimizer')}><Sparkles size={16} aria-hidden="true" />Đối chiếu CV & JD</Button>
         <Button kind="secondary" id={`tool-chat-${app.id}`} onClick={onChat}>
           <MessageCircle size={16} />Mở trợ lý JobTrack
         </Button>

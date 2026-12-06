@@ -23,7 +23,7 @@ export const extraPages: Record<string, string> = {
 };
 
 export default function FeaturePage({
-  featureKey, apps, initialApplicationId, proStatus, notify, onBack, onRefresh, registerGuard
+  featureKey, apps, initialApplicationId, proStatus, notify, onBack, onRefresh, onNextAction, registerGuard
 }: {
   featureKey: FeatureKey;
   apps: Application[];
@@ -32,6 +32,7 @@ export default function FeaturePage({
   notify: (message: string, isError?: boolean) => void;
   onBack: () => void;
   onRefresh: () => void;
+  onNextAction?: (applicationId: string) => void;
   registerGuard?: RegisterWorkspaceGuard;
 }) {
   const contextualApp = apps.find(app => app.id === initialApplicationId);
@@ -61,6 +62,7 @@ export default function FeaturePage({
           applications={apps}
           initialApplicationId={initialApplicationId}
           notify={notify}
+          onNextAction={onNextAction}
           registerGuard={registerGuard}
         />
       )}

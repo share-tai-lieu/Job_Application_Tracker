@@ -1,4 +1,4 @@
-import { request, ApiError } from '../transport';
+import { request, ApiError, isDemoMode } from '../transport';
 import { validApplications } from '../validation';
 import {
   emptyDraft,
@@ -291,7 +291,7 @@ export type {
 import { KEY, load, store } from './storage';
 import { chatRepository } from './chat';
 
-export const demoMode = import.meta.env.VITE_DATA_MODE !== 'api';
+export const demoMode = isDemoMode();
 export const TRASH_KEY = 'jobtrack.trash.v1';
 export { fixture } from '../demo';
 
